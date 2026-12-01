@@ -11,8 +11,54 @@ Journal d'avancement. Chaque phase liste ce qui a été livré, les décisions p
 | V2-2  | Atelier Français                    | Terminée |
 | V2-3  | Calendrier éditorial et rappels     | Terminée |
 | V2-4  | Plans de campagne                   | Terminée |
-| V2-5  | Suggestions de posts (« Idées »)    | À faire  |
+| V2-5  | Suggestions de posts (« Idées »)    | Terminée |
 | V2-6  | Tests, QA, documentation            | À faire  |
+
+## Phase V2-5 : Suggestions de posts, « Idées » (terminée le 01/12/2026)
+
+### Livré
+
+- **Douze générateurs purs** (`lib/suggestions/generators/`, seuils dans `rules.ts`) : `upcoming_event`, `fighter_spotlight`, `campaign_next`, `calendar_gap`, `ticketing_push`, `media_relay`, `anniversary`, `result_followup`, `unpublished_ready`, `format_balance`, `top_performer`, `news_mention`. Ils lisent un contexte commun (`buildContext`) : publications **réelles** seulement (wordings datés hors exemples fictifs, générations publiées absentes de la bibliothèque, combattants reconnus par lien ou par nom complet dans le texte), éléments planifiés, campagnes, fiches. Chaque idée a un « Pourquoi » chiffré et au moins une source cliquable (fiche, événement, post, campagne, jour du calendrier, article).
+- **Score et sélection** (`engine.ts`, section 9.5) : urgence, manque, importance, équilibre, fraîcheur, moins une pénalité (motif du refus : pas pertinent 20, déjà fait 10, mauvais moment 5, sans motif 10) pour une idée proche refusée dans les 14 jours. Liste du jour : 8 au plus, au moins 2 types. Dédoublonnage par `dedupeKey`. Recalcul à l'ouverture de l'onglet Idées et de l'Accueil, et à chaque changement des données lues (publication marquée, élément planifié, article retenu).
+- **Onglet Idées** (`/ideas`, tab bar et barre latérale) : grand titre, « Mis à jour à 15:12 · 10 suggestions », dernière publication enregistrée et « Importer mes derniers posts » ; contrôle segmenté Aujourd'hui · Cette semaine · Plus tard ; cartes avec pastille de priorité, type, mode, catégorie, date, badge « Nouveau » ; **Rédiger** (Studio pré-rempli, idée acceptée), **Planifier** (élément « idée » du calendrier), **Plus tard** (demain, dans 3 jours, la semaine prochaine), **Ignorer** (motif facultatif), avec « Annuler » ; glisser à droite = Planifier, à gauche = Ignorer. Écran vide explicatif sans donnée réelle. **Accueil** : bloc « 3 idées pour aujourd'hui ».
+- **« Affiner avec l'IA »** (`/api/suggestions/ai`) : titre reformulé et angle de storytelling ; reformulation écartée si elle contient une date, un horaire ou un nombre absent de l'idée. Sources inchangées.
+- **Flux d'actualité** : Paramètres > Sources d'actualité (ajout, activation, « Tester », suppression confirmée) ; route `/api/news/fetch` avec protection SSRF (`ssrf.server.ts` : `localhost`, noms sans domaine, IP privées, locales ou réservées en IPv4 et IPv6, IPv4 mappées, résolution DNS et chaque redirection revérifiées), 8 s et 2 Mo par flux, analyse `rss-parser` ; correspondance `matchNews` (nom complet ou surnom, sans accents ni casse, jamais le prénom seul ; événement avec son numéro). Lecture à l'ouverture de l'onglet Idées (une fois par heure et par flux) et sur « Actualiser ».
+- **Statistiques d'engagement** : menu **Statistiques** d'un post publié de la bibliothèque (relevés datés, suppression avec « Annuler »), colonnes CSV facultatives `likes`, `nb_commentaires`, `partages`, `enregistrements`, `vues`, `portee`, `releve` (import et modèle). Aucune comparaison sous 8 posts mesurés par catégorie.
+- Liens entrants des sources : `/library?id=` (fiche du post), `/library?import=instagram`, `/history?id=`, `/calendar?day=`.
+
+### Validation
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check` : sans erreur. `npm run build` : réussi (`/ideas` statique, `/api/news/fetch` et `/api/suggestions/ai` dynamiques). `npm run check:bundle` : conforme, aucune clé, aucun SDK ni hôte de fournisseur IA (`rss-parser` reste côté serveur).
+- `npm run test` : 1 835 tests au vert (67 fichiers), dont 88 nouveaux : générateurs, score et fusion, recalcul en base, IA, actualité (SSRF, flux, correspondance), statistiques.
+- **Critères de la section 9.6** :
+  - événement dans 12 jours, combattant de la fight card sans post depuis 40 jours : `fighter_spotlight` avec la fiche et l'événement en sources (unitaire, recalcul en base, e2e) ;
+  - seulement les exemples fictifs : écran vide explicatif, aucune suggestion, pas de bloc sur l'Accueil (unitaire et e2e) ;
+  - `top_performer` absent à 7 posts mesurés, présent au 8e, saisi depuis la bibliothèque (unitaire et e2e) ;
+  - article citant le nom complet : `news_mention` avec le lien ; prénom seul : rien (unitaire et e2e, flux servi par interception de la route) ;
+  - suggestion ignorée absente le lendemain (unitaire, recalcul en base, e2e avec l'horloge avancée d'un jour).
+- `npm run test:e2e` : 82 tests au vert, dont les 15 scénarios V1 et 5 nouveaux tests (`v2-phase5-ideas.spec.ts`). Captures desktop et iPhone de l'onglet Idées, du bloc de l'Accueil, des Sources d'actualité et des Statistiques : sans débordement.
+
+### Décisions et écarts
+
+1. **Publication réelle** : un wording de la bibliothèque **daté** et non fictif, ou une génération déclarée publiée qui n'est pas déjà dans la bibliothèque. Un wording importé sans date ne compte pas dans les rythmes (sa date d'import n'est pas une date de publication). Un combattant est associé à un post par lien ou par son nom complet dans le texte.
+2. **Seuils** non chiffrés par la spec, réunis dans `lib/suggestions/rules.ts` : rythme d'un événement (dernier post il y a plus de 10, 7, 4 ou 2 jours selon qu'il reste plus de 30, 14, 7 jours ou moins), combattant sans post depuis 21 jours, billetterie à deux jours près de J-21, J-7, J-2 et aucun post billetterie depuis 5 jours, 3 trous de calendrier au plus, 3 anniversaires au plus, équilibre jugé sur au moins 5 publications en 30 jours, `top_performer` à 1,3 fois la médiane ou plus.
+3. **Médiane du rythme** arrondie à l'entier inférieur : un jour publié une semaine sur deux ne crée pas de « trou ».
+4. **`format_balance`** porte sur des catégories, pas sur des formats (reel, carrousel) : la bibliothèque ne stocke pas le format. Types suivis : présentation de combattant, rétrospective, relais média ; seulement s'ils ont déjà été publiés (un manque, pas une mode).
+5. **`media_relay`** : présences tirées des jalons confirmés de la fiche événement (journée média, conférence de presse, entraînement public) et des **rappels** du calendrier dont le titre annonce un passage média (« Passage TV de X ») : le formulaire du calendrier n'a pas de catégorie.
+6. **`anniversary`** : résultats publiés (KO, soumission, décision, titre) et victoires de l'historique d'une fiche, avec méthode (KO, TKO, soumission) ou liées à un événement de la base.
+7. **Une idée ignorée ne revient pas** (même `dedupeKey`), sauf « Mauvais moment » après 7 jours. Les clés suivent la situation : pour un événement, la tranche de temps restant (J-45, J-30, J-14, J-7) ; pour un trou, le jour ; pour l'équilibre et `top_performer`, le mois. Idées refusées ou acceptées oubliées après 90 jours.
+8. **« Nouveau »** : une idée affichée dans l'onglet passe « vue » en quittant l'écran.
+9. **« Cette semaine »** et **« Plus tard »** ne sont pas limitées à 8 ; « Plus tard » regroupe les idées à plus de 7 jours et les idées reportées (avec leur date de retour).
+10. **Planifier** crée un élément « idée » sans rappel, à la date suggérée (aujourd'hui si elle est passée) et à la dernière heure préférée de la plateforme (18 h 30 par défaut).
+11. **Flux d'actualité** : seuls les articles qui citent la base sont stockés (titre, lien, date, fiches trouvées). Le court extrait renvoyé par la route sert à la correspondance et n'est jamais enregistré. Le titre de l'article n'entre pas dans le brief d'un relais presse (personne, média et lien seulement). Articles oubliés après 30 jours. Limite connue : DNS rebinding entre la vérification et la connexion (documentée dans le README).
+12. **Tirer pour rafraîchir** n'est pas implémenté : le bouton « Actualiser » est visible sur toutes les tailles d'écran.
+13. **Export CSV de la bibliothèque** inchangé (12 colonnes de la V1) : les statistiques voyagent dans la sauvegarde JSON ; l'import et le modèle CSV gagnent 7 colonnes facultatives.
+14. **Tests V1 adaptés** (les 15 scénarios n'ont pas changé) : `phase7-shell` (plus aucune entrée désactivée, Idées atteint au clavier), `v2-phase1-shell` (aucun onglet désactivé), `shell.test` et `shell-v2.test` (Idées et Sources d'actualité dans la navigation et la palette).
+
+### Fichiers créés ou modifiés
+
+- Créés : `lib/suggestions/*` (types, context, sources, rules, engine, refresh, actions, labels, ai, ai.server, ai-client, `generators/*`), `lib/news/*` (feed, ssrf.server, fetch.server, match, actions), `lib/engagement/*` (stats, actions), `app/api/news/fetch/route.ts`, `app/api/suggestions/ai/route.ts`, `app/(workspace)/ideas/page.tsx`, `components/ideas/*`, `components/settings/news/*`, `components/library/EngagementSheet.tsx`, `hooks/useSuggestions.ts`, `tests/unit/suggestions/*`, `tests/unit/news/news.test.ts`, `tests/unit/engagement/engagement.test.ts`, `tests/e2e/v2-phase5-ideas.spec.ts`.
+- Modifiés : `types/v2.ts` (`dismissedAt`, `refined`), `lib/import/{table,commit}.ts`, `lib/shell/navigation.ts`, `components/layout/NavIcon.tsx`, `components/settings/SettingsIndex.tsx`, `app/(workspace)/settings/[section]/page.tsx`, `components/library/{LibraryPage,WordingMenu}.tsx`, `components/library/import/ColumnMappingStep.tsx`, `hooks/useLibraryData.ts`, `components/dashboard/DashboardPage.tsx`, `components/calendar/CalendarPage.tsx`, `components/history/HistoryPage.tsx`, `app/(workspace)/{library,calendar,history}/page.tsx`, `README.md`, `CLAUDE.md`, tests listés au point 14.
 
 ## Phase V2-4 : Plans de campagne (terminée le 01/12/2026)
 

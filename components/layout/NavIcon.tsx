@@ -15,6 +15,7 @@ import {
   Library,
   Newspaper,
   Radio,
+  Rss,
   SlidersHorizontal,
   Sparkles,
   SquarePen,
@@ -46,6 +47,7 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   preferences: SlidersHorizontal,
   data: Database,
   users: UserCog,
+  news: Rss,
 };
 
 export function NavIcon({ name, className }: { name: NavIconName; className?: string }) {

@@ -28,7 +28,8 @@ export type NavIcon =
   | "ai"
   | "preferences"
   | "data"
-  | "users";
+  | "users"
+  | "news";
 
 export interface NavItem {
   id: string;
@@ -84,7 +85,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         icon: "calendar",
         available: true,
       },
-      { id: "ideas", label: "Idées", href: "/ideas", icon: "ideas", available: false },
+      { id: "ideas", label: "Idées", href: "/ideas", icon: "ideas", available: true },
     ],
   },
   {
@@ -183,6 +184,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         icon: "users",
         available: true,
       },
+      {
+        id: "settings-news",
+        label: "Sources d'actualité",
+        href: "/settings/news",
+        icon: "news",
+        available: true,
+      },
     ],
   },
 ];
@@ -221,7 +229,7 @@ export const TAB_ITEMS: readonly TabItem[] = [
   { id: "home", label: "Accueil", href: "/", icon: "dashboard", available: true },
   { id: "studio", label: "Studio", href: "/studio", icon: "studio", available: true },
   { id: "calendar", label: "Calendrier", href: "/calendar", icon: "calendar", available: true },
-  { id: "ideas", label: "Idées", href: "/ideas", icon: "ideas", available: false },
+  { id: "ideas", label: "Idées", href: "/ideas", icon: "ideas", available: true },
   { id: "more", label: "Plus", href: "/plus", icon: "more", available: true },
 ];
 

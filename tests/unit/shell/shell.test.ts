@@ -41,13 +41,22 @@ describe("navigation (section 12.1)", () => {
       ["Suivi", ["Historique", "Publications validées"]],
       [
         "Paramètres",
-        ["Intelligence artificielle", "Préférences", "Gestion des données", "Utilisateurs"],
+        [
+          "Intelligence artificielle",
+          "Préférences",
+          "Gestion des données",
+          "Utilisateurs",
+          "Sources d'actualité",
+        ],
       ],
     ]);
   });
 
   it("écrans V1 livrés ; écrans V2 à venir marqués « Bientôt disponible »", () => {
-    expect(NAV_ITEMS.filter((i) => !i.available).map((i) => i.id)).toEqual(["ideas"]);
+    // Idées livré en V2-5 : plus aucune entrée désactivée.
+    expect(NAV_ITEMS.filter((i) => !i.available).map((i) => i.id)).toEqual([]);
+    expect(navItem("ideas")).toMatchObject({ href: "/ideas", available: true });
+    expect(navItem("settings-news")).toMatchObject({ href: "/settings/news", available: true });
     expect(NAV_ITEMS.map((i) => i.href)).toContain("/settings/users");
     expect(navItem("french")).toMatchObject({ href: "/french", available: true });
     expect(navItem("calendar")).toMatchObject({ href: "/calendar", available: true });
@@ -112,6 +121,7 @@ describe("palette de commandes", () => {
       "Ouvrir : Accueil",
       "Ouvrir : Social Studio",
       "Ouvrir : Calendrier",
+      "Ouvrir : Idées",
       "Ouvrir : Bibliothèque de wordings",
       "Ouvrir : Combattants",
       "Ouvrir : Événements",
@@ -125,6 +135,7 @@ describe("palette de commandes", () => {
       "Ouvrir : Préférences",
       "Ouvrir : Gestion des données",
       "Ouvrir : Utilisateurs",
+      "Ouvrir : Sources d'actualité",
       "Replier la barre latérale",
     ]);
     const daily = actionCommands({ mode: "daily", hasActiveSession: true, sidebarCollapsed: true });
@@ -135,6 +146,7 @@ describe("palette de commandes", () => {
       "nav:dashboard",
       "nav:studio",
       "nav:calendar",
+      "nav:ideas",
       "nav:library",
       "nav:fighters",
       "nav:events",
@@ -148,6 +160,7 @@ describe("palette de commandes", () => {
       "nav:settings-preferences",
       "nav:settings-data",
       "nav:settings-users",
+      "nav:settings-news",
       "sidebar-toggle",
     ]);
   });

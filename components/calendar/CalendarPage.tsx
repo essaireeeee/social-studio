@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { LargeTitle } from "@/components/layout/ScreenTitle";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import { markItemPublished } from "@/lib/calendar/actions";
 import { downloadIcs } from "@/lib/calendar/export";
 import { isReadOnly } from "@/lib/calendar/items";
 import { periodLabel, periodRange, stepPeriod } from "@/lib/calendar/period";
-import { dayOf, todayKey, type DayKey } from "@/lib/calendar/time";
+import { dayOf, isDayKey, todayKey, type DayKey } from "@/lib/calendar/time";
 import {
   activeFilterCount,
   EMPTY_FILTERS,
@@ -43,7 +44,11 @@ export function CalendarPage() {
   const { mode } = useMode();
   const now = useNow(30_000);
   const [view, setView] = useCalendarView();
-  const [anchorState, setAnchor] = useState<DayKey | null>(null);
+  // « ?day= » (sources des idées) : la vue s'ouvre sur ce jour.
+  const requested = useSearchParams().get("day");
+  const [anchorState, setAnchor] = useState<DayKey | null>(() =>
+    requested && isDayKey(requested) ? requested : null,
+  );
   const [selectedState, setSelected] = useState<DayKey | null>(null);
   const [filters, setFilters] = useState<CalendarFilters>(EMPTY_FILTERS);
   const [opened, setOpened] = useState<CalendarEntry | null>(null);

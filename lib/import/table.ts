@@ -22,7 +22,22 @@ export const IMPORT_COLUMNS = [
   "tags",
   "commentaire",
 ] as const;
-export type ImportColumn = (typeof IMPORT_COLUMNS)[number];
+/**
+ * Statistiques d'engagement (V2, section 9.3) : colonnes facultatives de l'import et du
+ * modèle CSV. L'export de la bibliothèque garde les 12 colonnes de la V1 (les relevés
+ * voyagent dans la sauvegarde JSON).
+ */
+export const ENGAGEMENT_COLUMNS = [
+  "likes",
+  "nb_commentaires",
+  "partages",
+  "enregistrements",
+  "vues",
+  "portee",
+  "releve",
+] as const;
+export const ALL_IMPORT_COLUMNS = [...IMPORT_COLUMNS, ...ENGAGEMENT_COLUMNS] as const;
+export type ImportColumn = (typeof ALL_IMPORT_COLUMNS)[number];
 
 export const COLUMN_LABELS: Record<ImportColumn, string> = {
   texte: "Texte (requis)",
@@ -37,6 +52,13 @@ export const COLUMN_LABELS: Record<ImportColumn, string> = {
   cta: "CTA",
   tags: "Tags",
   commentaire: "Commentaire",
+  likes: "J'aime",
+  nb_commentaires: "Commentaires (nombre)",
+  partages: "Partages",
+  enregistrements: "Enregistrements",
+  vues: "Vues",
+  portee: "Portée",
+  releve: "Date du relevé",
 };
 
 const ALIASES: Record<ImportColumn, readonly string[]> = {
@@ -52,6 +74,13 @@ const ALIASES: Record<ImportColumn, readonly string[]> = {
   cta: ["cta", "appel a l action"],
   tags: ["tags", "etiquettes"],
   commentaire: ["commentaire", "commentaires", "notes", "note interne", "commentaire interne"],
+  likes: ["likes", "like", "j aime", "jaime", "mentions j aime"],
+  nb_commentaires: ["nb commentaires", "nombre de commentaires", "comments"],
+  partages: ["partages", "shares"],
+  enregistrements: ["enregistrements", "saves", "sauvegardes"],
+  vues: ["vues", "views", "lectures"],
+  portee: ["portee", "reach", "couverture"],
+  releve: ["releve", "date du releve", "date releve"],
 };
 
 export type ColumnMapping = Partial<Record<ImportColumn, number>>;
@@ -71,7 +100,7 @@ export function suggestMapping(headers: readonly string[]): ColumnMapping {
   const mapping: ColumnMapping = {};
   headers.forEach((header, index) => {
     const key = normalizeHeader(header);
-    const column = IMPORT_COLUMNS.find((c) => ALIASES[c].includes(key));
+    const column = ALL_IMPORT_COLUMNS.find((c) => ALIASES[c].includes(key));
     if (column && mapping[column] === undefined) mapping[column] = index;
   });
   return mapping;
@@ -97,6 +126,29 @@ export interface ImportRecord {
   cta?: string;
   tags?: string[];
   notes?: string;
+  /** Statistiques saisies dans le fichier (V2). */
+  engagement?: ImportedEngagement;
+}
+
+export interface ImportedEngagement {
+  likes?: number;
+  comments?: number;
+  shares?: number;
+  saves?: number;
+  views?: number;
+  reach?: number;
+  /** AAAA-MM-JJ ; à défaut, la date de l'import. */
+  recordedAt?: string;
+}
+
+/** « 1 234 », « 1.234 », « 2,5k » → entier positif ; sinon `undefined`. */
+export function parseCount(value: string): number | undefined {
+  const v = value.replace(/[\s\u00a0\u202f]/g, "").toLowerCase();
+  if (!v) return undefined;
+  const k = /^(\d+(?:[.,]\d+)?)k$/.exec(v);
+  if (k) return Math.round(Number(k[1]!.replace(",", ".")) * 1000);
+  if (!/^\d{1,3}(?:[.,]?\d{3})*$/.test(v)) return undefined;
+  return Number(v.replace(/[.,]/g, ""));
 }
 
 const list = (value: string) =>
@@ -167,14 +219,32 @@ export function recordsFromTable(table: Table, mapping: ColumnMapping): ImportRe
         cta: cell(row, "cta") || undefined,
         tags: list(cell(row, "tags")),
         notes: cell(row, "commentaire") || undefined,
+        ...engagementOf((column) => cell(row, column)),
       };
     })
     .filter((r): r is ImportRecord => r !== null);
 }
 
+function engagementOf(cell: (column: ImportColumn) => string): {
+  engagement?: ImportedEngagement;
+} {
+  const counts = {
+    likes: parseCount(cell("likes")),
+    comments: parseCount(cell("nb_commentaires")),
+    shares: parseCount(cell("partages")),
+    saves: parseCount(cell("enregistrements")),
+    views: parseCount(cell("vues")),
+    reach: parseCount(cell("portee")),
+  };
+  const present = Object.fromEntries(Object.entries(counts).filter(([, v]) => v !== undefined));
+  if (!Object.keys(present).length) return {};
+  const recordedAt = parseDate(cell("releve"));
+  return { engagement: { ...present, ...(recordedAt ? { recordedAt } : {}) } };
+}
+
 /** Modèle CSV téléchargeable : les en-têtes et une ligne d'exemple à remplacer. */
 export const CSV_TEMPLATE = [
-  IMPORT_COLUMNS.join(","),
+  ALL_IMPORT_COLUMNS.join(","),
   [
     '"Texte de la publication, tel que publié (remplacez cette ligne)"',
     "live",
@@ -188,5 +258,6 @@ export const CSV_TEMPLATE = [
     "",
     "",
     "",
+    ...ENGAGEMENT_COLUMNS.map(() => ""),
   ].join(","),
 ].join("\r\n");

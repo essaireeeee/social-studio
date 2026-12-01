@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AiSettingsPage } from "@/components/settings/AiSettingsPage";
 import { DataPage } from "@/components/settings/data/DataPage";
+import { NewsSourcesPage } from "@/components/settings/news/NewsSourcesPage";
 import { PreferencesPage } from "@/components/settings/preferences/PreferencesPage";
 import { UsersPage } from "@/components/settings/users/UsersPage";
 
@@ -11,6 +12,7 @@ const SECTIONS = {
   preferences: { title: "Préférences", Component: PreferencesPage },
   data: { title: "Gestion des données", Component: DataPage },
   users: { title: "Utilisateurs", Component: UsersPage },
+  news: { title: "Sources d'actualité", Component: NewsSourcesPage },
 } as const;
 
 /**

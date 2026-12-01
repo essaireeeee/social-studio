@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import {
   COLUMN_LABELS,
-  IMPORT_COLUMNS,
+  ALL_IMPORT_COLUMNS,
   type ColumnMapping,
   type ImportColumn,
   type Table,
@@ -40,7 +40,7 @@ export function ColumnMappingStep({
         chaque champ. Seul le texte est requis.
       </p>
       <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
-        {IMPORT_COLUMNS.map((column) => {
+        {ALL_IMPORT_COLUMNS.map((column) => {
           const index = mapping[column];
           return (
             <label key={column} className="flex flex-col gap-1 text-xs text-muted-foreground">

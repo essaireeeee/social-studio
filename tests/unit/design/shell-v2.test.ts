@@ -47,8 +47,8 @@ describe("tab bar et écran Plus (sections 5.5 et 5.8)", () => {
       "Idées",
       "Plus",
     ]);
-    // Idées (V2-5) n'est pas encore livré ; le Calendrier l'est depuis V2-3.
-    expect(TAB_ITEMS.filter((t) => !t.available).map((t) => t.id)).toEqual(["ideas"]);
+    // Tous livrés : le Calendrier depuis V2-3, Idées depuis V2-5.
+    expect(TAB_ITEMS.filter((t) => !t.available).map((t) => t.id)).toEqual([]);
   });
 
   it("onglet actif selon l'écran", () => {
@@ -77,6 +77,7 @@ describe("tab bar et écran Plus (sections 5.5 et 5.8)", () => {
       "/settings/preferences",
       "/settings/data",
       "/settings/users",
+      "/settings/news",
     ]);
   });
 });

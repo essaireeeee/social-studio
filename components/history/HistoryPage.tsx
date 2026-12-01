@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
@@ -39,7 +40,8 @@ export function HistoryPage() {
   const now = useNow(60_000);
   const [filters, setFilters] = useState<HistoryFilters>({});
   const [page, setPage] = useState(0);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const requested = useSearchParams().get("id");
+  const [openId, setOpenId] = useState<string | null>(requested);
   const rows = useMemo(() => filterHistory(data?.generations ?? [], filters), [data, filters]);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const current = Math.min(page, pages - 1);

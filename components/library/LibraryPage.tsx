@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { copyText } from "@/components/editor/VariantActions";
 import { RecordSheet } from "@/components/layout/RecordSheet";
@@ -23,6 +24,7 @@ import { BulkImportModal } from "./import/BulkImportModal";
 import { InstagramImportModal } from "./import/InstagramImportModal";
 import { TableImportModal } from "./import/TableImportModal";
 import { DeleteWordingDialog } from "./DeleteWordingDialog";
+import { EngagementSheet } from "./EngagementSheet";
 import { LibraryFilters } from "./LibraryFilters";
 import { LibraryToolbar, type ImportKind } from "./LibraryToolbar";
 import { WordingForm } from "./WordingForm";
@@ -32,6 +34,8 @@ import { LargeTitle } from "@/components/layout/ScreenTitle";
 import { Fab } from "@/components/ui/fab";
 
 type FormState = { kind: "create" } | { kind: "edit" | "duplicate"; wording: Wording };
+
+const IMPORT_KINDS: readonly ImportKind[] = ["bulk", "table", "instagram"];
 
 const FORM_TITLES = {
   create: "Ajouter une publication",
@@ -53,7 +57,18 @@ export function LibraryPage() {
   const [form, setForm] = useState<FormState | null>(null);
   const [consulted, setConsulted] = useState<Wording | null>(null);
   const [deleting, setDeleting] = useState<Wording | null>(null);
-  const [importing, setImporting] = useState<ImportKind | null>(null);
+  const [measuring, setMeasuring] = useState<Wording | null>(null);
+  // Liens entrants : « ?id= » ouvre la publication, « ?import= » l'import (écran Idées).
+  const params = useSearchParams();
+  const [importing, setImporting] = useState<ImportKind | null>(() => {
+    const kind = params.get("import") as ImportKind | null;
+    return kind && IMPORT_KINDS.includes(kind) ? kind : null;
+  });
+  const [requestClosed, setRequestClosed] = useState(false);
+  const requested = requestClosed
+    ? undefined
+    : data?.wordings.find((w) => w.id === params.get("id"));
+  const shown = consulted ?? requested ?? null;
 
   useEffect(() => {
     void useLibraryStore.persist.rehydrate();
@@ -76,6 +91,7 @@ export function LibraryPage() {
     if (action === "edit" || action === "duplicate") return setForm({ kind: action, wording });
     if (action === "copy") return copyText(wording.text);
     if (action === "delete") return setDeleting(wording);
+    if (action === "stats") return setMeasuring(wording);
     if (!repository) return;
     try {
       const updated = await toggleReference(repository, wording);
@@ -184,9 +200,19 @@ export function LibraryPage() {
 
       <Fab href="/studio" label="Nouveau wording" />
       <RecordSheet
-        item={consulted ? { kind: "wording", record: consulted } : null}
-        onClose={() => setConsulted(null)}
+        item={shown ? { kind: "wording", record: shown } : null}
+        onClose={() => {
+          setConsulted(null);
+          setRequestClosed(true);
+        }}
       />
+      {data && measuring ? (
+        <EngagementSheet
+          wording={measuring}
+          timeZone={data.timeZone}
+          onClose={() => setMeasuring(null)}
+        />
+      ) : null}
       <DeleteWordingDialog wording={deleting} onClose={() => setDeleting(null)} />
       {data && form ? (
         <WordingForm

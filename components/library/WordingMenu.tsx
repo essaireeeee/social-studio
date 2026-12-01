@@ -1,13 +1,24 @@
 "use client";
 
-import { Copy, CopyPlus, Ellipsis, Eye, Megaphone, PenLine, Sparkles, Trash2 } from "lucide-react";
+import {
+  ChartColumn,
+  Copy,
+  CopyPlus,
+  Ellipsis,
+  Eye,
+  Megaphone,
+  PenLine,
+  Sparkles,
+  Trash2,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { Wording } from "@/types/domain";
 
-export type WordingAction = "consult" | "edit" | "duplicate" | "copy" | "reference" | "delete";
+export type WordingAction =
+  "consult" | "edit" | "duplicate" | "copy" | "reference" | "stats" | "delete";
 
 const itemClass =
   "flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[highlighted]:bg-fill [&_svg]:size-4 [&_svg]:text-muted-foreground";
@@ -78,6 +89,11 @@ export function WordingMenu({
               onSelect={() => router.push(`/campaigns/new?source=wording:${wording.id}`)}
             >
               Créer la campagne de ce combat
+            </Item>
+          ) : null}
+          {wording.status === "published" && !wording.isDemo ? (
+            <Item icon={<ChartColumn aria-hidden="true" />} onSelect={run("stats")}>
+              Statistiques
             </Item>
           ) : null}
           <DropdownMenu.CheckboxItem

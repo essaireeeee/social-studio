@@ -85,10 +85,10 @@ test("navigation complète au clavier", async ({ page }) => {
     page.getByRole("link", { name: "Intelligence artificielle", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 
-  // Écran V2 pas encore livré : visible, désactivé (Idées), jamais atteint par la tabulation.
-  // Atelier Français (V2-2), Calendrier (V2-3) et Campagnes (V2-4) sont livrés.
-  await expect(page.locator('nav [aria-disabled="true"]:visible')).toHaveCount(1);
-  expect(stops.some((stop) => stop.includes("Idées"))).toBe(false);
+  // Tous les écrans V2 sont livrés (Idées en V2-5) : plus aucune entrée désactivée, et
+  // Idées est atteint par la tabulation comme les autres.
+  await expect(page.locator('nav [aria-disabled="true"]:visible')).toHaveCount(0);
+  expect(stops.some((stop) => stop.includes("Idées"))).toBe(true);
 });
 
 test("barre latérale masquable, état mémorisé après actualisation", async ({ page }) => {

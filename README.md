@@ -17,6 +17,7 @@ Le cahier des charges est dans [`PROMPT.md`](./PROMPT.md), le journal des phases
 - [Atelier Français](#atelier-français)
 - [Calendrier éditorial et rappels](#calendrier-éditorial-et-rappels)
 - [Plans de campagne](#plans-de-campagne)
+- [Idées : suggestions de posts](#idées--suggestions-de-posts)
 - [Structure du projet](#structure-du-projet)
 - [Base locale : IndexedDB et dossier `data/`](#base-locale--indexeddb-et-dossier-data)
 - [Sauvegarde et restauration](#sauvegarde-et-restauration)
@@ -78,20 +79,21 @@ npm run start
 
 ## Écrans
 
-| Écran                             | Rôle                                                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Accueil (`/`)                     | NOUVEAU WORDING, accès LIVE SHOW / DAILY & MEDIA, dernières générations et publications, références, état de l'outil.     |
-| Social Studio (`/studio`)         | Brief, trois variantes éditables avec leurs versions, aperçu Instagram, Facebook, X, TikTok, déclinaison sur les réseaux. |
-| Bibliothèque (`/library`)         | Publications de la ligue : recherche, filtres, liste ou grille, fiche, imports.                                           |
-| Combattants, Événements           | Fiches datées (« À vérifier » après 90 jours), palmarès daté, fight card, diffuseurs et horaires confirmés.               |
-| Hashtags & signatures             | Groupes de hashtags, signatures à variables avec aperçu sur un événement.                                                 |
-| ADN éditorial (`/editorial`)      | Profil de style mesuré par mode, comparaison, validation par un administrateur, règles éditoriales.                       |
-| Campagnes (`/campaigns`)          | Plan de communication daté d'un combat : storyline, étapes, calendrier, exports.                                          |
-| Calendrier (`/calendar`)          | Jour, Semaine, Mois, Agenda ; glisser-déposer ; fiche du post ; rappels ; export `.ics` et Google Agenda.                 |
-| Atelier Français (`/french`)      | Vérifier un texte, points faibles, entraînement, référentiel des règles, dictionnaire maison, réglages du correcteur.     |
-| Historique, Publications validées | Toutes les générations et leurs statuts ; versement contrôlé des textes validés dans la bibliothèque.                     |
-| Paramètres (`/settings`)          | Intelligence artificielle, Préférences (dont Apparence), Gestion des données, Utilisateurs (rôles locaux).                |
-| Plus (`/plus`, mobile)            | Tous les écrans hors tab bar, en cellules groupées.                                                                       |
+| Écran                             | Rôle                                                                                                                           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Accueil (`/`)                     | NOUVEAU WORDING, accès LIVE SHOW / DAILY & MEDIA, 3 idées du jour, dernières générations et publications, état de l'outil.     |
+| Social Studio (`/studio`)         | Brief, trois variantes éditables avec leurs versions, aperçu Instagram, Facebook, X, TikTok, déclinaison sur les réseaux.      |
+| Bibliothèque (`/library`)         | Publications de la ligue : recherche, filtres, liste ou grille, fiche, imports.                                                |
+| Combattants, Événements           | Fiches datées (« À vérifier » après 90 jours), palmarès daté, fight card, diffuseurs et horaires confirmés.                    |
+| Hashtags & signatures             | Groupes de hashtags, signatures à variables avec aperçu sur un événement.                                                      |
+| ADN éditorial (`/editorial`)      | Profil de style mesuré par mode, comparaison, validation par un administrateur, règles éditoriales.                            |
+| Campagnes (`/campaigns`)          | Plan de communication daté d'un combat : storyline, étapes, calendrier, exports.                                               |
+| Idées (`/ideas`)                  | Publications à faire, justifiées et sourcées : Aujourd'hui, Cette semaine, Plus tard ; Rédiger, Planifier, Plus tard, Ignorer. |
+| Calendrier (`/calendar`)          | Jour, Semaine, Mois, Agenda ; glisser-déposer ; fiche du post ; rappels ; export `.ics` et Google Agenda.                      |
+| Atelier Français (`/french`)      | Vérifier un texte, points faibles, entraînement, référentiel des règles, dictionnaire maison, réglages du correcteur.          |
+| Historique, Publications validées | Toutes les générations et leurs statuts ; versement contrôlé des textes validés dans la bibliothèque.                          |
+| Paramètres (`/settings`)          | Intelligence artificielle, Préférences (dont Apparence), Gestion des données, Utilisateurs, Sources d'actualité.               |
+| Plus (`/plus`, mobile)            | Tous les écrans hors tab bar, en cellules groupées.                                                                            |
 
 Une **Session Live** (barre sous la barre de navigation, en LIVE SHOW) garde l'événement en cours : ses informations pré-remplissent les briefs du gala.
 
@@ -177,7 +179,7 @@ Avant tout remplacement, l'état courant est copié dans `data/backups/` ; si la
 La **Bibliothèque** (`/library`) propose trois imports. Tous passent par l'étape **Vérifier** (catégorie et mode proposés, plateforme, doublons, actions groupées, fusion et scission de lignes) puis **Confirmer** (« Importer N publications »).
 
 - **Collage en masse** : les publications à la suite, séparées par une ligne qui ne contient que `===` (règle exacte : `/^\s*={3,}\s*$/m`). Compteur en direct.
-- **CSV ou Excel (`.xlsx`)** : colonnes reconnues sans tenir compte de la casse ni des accents : `texte` (requise), `mode`, `categorie`, `combattants` (séparés par `;`), `evenement`, `date`, `reseau`, `lien`, `hashtags`, `cta`, `tags`, `commentaire`. Un écran de correspondance s'affiche si un en-tête n'est pas reconnu. Le modèle CSV se télécharge depuis la modale ; l'export CSV de la bibliothèque se réimporte tel quel.
+- **CSV ou Excel (`.xlsx`)** : colonnes reconnues sans tenir compte de la casse ni des accents : `texte` (requise), `mode`, `categorie`, `combattants` (séparés par `;`), `evenement`, `date`, `reseau`, `lien`, `hashtags`, `cta`, `tags`, `commentaire`, et, en option, les statistiques `likes`, `nb_commentaires`, `partages`, `enregistrements`, `vues`, `portee`, `releve` (date du relevé). Un écran de correspondance s'affiche si un en-tête n'est pas reconnu. Le modèle CSV se télécharge depuis la modale ; l'export CSV de la bibliothèque se réimporte tel quel.
 - **Instagram** : légende collée avec son lien (stocké, jamais consulté), ou fichier `posts_1.json` de l'export Meta « Télécharger vos informations » au format JSON. L'encodage cassé des exports Meta est corrigé, les emojis sont restaurés, un aperçu s'affiche avant l'import. Aucun appel n'est fait à Instagram ; la connexion à l'API officielle est décrite dans `lib/import/instagram-api.README.md` (non implémentée).
 
 **Classifieur** (`lib/import/classifier.ts`) : mots-clés et emojis pondérés par catégorie ; à partir de 30 publications réelles catégorisées, les 5 plus proches voisines (BM25) votent aussi. Sous 0,4 de confiance, la ligne est marquée « À catégoriser ». **Doublons** : exact par empreinte du texte normalisé, proche au-delà de 85 % de suites de trois mots communes, dans le lot et contre la bibliothèque. Les doublons sont ignorés par défaut ; « Remplacer » demande une confirmation.
@@ -254,6 +256,49 @@ L'application **ne publie rien** sur Instagram, Facebook, X ou TikTok. Elle plan
 - **Rédiger** : une étape s'ouvre dans le Studio avec son brief. L'angle, la tagline et les mots-clés du storyline validé entrent dans chaque génération (moteur natif et IA), et les accroches déjà produites dans la campagne ne sont pas répétées.
 - **Calendrier** : « Tout ajouter au calendrier » crée les éléments des étapes acceptées (idée datée, ou « À confirmer »), avec les rappels par défaut. Exports : `.ics` de la campagne, CSV du plan.
 - **IA (facultatif)** : « Enrichir avec l'IA » reformule angles et objectifs et propose au plus trois étapes, marquées « Proposé par l'IA ». Toute proposition qui contient une date, un horaire ou un chiffre absent des fiches est écartée.
+
+## Idées : suggestions de posts
+
+L'onglet **Idées** propose chaque jour une liste courte de publications à faire. Chaque idée dit **pourquoi** (« Combat dans 12 jours. Aucun post sur Jean Dupont depuis 40 jours. ») et **d'où** (puces cliquables vers la fiche, l'événement, le post, la campagne, le jour du calendrier ou l'article).
+
+- **Ce qui les nourrit** : les publications réellement enregistrées (bibliothèque datée, posts marqués publiés, générations publiées), le calendrier, les campagnes, les fiches combattants et événements, et, en option, les flux d'actualité et les statistiques saisies. Les exemples fictifs n'en produisent aucune. L'application ne lit pas les comptes Instagram, Facebook, X ou TikTok : l'écran affiche la date de la dernière publication enregistrée et un raccourci « Importer mes derniers posts ».
+- **Score** : urgence (0-40), manque (0-25), importance (0-20), équilibre (0-10), fraîcheur de la source (0-5), moins une pénalité si une idée proche a été refusée dans les 14 jours. Liste du jour : 8 idées au plus, d'au moins 2 types. Recalcul à l'ouverture de l'onglet et de l'Accueil, et à chaque changement des données (publication marquée, élément planifié, article retenu).
+- **Actions** : **Rédiger** ouvre le Studio pré-rempli ; **Planifier** crée une idée datée dans le calendrier (à l'heure préférée de la plateforme) ; **Plus tard** (demain, dans 3 jours, la semaine prochaine) ; **Ignorer**, avec un motif facultatif. Une idée ignorée ne revient pas (« Mauvais moment » : elle peut revenir après 7 jours). Sur iPhone : glisser vers la droite pour planifier, vers la gauche pour ignorer.
+- **« Affiner avec l'IA »** (si un moteur IA est choisi) : titre reformulé et angle de storytelling. Une reformulation qui contient une date, un horaire ou un chiffre absent de l'idée est écartée ; les sources restent celles du moteur natif.
+
+### Les générateurs
+
+Un fichier pur par type, dans `lib/suggestions/generators/` ; les seuils sont réunis dans `lib/suggestions/rules.ts`.
+
+| Type                | Déclencheur                                                                                         |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| `upcoming_event`    | Événement dans les 45 jours, dernier post sur lui trop ancien (10, 7, 4 ou 2 jours selon J-n).      |
+| `fighter_spotlight` | Combattant de la fight card sans post sur lui depuis 21 jours et sans post prévu.                   |
+| `campaign_next`     | Étape de campagne acceptée, due dans les 3 jours, pas encore rédigée.                               |
+| `calendar_gap`      | Jour des 7 prochains sous le rythme habituel (médiane du jour de la semaine sur 8 semaines).        |
+| `ticketing_push`    | J-21, J-7 ou J-2 sans post billetterie depuis 5 jours.                                              |
+| `media_relay`       | Journée média, conférence ou entraînement public confirmés, ou rappel « Passage TV… », sans relais. |
+| `anniversary`       | Résultat publié ou victoire de l'historique d'une fiche il y a 1, 2… ans, à 3 jours près.           |
+| `result_followup`   | Événement terminé depuis moins de 3 jours, posts LIVE publiés, ni récap ni remerciements.           |
+| `unpublished_ready` | Wordings validés depuis plus de 5 jours, ni planifiés ni publiés.                                   |
+| `format_balance`    | Type de post habituel (présentation, rétrospective, relais média) absent depuis 30 jours.           |
+| `top_performer`     | Catégorie à 1,3 fois la médiane des likes ou plus, avec au moins 8 posts mesurés.                   |
+| `news_mention`      | Article d'un flux configuré qui cite un combattant (nom complet ou surnom) ou un événement.         |
+
+**Ajouter un générateur** : un fichier dans `lib/suggestions/generators/` qui reçoit le contexte (`SuggestionContext`) et renvoie des candidats avec au moins une source et un `dedupeKey` stable ; le type dans `SuggestionKindSchema` (`types/v2.ts`), son libellé dans `KIND_LABELS` (`lib/suggestions/labels.ts`), l'entrée dans `GENERATORS` (`generators/index.ts`) et ses tests dans `tests/unit/suggestions/`.
+
+### Flux d'actualité (facultatif)
+
+**Paramètres > Sources d'actualité** : adresse d'un flux RSS ou Atom (média spécialisé, alerte Google en RSS…), activation, bouton « Tester ». Les flux sont lus par la route `/api/news/fetch` à l'ouverture de l'onglet Idées (au plus une fois par heure) et sur « Actualiser ».
+
+- **Sécurité** : adresses `http(s)` publiques seulement. `localhost`, les noms sans domaine, les IP privées, locales ou réservées sont refusés, y compris quand un nom public s'y résout ou qu'une redirection y mène (chaque redirection est revérifiée, 3 au plus). 8 secondes et 2 Mo au plus par flux. Limite connue : entre la vérification DNS et la connexion, un DNS malveillant pourrait changer de réponse.
+- **Ce qui est gardé** : titre, lien, source, date et fiches trouvées, pour les seuls articles qui citent un combattant (nom complet ou surnom, sans accents ni casse, jamais le prénom seul) ou un événement (avec son numéro). Aucun contenu d'article n'est stocké, et rien d'un article n'entre dans un brief : le CM vérifie les faits avant de rédiger.
+
+### Statistiques d'engagement (facultatives)
+
+Sur un post publié de la bibliothèque, menu **Statistiques** : J'aime, commentaires, partages, enregistrements, vues, portée et date du relevé. Elles s'importent aussi par CSV (colonnes ci-dessus). Elles ne sont jamais récupérées en ligne. Aucune comparaison sous 8 posts mesurés dans une catégorie, et chaque comparaison affiche le nombre de posts mesurés.
+
+**Évolution possible** : une connexion à l'API officielle Instagram Graph (compte professionnel, jeton délivré par Meta) pourrait importer les derniers posts et leurs statistiques. Elle n'est pas implémentée : voir `lib/import/instagram-api.README.md`.
 
 ## Clés API : `.env.local` et clé de session
 

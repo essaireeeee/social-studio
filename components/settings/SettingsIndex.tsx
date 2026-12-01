@@ -1,6 +1,6 @@
 "use client";
 
-import { Database, SlidersHorizontal, Sparkles, UserCog, type LucideIcon } from "lucide-react";
+import { Database, Rss, SlidersHorizontal, Sparkles, UserCog, type LucideIcon } from "lucide-react";
 import { ScreenTitle } from "@/components/layout/ScreenTitle";
 import { Cell, GroupedSection } from "@/components/ui/grouped-list";
 import { useAiOverview } from "@/hooks/useAiOverview";
@@ -17,6 +17,7 @@ const LOOK: Record<string, { icon: LucideIcon; color: IconColor; subtitle: strin
   },
   "settings-data": { icon: Database, color: "blue", subtitle: "Exports, import, sauvegardes" },
   "settings-users": { icon: UserCog, color: "orange", subtitle: "Profils CM et administrateur" },
+  "settings-news": { icon: Rss, color: "red", subtitle: "Flux RSS pour l'onglet Idées" },
 };
 
 /** Paramètres en listes groupées, comme Réglages iOS (section 5.8). */

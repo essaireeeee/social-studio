@@ -20,6 +20,7 @@ import { LargeTitle } from "@/components/layout/ScreenTitle";
 import { Fab } from "@/components/ui/fab";
 import { TodayBlocks } from "@/components/calendar/TodayBlocks";
 import { RuleOfTheDayCard } from "@/components/french/RuleOfTheDayCard";
+import { TodayIdeas } from "@/components/ideas/TodayIdeas";
 
 const excerpt = (text: string) => text.replace(/\s+/g, " ").trim();
 
@@ -84,6 +85,7 @@ export function DashboardPage() {
       </nav>
       <Fab href="/studio" label="Nouveau wording" />
       <TodayBlocks />
+      <TodayIdeas />
       <RuleOfTheDayCard />
 
       <div className="grid gap-4 lg:grid-cols-3">

@@ -292,6 +292,12 @@ export const SuggestionSchema = z.object({
   dedupeKey: z.string().min(1),
   /** Motif choisi au rejet (« Pas pertinent », « Déjà fait »…), pour ajuster le score. */
   dismissReason: z.string().optional(),
+  /** Date du rejet : pénalité des idées proches pendant 14 jours. */
+  dismissedAt: IsoDateSchema.optional(),
+  /** « Affiner avec l'IA » : titre reformulé et angle proposé, sans fait nouveau. */
+  refined: z
+    .object({ title: z.string().min(1).max(160), angle: z.string().min(1).max(300) })
+    .optional(),
   createdAt: IsoDateSchema,
   expiresAt: IsoDateSchema.optional(),
   snoozedUntil: IsoDateSchema.optional(),
