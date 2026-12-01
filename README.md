@@ -84,7 +84,8 @@ npm run start
 | `npm run format` / `format:check` | Prettier (avec tri des classes Tailwind)                                     |
 | `npm run test`                    | Tests unitaires Vitest (`tests/unit`)                                        |
 | `npm run test:e2e`                | Tous les tests Playwright (`tests/e2e`)                                      |
-| `npm run test:scenarios`          | Les 15 scénarios de recette (`tests/e2e/scenarios`)                          |
+| `npm run test:scenarios`          | Les 26 scénarios de recette (`tests/e2e/scenarios`)                          |
+| `npm run test:pwa`                | Scénario 26 (PWA) sur un build de production                                 |
 | `npm run check:bundle`            | Après un build : aucune clé, aucun SDK ni hôte de fournisseur IA côté client |
 | `npm run check:pwa`               | Serveur de production lancé : service worker, installabilité, hors ligne     |
 | `npm run screenshots`             | Captures de revue (iPhone et desktop, jour et nuit) dans `tests/screenshots` |
