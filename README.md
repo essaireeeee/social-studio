@@ -10,6 +10,7 @@ Le cahier des charges est dans [`PROMPT.md`](./PROMPT.md), le journal des phases
 
 ## Sommaire
 
+- [Nouveautés V2](#nouveautés-v2)
 - [Installation](#installation)
 - [Lancement](#lancement)
 - [Écrans](#écrans)
@@ -27,9 +28,20 @@ Le cahier des charges est dans [`PROMPT.md`](./PROMPT.md), le journal des phases
 - [Ajouter un fournisseur IA](#ajouter-un-fournisseur-ia)
 - [Ajouter une catégorie ou un modèle natif](#ajouter-une-catégorie-ou-un-modèle-natif)
 - [Recherche des références](#recherche-des-références)
-- [Évolution : Supabase et pgvector](#évolution--supabase-et-pgvector)
+- [Évolutions futures : Supabase, pgvector, Web Push, API Meta](#évolutions-futures--supabase-pgvector-web-push-api-meta)
 - [Tests](#tests)
 - [Raccourcis clavier](#raccourcis-clavier)
+
+## Nouveautés V2
+
+- **Interface façon iPhone** : tab bar, grands titres, listes groupées, feuilles qui montent du bas, actions par glissement, application installable sur l'écran d'accueil (PWA, démarrage hors ligne).
+- **Thèmes Jour, Nuit, Automatique**, sans flash au chargement.
+- **Atelier Français** : orthographe, grammaire et typographie vérifiées partout où l'on écrit, hors ligne (164 règles par familles), avec LanguageTool et une relecture IA en option.
+- **Calendrier éditorial** : quatre vues, glisser-déposer, rappels dans l'application, export `.ics` avec alarmes vers le calendrier du téléphone. L'application ne publie rien.
+- **Plans de campagne** : depuis une annonce de combat, un storyline tiré des fiches et un plan daté jusqu'au lendemain du combat, envoyé au calendrier en un geste.
+- **Idées** : chaque matin, des publications à faire, justifiées par ce que HEXAGONE MMA a réellement publié et prévu, avec leurs sources.
+
+Tout fonctionne sans clé API. Les données restent dans le navigateur (IndexedDB) et le dossier `data/`.
 
 ## Installation
 
@@ -129,9 +141,11 @@ Par ordre de simplicité :
 ```
 app/
   (workspace)/          Écrans : dashboard (/), studio, library, fighters, events, hashtags,
-                        editorial, history, validated, settings/[section]
+                        editorial, history, validated, settings/[section], plus, french,
+                        calendar, campaigns, ideas
   api/                  Routes serveur : generate, refine, decline, ai/test, ai/status,
-                        storage/snapshot, storage/restore
+                        storage/snapshot, storage/restore, french/check, calendar/ics,
+                        campaign/plan, suggestions/ai, news/fetch
 components/             Un dossier par écran (studio, library, events…), ui/ pour les primitives
 hooks/                  Accès aux données (useRepository + useLiveQuery), raccourcis, Studio
 stores/                 États d'interface (Zustand) : studio, bibliothèque, shell, notifications
@@ -143,9 +157,14 @@ lib/                    Logique métier pure, sans React
   generation/           Moteur natif (native/), Fact Guard, anti-copie, orchestrateur
   ai/                   Couche IA serveur : adaptateurs, prompts, clés, routes
   import/ library/      Imports, classifieur, doublons, requête de la bibliothèque
+  french/               Atelier Français : règles locales, couches distantes, dictionnaire
+  calendar/             Fuseau, vues, récurrence, rappels, planificateur, ICS
+  campaign/             Faits, angles, gabarits, planificateur de campagne
+  suggestions/ news/    Générateurs d'idées, score ; flux RSS et protection SSRF
+  engagement/           Statistiques saisies ou importées
   fighters/ events/ hashtags/ history/ data/ …   Logique de chaque écran
-types/domain.ts         Schémas Zod du domaine (source de vérité des types)
-tests/unit/             Vitest     tests/e2e/   Playwright (scenarios/ : recette)
+types/domain.ts v2.ts   Schémas Zod du domaine et des tables V2 (source de vérité des types)
+tests/unit/             Vitest     tests/e2e/   Playwright (scenarios/ : recette, 26 scénarios)
 data/                   Sauvegarde locale (ignorée par git)
 ```
 
@@ -254,8 +273,12 @@ L'application **ne publie rien** sur Instagram, Facebook, X ou TikTok. Elle plan
 - **Storyline** : l'application rassemble les faits des fiches (palmarès daté, série de victoires calculée sur l'historique saisi, club, catégorie, enjeu, précédent affrontement, combat à domicile, écart d'expérience). Elle propose jusqu'à trois angles (défense ou quête du titre, expérience face à la relève, retour après une défaite, ascension, revanche, domicile, styles opposés), chacun avec les faits sur lesquels il repose. Vous choisissez, modifiez la phrase, ajoutez une tagline, des mots-clés, ce qu'il faut éviter et un hashtag de campagne facultatif, puis vous validez.
 - **Plan** : gabarit selon la position (main event, co-main, combat classique) et l'intensité (légère, standard, intense). Dates calculées depuis la date d'annonce, la date de l'événement et les jalons **confirmés** de sa fiche (pesée, conférence de presse, journée média). Un jalon non confirmé laisse l'étape « À confirmer », sans date. Un événement sans date donne un plan relatif (J-42, J-7…). Les étapes passées sont « à rattraper » ou retirées. Les jours déjà chargés sont évités. L'heure proposée vient des heures de publication préférées (12 h 30 et 18 h 30 par défaut), jamais d'un horaire d'événement. Ces heures, par plateforme, et le rappel par défaut des étapes se règlent dans Calendrier > Réglages > « Plans de campagne ».
 - **Rédiger** : une étape s'ouvre dans le Studio avec son brief. L'angle, la tagline et les mots-clés du storyline validé entrent dans chaque génération (moteur natif et IA), et les accroches déjà produites dans la campagne ne sont pas répétées.
-- **Calendrier** : « Tout ajouter au calendrier » crée les éléments des étapes acceptées (idée datée, ou « À confirmer »), avec les rappels par défaut. Exports : `.ics` de la campagne, CSV du plan.
+- **Calendrier** : « Tout ajouter au calendrier » envoie le plan en un geste : étapes acceptées et étapes du plan natif encore proposées (idée datée, ou « À confirmer » sans date), avec les rappels par défaut. Les étapes retirées restent dehors, comme les propositions de l'IA tant qu'elles ne sont pas acceptées. « Planifier » sur une étape l'envoie seule. Exports : `.ics` de la campagne, CSV du plan.
 - **IA (facultatif)** : « Enrichir avec l'IA » reformule angles et objectifs et propose au plus trois étapes, marquées « Proposé par l'IA ». Toute proposition qui contient une date, un horaire ou un chiffre absent des fiches est écartée.
+
+### Ajouter un gabarit ou une étape
+
+Les étapes sont décrites une fois dans `lib/campaign/steps.ts` : clé, phase, ancrage (`announce` + n jours, `midpoint`, `event` + n jours, ou un jalon de la fiche via `dependsOn`), J-n indicatif pour un plan relatif, titre et objectif (seuls les noms des combattants y entrent), format, mode et catégorie, et les marqueurs `optional` (retirée en intensité légère) ou `intenseOnly`. Les gabarits sont des listes d'étapes dans `lib/campaign/blueprints.ts`, choisies par `blueprintFor(position, intensité)`. Une nouvelle étape s'ajoute à la liste voulue ; le planificateur calcule ses dates, évite les jours chargés et laisse « À confirmer » ce qui dépend d'un jalon absent. Le test de propriété `tests/unit/campaign/property.test.ts` vérifie qu'aucune date ni aucun chiffre hors fiches n'apparaît.
 
 ## Idées : suggestions de posts
 
@@ -357,9 +380,9 @@ Avant chaque génération, le Studio choisit dans la bibliothèque 5 à 10 publi
 
 L'index BM25 (`lib/retrieval/index.ts`) vit en mémoire. Il est construit au chargement, puis mis à jour publication par publication à chaque écriture, y compris depuis un autre onglet (`connectRetriever`, `lib/retrieval/service.ts`).
 
-## Évolution : Supabase et pgvector
+## Évolutions futures : Supabase, pgvector, Web Push, API Meta
 
-Rien de cela n'est implémenté en v1 ; l'architecture le prépare.
+Rien de cela n'est implémenté ; l'architecture le prépare.
 
 **Supabase** : un `SupabaseRepository` implémenterait le même contrat `DataRepository` que `DexieRepository`, pour la synchro entre postes, de vrais comptes et le contrôle des rôles côté serveur (RLS). Le reste de l'application ne change pas. Le détail (correspondance des tables, sécurité, migration depuis le fichier local) est dans [`lib/database/supabase.README.md`](./lib/database/supabase.README.md).
 
@@ -370,6 +393,10 @@ Rien de cela n'est implémenté en v1 ; l'architecture le prépare.
 - **Requête** : même filtre dur en SQL (`mode`, `is_reference`, `is_demo`), puis recherche des plus proches voisins sur l'embedding du brief.
 - **Score** : la similarité cosinus remplace ou complète la composante « similarité du texte » ; les autres composantes, la diversité et les limites restent identiques.
 - **Repli** : si Supabase ou le fournisseur d'embeddings est indisponible, `LocalBm25Retriever` prend le relais.
+
+**Web Push** : des rappels qui sonnent application fermée demandent des notifications push serveur (clés VAPID, abonnement du navigateur, serveur toujours actif qui envoie le message à l'heure dite). Le service worker (`public/sw.js`) gère déjà le clic sur une notification ; il resterait l'abonnement et l'envoi côté serveur, avec la synchronisation Supabase pour connaître les rappels.
+
+**API Meta (Instagram Graph API)** : pour un compte professionnel, avec un jeton délivré par Meta, gardé côté serveur. Elle permettrait d'importer les derniers posts et leurs statistiques au lieu de les saisir ou de les importer par fichier (onglet Idées, statistiques d'engagement). Détail et limites dans [`lib/import/instagram-api.README.md`](./lib/import/instagram-api.README.md). Aucun scraping, aucun contournement des restrictions de Meta.
 
 ## Tests
 
@@ -385,8 +412,14 @@ npm run test:e2e
 npm run test:scenarios
 ```
 
-- **Unitaires** (Vitest, `tests/unit`) : règles de l'Atelier Français (fixtures fautives et correctes de chaque règle, corpus de 100 phrases MMA, 200 briefs natifs sans faute), linter, coupures, compteur X, séparateur `===`, classifieur, doublons, extracteur de style, recherche des références, moteur natif (structures distinctes, aucune invention, anti-répétition), Fact Guard, anti-copie, signatures, aller-retour export / import, masquage des clés dans les journaux, et la logique de chaque écran.
-- **E2E** (Playwright, `tests/e2e`) : le serveur de développement démarre seul sur le port 3100 avec un dossier de sauvegarde dédié (`.e2e-data`). `tests/e2e/scenarios/` contient les 15 scénarios de recette, un fichier par scénario ; `annexe-b-termine.spec.ts` rejoue la définition du « terminé » (50 posts collés, analyse par mode, propositions sans copie, travail retrouvé dans un autre navigateur).
+```bash
+npm run test:pwa
+```
+
+- **Unitaires** (Vitest, `tests/unit`) : contraste des tokens, thème sans flash (script d'en-tête exécuté), migration V1 → V2, règles de l'Atelier Français (fixtures fautives et correctes de chaque règle, corpus de 100 phrases MMA, 200 briefs natifs sans faute), linter, coupures, compteur X, séparateur `===`, classifieur, doublons, extracteur de style, recherche des références, moteur natif (structures distinctes, aucune invention, anti-répétition), Fact Guard, anti-copie, signatures, aller-retour export / import, masquage des clés dans les journaux, récurrences et fuseau horaire, génération ICS, planificateur de rappels, planificateur de campagne (gabarits, jalons, conflits), détection d'angles, générateurs de suggestions, score et dédoublonnage, correspondance RSS, protection SSRF, et la logique de chaque écran.
+- **E2E** (Playwright, `tests/e2e`) : le serveur de développement démarre seul sur le port 3100 avec un dossier de sauvegarde dédié (`.e2e-data`). `tests/e2e/scenarios/` contient les 26 scénarios de recette, un fichier par scénario : les 15 de la V1, puis ceux de la V2 (iPhone en thème nuit, thèmes, cinq fautes connues, dictionnaire, calendrier, glisser-déposer, post manqué, campagne, Idées, PWA). `annexe-b-termine.spec.ts` rejoue la définition du « terminé » de la V1.
+- **PWA** (`npm run test:pwa`, enchaîné par `test:e2e` et `test:scenarios`) : le scénario 26 tourne sur un build de production servi par `next start` (port 3300, dossier `.e2e-data-pwa`), seul contexte où le service worker est enregistré.
+- **Captures de revue** : `npm run screenshots` régénère `tests/screenshots/` (iPhone et desktop, thèmes Jour et Nuit).
 - Chromium est préinstallé dans l'environnement de développement ; ailleurs : `npx playwright install chromium`.
 
 ## Raccourcis clavier

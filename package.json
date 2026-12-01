@@ -12,8 +12,9 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test --trace off",
-    "test:scenarios": "playwright test tests/e2e/scenarios --trace off",
+    "test:e2e": "playwright test --trace off && npm run test:pwa",
+    "test:scenarios": "playwright test tests/e2e/scenarios --trace off && npm run test:pwa",
+    "test:pwa": "playwright test --config playwright.pwa.config.ts --trace off",
     "check:bundle": "node scripts/check-bundle.mjs",
     "screenshots": "playwright test --config playwright.screenshots.config.ts --trace off",
     "check:pwa": "node scripts/check-pwa.mjs"

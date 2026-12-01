@@ -12,7 +12,81 @@ Journal d'avancement. Chaque phase liste ce qui a été livré, les décisions p
 | V2-3  | Calendrier éditorial et rappels     | Terminée |
 | V2-4  | Plans de campagne                   | Terminée |
 | V2-5  | Suggestions de posts (« Idées »)    | Terminée |
-| V2-6  | Tests, QA, documentation            | À faire  |
+| V2-6  | Tests, QA, documentation            | Terminée |
+
+## Phase V2-6 : Tests, QA, documentation (terminée le 01/12/2026)
+
+### Livré
+
+- **Tests unitaires de la section 10.1**, audités famille par famille. Deux manquaient et ont été ajoutés : le thème sans flash (le script d'en-tête est exécuté dans jsdom : choix Jour, Nuit, Automatique, stockage inaccessible) et le dédoublonnage des candidats d'idées.
+
+  | Famille (10.1)                      | Fichier                                                       |
+  | ----------------------------------- | ------------------------------------------------------------- |
+  | Contraste des tokens                | `tests/unit/design/contrast.test.ts`                          |
+  | Thème sans flash                    | `tests/unit/design/theme-prepaint.test.ts` (nouveau)          |
+  | Migration v1 → v2                   | `tests/unit/database/migration-v2.test.ts`                    |
+  | Règles de l'Atelier (fixtures)      | `tests/unit/french/rules.test.ts`                             |
+  | Faux positifs sur corpus correct    | `tests/unit/french/engine.test.ts`, `native-property.test.ts` |
+  | Fusion des couches                  | `tests/unit/french/engine.test.ts`, `remote.test.ts`          |
+  | Récurrences et fuseau horaire       | `tests/unit/calendar/recurrence.test.ts`, `time.test.ts`      |
+  | Génération ICS                      | `tests/unit/calendar/ics.test.ts`, `route.test.ts`            |
+  | Planificateur de rappels            | `tests/unit/calendar/reminders.test.ts`, `actions.test.ts`    |
+  | Planificateur de campagne           | `tests/unit/campaign/planner.test.ts`, `property.test.ts`     |
+  | Détection d'angles                  | `tests/unit/campaign/angles.test.ts`                          |
+  | Générateurs de suggestions          | `tests/unit/suggestions/generators.test.ts`                   |
+  | Score et dédoublonnage              | `tests/unit/suggestions/engine.test.ts`, `refresh.test.ts`    |
+  | Correspondance RSS, protection SSRF | `tests/unit/news/news.test.ts`                                |
+
+- **Scénarios e2e 16 à 26** (section 10.2), un fichier par scénario dans `tests/e2e/scenarios/`, étapes communes dans `steps-v2.ts` :
+  16 iPhone 390 × 844 en thème nuit, de l'Accueil à la copie d'un post de KO, chronométré sous 30 s ; 17 Jour / Nuit / Automatique et persistance ; 18 les cinq fautes imposées (quatre sûres corrigées, « la ceinture qu'il a obtenu » laissée « À vérifier ») ; 19 « Karim Mardi » ajouté au dictionnaire n'est plus signalé, un vrai « Mardi » en majuscule l'est toujours ; 20 variante validée planifiée avec rappel, retrouvée dans les quatre vues, `.ics` avec alarme ; 21 glisser-déposer puis Annuler (jour et heure d'origine en base) ; 22 post passé : statut `missed`, bannière, puis « Publié » ; 23 campagne depuis une annonce de main event validée dans le Studio, storyline validé, plan envoyé au calendrier en un geste ; 24 deux étapes rédigées : angle et tagline présents, accroches différentes ; 25 Idées avec fixtures, Planifier puis Ignorer, rien ne revient au rechargement ; 26 PWA sur un build de production : manifeste, icônes, service worker actif, aucune erreur d'installabilité, Accueil rechargé hors ligne.
+- **Scénario 26 en production** : `playwright.pwa.config.ts` construit l'application et la sert avec `next start` (port 3300, données dans `.e2e-data-pwa`) ; `npm run test:pwa`, enchaîné par `npm run test:e2e` et `npm run test:scenarios`.
+- **Captures de revue** régénérées (`npm run screenshots`), avec quatre nouveaux écrans : Atelier Français, Idées, Campagne, Calendrier (iPhone et desktop, Jour et Nuit).
+- **README** : Nouveautés V2, structure du projet à jour, « Ajouter un gabarit ou une étape », « Évolutions futures : Supabase, pgvector, Web Push, API Meta », Tests (26 scénarios, PWA, captures). Les autres sections de la 10.4 existaient déjà (thèmes, iPhone et limites, installation, Atelier et ses trois couches, LanguageTool en Docker, calendrier et limites des notifications, campagnes, Idées et générateurs, flux RSS, statistiques).
+- **Deux corrections** relevées par l'audit :
+  - « Tout ajouter au calendrier » envoie le plan **en un geste** (section 12), et non plus seulement les étapes acceptées une à une : étapes acceptées et plan natif encore proposé. Les étapes retirées restent dehors, comme les propositions de l'IA non acceptées (`isAddable`, option `includeProposed`). « Planifier » sur une étape l'envoie seule.
+  - Vue Agenda : la mention « À confirmer » ne se coupe plus sur deux lignes.
+
+### Validation
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check` : sans erreur. `npm run build` : réussi, aucun avertissement (47 pages). `npm run check:bundle` : conforme, aucune clé, aucun SDK ni hôte de fournisseur IA.
+- `npm run test` : 1 841 tests au vert (68 fichiers).
+- `npm run test:e2e` : 92 tests au vert en développement (dont les 26 scénarios hors PWA, les 15 de la V1 inchangés), puis le scénario 26 au vert sur le build de production. `npm run screenshots` : 12 jeux de captures régénérés.
+- Aucune clé dans le bundle (`check:bundle`) ni dans l'export JSON, IndexedDB ou `localStorage` (scénario 15).
+
+### Définition du « terminé » V2 (section 12), sans clé API
+
+| Critère                                                                                       | Vérifié par                                              |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| L'app sur iPhone, en thème jour ou nuit, comme une app native                                 | Scénarios 12, 16, 17 ; captures iPhone ; scénario 26     |
+| Un post de KO en moins de 30 secondes, sans faute                                             | Scénario 16 (chronométré, badge « Français : 0 faute »)  |
+| N'importe quel texte corrigé dans l'Atelier, avec l'explication de chaque correction          | Scénarios 18 et 19                                       |
+| Une annonce de main event donne une campagne complète jusqu'au lendemain, envoyée en un geste | Scénario 23                                              |
+| Rappels dans l'app et dans le calendrier du téléphone via l'export                            | Scénario 20 (`.ics` avec `VALARM`), `v2-phase3-calendar` |
+| Des idées justifiées par ce qui a été publié et prévu                                         | Scénario 25, `v2-phase5-ideas`                           |
+
+### Audit : boutons et éléments désactivés
+
+Un script a recherché les boutons sans action (ni `onClick`, ni lien, ni envoi de formulaire, ni rôle de déclencheur) : aucun. Plus aucune entrée « Bientôt disponible » dans la navigation ; le mécanisme reste pour un futur écran. Les désactivations restantes dépendent toutes du contexte :
+
+- **Saisie vide ou invalide** : Ajouter (dictionnaire, listes d'options, valeurs de l'ADN), Copier le texte corrigé et Effacer (Atelier), retouche libre sans consigne, Continuer (correspondance CSV sans colonne Texte), Importer (aucune ligne à importer, collage sans publication, lien Instagram invalide), Enregistrer une publication en doublon exact.
+- **Rien à faire** : Tout ajouter au calendrier (tout est planifié ou retiré), Ajouter à mon calendrier (élément « À confirmer » sans date), Copier sur la fiche d'un élément sans texte, Exporter tout le calendrier (calendrier vide), actions groupées de l'import sans sélection, Supprimer les exemples (aucun exemple), filtre Tags ou Campagne (aucun tag, aucune campagne), aperçu de signature (aucun événement), Comparer les versions (aucune version), Scinder une ligne (pas de paragraphe), Tester une source d'actualité désactivée ou un fournisseur IA non configuré, Démarrer une Session Live depuis un événement (une session est déjà en cours), Activer le profil déjà actif, « Voir plus » d'un aperçu Instagram dont le texte tient déjà.
+- **Droits** : modifier les règles éditoriales, valider l'ADN éditorial, activer une règle du Référentiel : administrateur seulement (raison affichée). Référence de style impossible pour un exemple fictif.
+- **Autorisation du navigateur** : test des notifications système tant qu'elles ne sont pas autorisées.
+- **Bornes** : monter ou descendre en bout de liste, pages de l'historique et de l'import, minimum et maximum des compteurs.
+- **Action en cours ou verrou** : retouches d'une variante validée ou publiée, boutons pendant un enregistrement, réponses d'un exercice déjà corrigé, confirmation de remise à zéro tant que le mot demandé n'est pas saisi.
+
+### Décisions et écarts
+
+1. **Scénario 26 sur un build de production** : en développement, le service worker n'est volontairement pas enregistré. Une configuration Playwright à part construit et sert l'application ; la configuration de développement ignore ce scénario.
+2. **« Tout ajouter au calendrier »** : la section 8.6 parle des « étapes acceptées », la section 12 d'un envoi « en un geste ». Le bouton envoie donc le plan natif encore proposé avec les étapes acceptées. Le CM écarte ce qu'il ne veut pas avec « Retirer », et les propositions de l'IA attendent toujours son accord. Le test V2-4 correspondant a été adapté.
+3. **Scénario 19** : la couche locale ne vérifie pas l'orthographe d'un mot inconnu (c'est le rôle de LanguageTool). Le scénario prend donc un nom qui déclenche une règle locale (« Karim Mardi », jour de la semaine en majuscule) et vérifie que le dictionnaire neutralise le nom complet, mais pas un vrai « Mardi ».
+4. **Captures V2** : les quatre nouveaux écrans sont capturés en mode LIVE SHOW seulement (le mode ne change que la couleur d'accent, déjà couverte par les autres captures).
+5. **Chronomètre du scénario 16** : il mesure le parcours automatisé (Accueil → Studio → KO → Générer → Copier), pas une saisie humaine. Il garantit que l'application ne ralentit pas ce geste.
+
+### Fichiers créés ou modifiés
+
+- Créés : `tests/e2e/scenarios/16-iphone-nuit.spec.ts` à `26-pwa.spec.ts`, `tests/e2e/scenarios/steps-v2.ts`, `playwright.pwa.config.ts`, `tests/unit/design/theme-prepaint.test.ts`, captures `tests/screenshots/{atelier,idees,campagne,calendrier}-*.png`.
+- Modifiés : `lib/campaign/actions.ts` (`isAddable`, `includeProposed`), `components/campaign/{CampaignPage,useCampaignActions}.tsx`, `components/calendar/AgendaView.tsx`, `tests/screenshots/capture.spec.ts` (et captures régénérées), `tests/unit/{campaign/actions,suggestions/engine}.test.ts`, `tests/e2e/v2-phase4-campaign.spec.ts`, `playwright.config.ts`, `package.json` (`test:pwa`), `.gitignore`, `README.md`, `CLAUDE.md`.
 
 ## Phase V2-5 : Suggestions de posts, « Idées » (terminée le 01/12/2026)
 

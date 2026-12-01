@@ -57,20 +57,39 @@ export function stepCalendarItem(
 }
 
 /**
- * « Tout ajouter au calendrier » (section 8.6) : les étapes acceptées, pas encore planifiées,
- * deviennent des éléments du calendrier avec les rappels par défaut.
+ * Étape à envoyer au calendrier : acceptée, ou, avec `includeProposed`, encore proposée par
+ * le plan natif. Une étape retirée ou une proposition de l'IA non acceptée n'y va jamais.
+ */
+export function isAddable(step: CampaignStep, includeProposed = false): boolean {
+  if (step.calendarItemId) return false;
+  if (step.status === "accepted") return true;
+  return includeProposed && step.status === "proposed" && step.proposedBy !== "ai";
+}
+
+/**
+ * « Tout ajouter au calendrier » (sections 8.6 et 12) : les étapes acceptées, pas encore
+ * planifiées, deviennent des éléments du calendrier avec les rappels par défaut. Avec
+ * `includeProposed`, le plan natif part en un geste (les étapes retirées restent dehors).
  */
 export async function addAcceptedToCalendar(
   repository: DataRepository,
   campaign: Campaign,
   event: HexEvent | undefined,
-  options: { timeZone: string; now: Date; reminders: readonly number[]; only?: string },
+  options: {
+    timeZone: string;
+    now: Date;
+    reminders: readonly number[];
+    only?: string;
+    includeProposed?: boolean;
+  },
 ): Promise<{ campaign: Campaign; created: number; undated: number }> {
   let next = campaign;
   let created = 0;
   let undated = 0;
-  const targets = campaign.steps.filter(
-    (s) => (options.only ? s.id === options.only : s.status === "accepted") && !s.calendarItemId,
+  const targets = campaign.steps.filter((s) =>
+    options.only
+      ? s.id === options.only && !s.calendarItemId
+      : isAddable(s, options.includeProposed),
   );
   for (const step of targets) {
     const item = stepCalendarItem(campaign, step, event, { ...options, id: crypto.randomUUID() });

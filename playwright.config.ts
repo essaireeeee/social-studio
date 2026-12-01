@@ -8,6 +8,8 @@ export const E2E_STORAGE_DIR = ".e2e-data";
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  // Scénario 26 (PWA) : build de production, configuration à part (`playwright.pwa.config.ts`).
+  testIgnore: /26-pwa\.spec\.ts$/,
   // Les scénarios partagent le dossier de sauvegarde du serveur : exécution en série.
   fullyParallel: false,
   workers: 1,

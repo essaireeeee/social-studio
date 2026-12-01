@@ -13,6 +13,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCampaignData } from "@/hooks/useCampaignData";
 import { useNow } from "@/hooks/useNow";
+import { isAddable } from "@/lib/campaign/actions";
 import { proposeAngles } from "@/lib/campaign/angles";
 import { progress } from "@/lib/campaign/campaign";
 import { collectFacts } from "@/lib/campaign/facts";
@@ -87,9 +88,8 @@ export function CampaignPage() {
     data.calendarItems.filter((i) => i.status === "published").map((i) => i.id),
   );
   const p = progress(campaign, published);
-  const accepted = campaign.steps.filter(
-    (s) => s.status === "accepted" && !s.calendarItemId,
-  ).length;
+  // Plan natif accepté ou encore proposé, hors étapes retirées et propositions de l'IA.
+  const addable = campaign.steps.filter((s) => isAddable(s, true)).length;
   const ai = data.settings.aiProvider !== "native";
 
   return (
@@ -144,9 +144,9 @@ export function CampaignPage() {
       />
 
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => void actions.addAll()} disabled={accepted === 0}>
+        <Button onClick={() => void actions.addAll()} disabled={addable === 0}>
           <CalendarPlus aria-hidden="true" /> Tout ajouter au calendrier
-          {accepted ? ` (${accepted})` : ""}
+          {addable ? ` (${addable})` : ""}
         </Button>
         <Button variant="secondary" onClick={() => void actions.exportIcs()}>
           <Download aria-hidden="true" /> Exporter (.ics)

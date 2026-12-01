@@ -84,8 +84,9 @@ export function useCampaignActions(
       now: new Date(),
       reminders: data.settings.calendar.campaignReminders,
       only,
+      includeProposed: !only,
     });
-    if (result.created === 0) return toast("Aucune étape acceptée à ajouter.", "neutral");
+    if (result.created === 0) return toast("Aucune étape à ajouter.", "neutral");
     toast(
       `${result.created} étape${result.created > 1 ? "s" : ""} ajoutée${result.created > 1 ? "s" : ""} au calendrier${result.undated ? `, dont ${result.undated} « À confirmer »` : ""}.`,
       "success",

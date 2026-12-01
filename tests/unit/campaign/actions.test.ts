@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { addAcceptedToCalendar, planCsv, updateStep } from "@/lib/campaign/actions";
+import { addAcceptedToCalendar, isAddable, planCsv, updateStep } from "@/lib/campaign/actions";
 import {
   buildCampaign,
   campaignName,
@@ -137,6 +137,40 @@ describe("campagne", () => {
         })
       ).created,
     ).toBe(0);
+  });
+
+  it("« Tout ajouter » en un geste : plan natif proposé compris, étapes retirées et propositions de l'IA exclues", async () => {
+    const ev = event({ milestones: [{ type: "weigh_in", date: "2027-01-22", confirmed: true }] });
+    const source = {
+      type: "fight" as const,
+      id: "x",
+      fighters: [A, B] as [typeof A, typeof B],
+      event: ev,
+      cardPosition: "main" as const,
+      titleFight: false,
+    };
+    let campaign = buildCampaign(source, storyline, "standard", { ...context, id: id(), now: NOW });
+    const [first, second] = campaign.steps;
+    campaign = updateStep(campaign, first!.id, { status: "removed" }, NOW);
+    campaign = {
+      ...campaign,
+      steps: campaign.steps.map((s) =>
+        s.id === second!.id ? { ...s, proposedBy: "ai" as const } : s,
+      ),
+    };
+    const expected = campaign.steps.filter((s) => isAddable(s, true)).length;
+    expect(expected).toBe(campaign.steps.length - 2);
+    const result = await addAcceptedToCalendar(repository, campaign, ev, {
+      timeZone: TZ,
+      now: NOW,
+      reminders: [],
+      includeProposed: true,
+    });
+    expect(result.created).toBe(expected);
+    const stored = (await repository.campaigns.get(campaign.id))!;
+    expect(stored.steps.find((s) => s.id === first!.id)!.status).toBe("removed");
+    expect(stored.steps.find((s) => s.id === second!.id)!.status).toBe("proposed");
+    expect(stored.steps.filter((s) => s.status === "scheduled")).toHaveLength(expected);
   });
 
   it("export CSV du plan", () => {

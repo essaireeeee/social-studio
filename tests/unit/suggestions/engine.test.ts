@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { snoozeDay } from "@/lib/suggestions/actions";
 import {
   dismissPenalty,
+  generateCandidates,
   mergeSuggestions,
   pickDaily,
   priorityOf,
@@ -10,7 +11,7 @@ import {
 } from "@/lib/suggestions/engine";
 import type { Candidate } from "@/lib/suggestions/types";
 import type { Suggestion, SuggestionKind } from "@/types/v2";
-import { day, NOW } from "./fixtures";
+import { at, day, event, fighter, input, NOW, wording } from "./fixtures";
 
 let k = 0;
 function candidate(patch: Partial<Candidate> = {}): Candidate {
@@ -166,5 +167,31 @@ describe("Plus tard", () => {
     expect(snoozeDay("tomorrow", day(0))).toBe(day(1));
     expect(snoozeDay("three_days", day(0))).toBe(day(3));
     expect(snoozeDay("next_week", day(0))).toBe(day(6));
+  });
+});
+
+describe("dédoublonnage des candidats", () => {
+  it("une idée par dedupeKey ; un combattant présent sur deux cartes garde une idée par événement", () => {
+    const dupont = fighter("Jean", "Dupont");
+    const martin = fighter("Paul", "Martin");
+    const ev = event({
+      date: day(12),
+      fightCard: [{ fighterAId: dupont.id, fighterBId: martin.id, position: "main" }],
+    });
+    const data = input({
+      fighters: [dupont, martin],
+      events: [ev],
+      wordings: [wording({ date: at(-3), fighterIds: [martin.id] })],
+    });
+    const candidates = generateCandidates(data);
+    const keys = candidates.map((c) => c.dedupeKey);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys).toContain(`fighter_spotlight:${dupont.id}:${ev.id}`);
+    // Deux passages du moteur sur les mêmes données : mêmes clés, aucune idée en double.
+    expect(
+      generateCandidates(data)
+        .map((c) => c.dedupeKey)
+        .sort(),
+    ).toEqual([...keys].sort());
   });
 });

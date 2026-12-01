@@ -98,12 +98,11 @@ test("main event daté, pesée confirmée : plan de 12 à 15 étapes, pesée à 
     page.getByRole("listitem", { name: "Pesée" }).getByTestId("step-when"),
   ).toContainText(weighLabel);
 
-  // Accepter l'annonce et la pesée, puis tout ajouter au calendrier.
-  for (const name of [/^Annonce officielle/, /^Pesée$/]) {
-    await page.getByRole("listitem", { name }).getByRole("button", { name: "Accepter" }).click();
-  }
-  await page.getByRole("button", { name: /Tout ajouter au calendrier \(2\)/ }).click();
-  await expect(page.getByText(/2 étapes ajoutées au calendrier/)).toBeVisible();
+  // « Tout ajouter au calendrier » : le plan natif part en un geste (section 12).
+  await page
+    .getByRole("button", { name: new RegExp(`Tout ajouter au calendrier \\(${count}\\)`) })
+    .click();
+  await expect(page.getByText(new RegExp(`${count} étapes ajoutées au calendrier`))).toBeVisible();
 
   // Aucune étape datée avant aujourd'hui (données enregistrées).
   const data = JSON.parse(await idbDump(page)) as {
@@ -116,7 +115,10 @@ test("main event daté, pesée confirmée : plan de 12 à 15 étapes, pesée à 
     const day = new Date(Date.UTC(ey, em - 1, ed + step.relativeDay)).toISOString().slice(0, 10);
     expect(day >= today).toBe(true);
   }
-  expect(data.calendarItems.map((i) => i.status).sort()).toEqual(["idea", "idea"]);
+  expect(data.calendarItems).toHaveLength(count);
+  // Datées, sauf le relais média qui attend une journée média : « À confirmer », sans date.
+  for (const item of data.calendarItems)
+    expect(Boolean(item.scheduledAt)).toBe(item.status === "idea");
   await page.goto("/calendar");
   await waitForReady(page);
   await page.getByRole("radio", { name: "Agenda", exact: true }).click();

@@ -49,7 +49,7 @@ export function AgendaView({
                   className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left hover:bg-fill/60"
                   data-testid="to-plan-item"
                 >
-                  <span className="w-14 shrink-0 text-subheadline text-muted-foreground">
+                  <span className="shrink-0 rounded-full bg-fill px-2 py-0.5 text-footnote whitespace-nowrap text-muted-foreground">
                     {STATUS_LABELS[item.status]}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-body">{item.title}</span>
