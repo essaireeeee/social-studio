@@ -96,9 +96,16 @@ function orderSegments(segments: readonly Segment[], order?: readonly Block[]): 
 
 function withExtras(segments: Segment[], extras?: readonly Segment[]): Segment[] {
   if (!extras?.length) return segments;
+  const body = extras.filter((s) => s.block !== "C");
+  const closing = extras.filter((s) => s.block === "C");
   const index = segments.findIndex((s) => s.role === "core" || s.role === "context");
   const at = index === -1 ? segments.length : index + 1;
-  return [...segments.slice(0, at), ...extras, ...segments.slice(at)];
+  const withBody = [...segments.slice(0, at), ...body, ...segments.slice(at)];
+  if (!closing.length) return withBody;
+  // Fil rouge (tagline) : avant l'appel à l'action, la signature et les hashtags.
+  const end = withBody.findIndex((s) => ["cta", "signature", "hashtags"].includes(s.role));
+  const cut = end === -1 ? withBody.length : end;
+  return [...withBody.slice(0, cut), ...closing, ...withBody.slice(cut)];
 }
 
 /** Texte comparable : sans emojis, casse, accents ni ponctuation. */

@@ -1,6 +1,7 @@
 "use client";
 
-import { Copy, CopyPlus, Ellipsis, Eye, PenLine, Sparkles, Trash2 } from "lucide-react";
+import { Copy, CopyPlus, Ellipsis, Eye, Megaphone, PenLine, Sparkles, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -42,6 +43,11 @@ export function WordingMenu({
   onAction: (action: WordingAction, wording: Wording) => void;
 }) {
   const run = (action: WordingAction) => () => onAction(action, wording);
+  const router = useRouter();
+  // Annonce de combat avec ses deux combattants liés : point d'entrée d'une campagne (8.2).
+  const campaignSource =
+    ["daily_fight_announce", "daily_main_event"].includes(wording.categoryId) &&
+    wording.fighterIds.length >= 2;
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -66,6 +72,14 @@ export function WordingMenu({
           <Item icon={<Copy aria-hidden="true" />} onSelect={run("copy")}>
             Copier le texte
           </Item>
+          {campaignSource ? (
+            <Item
+              icon={<Megaphone aria-hidden="true" />}
+              onSelect={() => router.push(`/campaigns/new?source=wording:${wording.id}`)}
+            >
+              Créer la campagne de ce combat
+            </Item>
+          ) : null}
           <DropdownMenu.CheckboxItem
             checked={wording.isReference}
             disabled={wording.isDemo && !wording.isReference}

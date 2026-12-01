@@ -229,6 +229,10 @@ export const BriefFieldValueSchema = z.union([
 ]);
 export type BriefFieldValue = z.infer<typeof BriefFieldValueSchema>;
 
+/** Étape de campagne dont le brief est issu (V2, section 8.5) : le storyline s'y applique. */
+export const CampaignRefSchema = z.object({ campaignId: idSchema, stepId: idSchema });
+export type CampaignRef = z.infer<typeof CampaignRefSchema>;
+
 export const BriefSchema = z.object({
   mode: ModeSchema,
   categoryId: idSchema,
@@ -239,6 +243,7 @@ export const BriefSchema = z.object({
   cta: z.string().optional(),
   liveSessionId: idSchema.optional(),
   freeInstruction: z.string().optional(),
+  campaign: CampaignRefSchema.optional(),
 });
 export type Brief = z.infer<typeof BriefSchema>;
 
@@ -511,6 +516,21 @@ export const CalendarPrefsSchema = z
     maxPostsPerDay: z.number().int().min(1).max(20).default(3),
     /** Notifications du système en plus des bannières (autorisation du navigateur requise). */
     systemNotifications: z.boolean().default(false),
+    /** Heures de publication préférées par plateforme (plans de campagne, section 8.4). */
+    preferredTimes: z
+      .partialRecord(
+        PlatformSchema,
+        z
+          .array(z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/))
+          .min(1)
+          .max(4),
+      )
+      .default(() => ({})),
+    /** Rappels créés par « Tout ajouter au calendrier » (minutes, négatif avant). */
+    campaignReminders: z
+      .array(z.number().int())
+      .max(4)
+      .default(() => [-60]),
   })
   .refine((c) => c.dayEndHour > c.dayStartHour, {
     message: "La fin de la plage doit suivre son début.",

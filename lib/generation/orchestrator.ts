@@ -128,6 +128,21 @@ export function generateBody(loaded: GenerationContext, provider: ProviderId): G
     references: aiReferences(loaded.references),
     styleProfileSummary: styleSummary(loaded.profile, loaded.params, loaded.category.id),
     signature: loaded.signatureText,
+    ...(loaded.campaign
+      ? {
+          campaign: {
+            name: loaded.campaign.name,
+            angle: loaded.campaign.angle,
+            tagline: loaded.campaign.tagline,
+            keywords: loaded.campaign.keywords,
+            avoid: loaded.campaign.avoid,
+            stepTitle: loaded.campaign.stepTitle,
+            stepObjective: loaded.campaign.stepObjective,
+            stepAngle: loaded.campaign.stepAngle,
+            validatedTexts: loaded.campaign.validatedTexts,
+          },
+        }
+      : {}),
   };
 }
 

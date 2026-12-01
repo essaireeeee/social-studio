@@ -47,10 +47,11 @@ describe("navigation (section 12.1)", () => {
   });
 
   it("écrans V1 livrés ; écrans V2 à venir marqués « Bientôt disponible »", () => {
-    expect(NAV_ITEMS.filter((i) => !i.available).map((i) => i.id)).toEqual(["ideas", "campaigns"]);
+    expect(NAV_ITEMS.filter((i) => !i.available).map((i) => i.id)).toEqual(["ideas"]);
     expect(NAV_ITEMS.map((i) => i.href)).toContain("/settings/users");
     expect(navItem("french")).toMatchObject({ href: "/french", available: true });
     expect(navItem("calendar")).toMatchObject({ href: "/calendar", available: true });
+    expect(navItem("campaigns")).toMatchObject({ href: "/campaigns", available: true });
     expect(COMING_SOON).toBe("Bientôt disponible");
     expect(navItem("studio-live")).toMatchObject({ href: "/studio?mode=live", mode: "live" });
   });
@@ -117,6 +118,7 @@ describe("palette de commandes", () => {
       "Ouvrir : Hashtags & signatures",
       "Ouvrir : ADN éditorial",
       "Ouvrir : Atelier Français",
+      "Ouvrir : Campagnes",
       "Ouvrir : Historique",
       "Ouvrir : Publications validées",
       "Ouvrir : Intelligence artificielle",
@@ -139,6 +141,7 @@ describe("palette de commandes", () => {
       "nav:hashtags",
       "nav:editorial",
       "nav:french",
+      "nav:campaigns",
       "nav:history",
       "nav:validated",
       "nav:settings-ai",

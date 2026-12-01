@@ -16,6 +16,7 @@ Le cahier des charges est dans [`PROMPT.md`](./PROMPT.md), le journal des phases
 - [Interface : thèmes, iPhone, application installable](#interface--thèmes-iphone-application-installable)
 - [Atelier Français](#atelier-français)
 - [Calendrier éditorial et rappels](#calendrier-éditorial-et-rappels)
+- [Plans de campagne](#plans-de-campagne)
 - [Structure du projet](#structure-du-projet)
 - [Base locale : IndexedDB et dossier `data/`](#base-locale--indexeddb-et-dossier-data)
 - [Sauvegarde et restauration](#sauvegarde-et-restauration)
@@ -85,6 +86,7 @@ npm run start
 | Combattants, Événements           | Fiches datées (« À vérifier » après 90 jours), palmarès daté, fight card, diffuseurs et horaires confirmés.               |
 | Hashtags & signatures             | Groupes de hashtags, signatures à variables avec aperçu sur un événement.                                                 |
 | ADN éditorial (`/editorial`)      | Profil de style mesuré par mode, comparaison, validation par un administrateur, règles éditoriales.                       |
+| Campagnes (`/campaigns`)          | Plan de communication daté d'un combat : storyline, étapes, calendrier, exports.                                          |
 | Calendrier (`/calendar`)          | Jour, Semaine, Mois, Agenda ; glisser-déposer ; fiche du post ; rappels ; export `.ics` et Google Agenda.                 |
 | Atelier Français (`/french`)      | Vérifier un texte, points faibles, entraînement, référentiel des règles, dictionnaire maison, réglages du correcteur.     |
 | Historique, Publications validées | Toutes les générations et leurs statuts ; versement contrôlé des textes validés dans la bibliothèque.                     |
@@ -241,6 +243,17 @@ L'application **ne publie rien** sur Instagram, Facebook, X ou TikTok. Elle plan
 3. **Export `.ics`, le plus fiable** : « Ajouter à mon calendrier » sur un élément, « Exporter la période » dans la barre du calendrier, ou tout le calendrier dans les réglages. Chaque rappel devient une alarme (`VALARM`) du calendrier du téléphone. L'identifiant (`UID`) est stable : réimporter met l'événement à jour au lieu de le dupliquer. Une série est exportée en heure locale du téléphone. Lien « Google Agenda » en alternative.
 
 **Évolution possible** : des rappels qui sonnent application fermée demandent des notifications push serveur (Web Push, clés VAPID, serveur toujours actif qui envoie les messages à l'heure dite). Hors périmètre de la V2 : l'architecture actuelle est entièrement locale.
+
+## Plans de campagne
+
+À partir d'une annonce de combat, l'application prépare une stratégie de communication datée, cohérente avec le storytelling du combat, que vous ajustez puis envoyez dans le calendrier.
+
+- **Points d'entrée** : « Créer la campagne de ce combat » sous une annonce validée du Studio (annonce de combat, main event), dans le menu d'une annonce de la bibliothèque, sur chaque combat enregistré de la fight card, ou Plus > Campagnes > « Nouvelle campagne ».
+- **Storyline** : l'application rassemble les faits des fiches (palmarès daté, série de victoires calculée sur l'historique saisi, club, catégorie, enjeu, précédent affrontement, combat à domicile, écart d'expérience). Elle propose jusqu'à trois angles (défense ou quête du titre, expérience face à la relève, retour après une défaite, ascension, revanche, domicile, styles opposés), chacun avec les faits sur lesquels il repose. Vous choisissez, modifiez la phrase, ajoutez une tagline, des mots-clés, ce qu'il faut éviter et un hashtag de campagne facultatif, puis vous validez.
+- **Plan** : gabarit selon la position (main event, co-main, combat classique) et l'intensité (légère, standard, intense). Dates calculées depuis la date d'annonce, la date de l'événement et les jalons **confirmés** de sa fiche (pesée, conférence de presse, journée média). Un jalon non confirmé laisse l'étape « À confirmer », sans date. Un événement sans date donne un plan relatif (J-42, J-7…). Les étapes passées sont « à rattraper » ou retirées. Les jours déjà chargés sont évités. L'heure proposée vient des heures de publication préférées (12 h 30 et 18 h 30 par défaut), jamais d'un horaire d'événement. Ces heures, par plateforme, et le rappel par défaut des étapes se règlent dans Calendrier > Réglages > « Plans de campagne ».
+- **Rédiger** : une étape s'ouvre dans le Studio avec son brief. L'angle, la tagline et les mots-clés du storyline validé entrent dans chaque génération (moteur natif et IA), et les accroches déjà produites dans la campagne ne sont pas répétées.
+- **Calendrier** : « Tout ajouter au calendrier » crée les éléments des étapes acceptées (idée datée, ou « À confirmer »), avec les rappels par défaut. Exports : `.ics` de la campagne, CSV du plan.
+- **IA (facultatif)** : « Enrichir avec l'IA » reformule angles et objectifs et propose au plus trois étapes, marquées « Proposé par l'IA ». Toute proposition qui contient une date, un horaire ou un chiffre absent des fiches est écartée.
 
 ## Clés API : `.env.local` et clé de session
 

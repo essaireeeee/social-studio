@@ -22,6 +22,7 @@ import type { NativeEngineInput } from "./native/engine";
 import { loadHookBank } from "./native/hooks";
 import { renderSignature, signatureValues } from "./signature";
 import { generationHook } from "./variants";
+import { campaignContext, type CampaignContext } from "@/lib/campaign/context";
 
 /** CTA de billetterie : jamais sur une défaite ni une réaction (section 10.5). */
 export const TICKETING_CTA = /billet|places|r[ée]serv/i;
@@ -56,6 +57,8 @@ export interface GenerationContext {
   signatureText?: string;
   /** Signature choisie mais non ajoutée, et pourquoi. */
   signatureIssue?: SignatureIssue;
+  /** Storyline de la campagne dont le brief est issu (section 8.5). */
+  campaign?: CampaignContext;
 }
 
 /** CTA du profil le plus fréquent pour la catégorie, s'il ne contient aucun fait non fourni. */
@@ -104,6 +107,12 @@ export async function loadGenerationContext(
     repository.generations.list({ orderBy: "createdAt", reverse: true, limit: 200 }),
     loadHookBank(repository),
   ]);
+  const campaignRecord = brief.campaign
+    ? await repository.campaigns.get(brief.campaign.campaignId)
+    : undefined;
+  const campaign = brief.campaign
+    ? campaignContext(campaignRecord, brief.campaign.stepId, generations)
+    : undefined;
 
   const liveSession =
     brief.mode === "live"
@@ -144,7 +153,24 @@ export async function loadGenerationContext(
   const baseContext = buildBriefContext(brief, category, sources);
   let cta = brief.cta?.trim() || profileCta(profile, category.id, baseContext.facts);
   if (cta && category.ticketingCta === false && TICKETING_CTA.test(cta)) cta = undefined;
-  const context = cta ? buildBriefContext(brief, category, { ...sources, cta }) : baseContext;
+  const built = cta ? buildBriefContext(brief, category, { ...sources, cta }) : baseContext;
+  // Storyline validé par le CM : variables du moteur natif et faits autorisés.
+  const context: BriefContext = campaign
+    ? {
+        ...built,
+        vars: {
+          ...built.vars,
+          campaignAngle: campaign.angle,
+          ...(campaign.tagline ? { campaignTagline: campaign.tagline } : {}),
+        },
+        facts: [
+          ...built.facts,
+          campaign.angle,
+          ...(campaign.tagline ? [campaign.tagline] : []),
+          ...campaign.keywords,
+        ],
+      }
+    : built;
 
   const references = await findReferences(repository, retriever, brief, {
     excludeIds: options.excludeIds,
@@ -152,11 +178,15 @@ export async function loadGenerationContext(
     now: options.now ?? new Date(),
   });
 
-  const recentHooks = generations
-    .filter((g) => g.status === "validated" || g.status === "published")
-    .slice(0, 20)
-    .map(generationHook)
-    .filter((hook): hook is string => Boolean(hook));
+  // Anti-répétition : à l'échelle de la campagne d'abord, puis des dernières validations.
+  const recentHooks = [
+    ...(campaign?.hooks ?? []),
+    ...generations
+      .filter((g) => g.status === "validated" || g.status === "published")
+      .slice(0, 20)
+      .map(generationHook)
+      .filter((hook): hook is string => Boolean(hook)),
+  ].slice(0, 40);
 
   return {
     brief,
@@ -173,6 +203,7 @@ export async function loadGenerationContext(
     broadcasters: settings.quickOptions.broadcasters.filter((b) => !["Autre", "Aucun"].includes(b)),
     cta,
     signatureText: rendered?.text,
+    campaign,
     signatureIssue:
       rendered && !rendered.text
         ? { missing: rendered.missing, needsConfirmedSchedule: rendered.needsConfirmedSchedule }
@@ -195,5 +226,6 @@ export function nativeInput(loaded: GenerationContext, regenerationCount = 0): N
     regenerationCount,
     variantOrder: loaded.settings.variantOrder,
     broadcasters: loaded.broadcasters,
+    campaignKeywords: loaded.campaign?.keywords,
   };
 }

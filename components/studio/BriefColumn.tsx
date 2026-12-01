@@ -3,6 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import type { ReactNode } from "react";
 import { CalendarLinkBanner } from "@/components/calendar/CalendarLinkBanner";
+import { CampaignStudioBanner } from "@/components/campaign/CampaignStudioBanner";
 import { CategoryPills } from "@/components/forms/CategoryPills";
 import { CtaPicker } from "@/components/forms/CtaPicker";
 import { DynamicForm } from "@/components/forms/DynamicForm";
@@ -106,6 +107,7 @@ export function BriefColumn({ data }: { data: StudioData }) {
     <div className="flex min-h-full flex-col">
       <div className="flex flex-1 flex-col gap-5 p-4">
         <CalendarLinkBanner />
+        <CampaignStudioBanner />
         <Section title="Plateforme principale">
           <Segmented
             label="Plateforme principale"

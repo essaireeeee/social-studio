@@ -10,9 +10,57 @@ Journal d'avancement. Chaque phase liste ce qui a été livré, les décisions p
 | V2-1  | Design system iOS, mode jour / nuit | Terminée |
 | V2-2  | Atelier Français                    | Terminée |
 | V2-3  | Calendrier éditorial et rappels     | Terminée |
-| V2-4  | Plans de campagne                   | À faire  |
+| V2-4  | Plans de campagne                   | Terminée |
 | V2-5  | Suggestions de posts (« Idées »)    | À faire  |
 | V2-6  | Tests, QA, documentation            | À faire  |
+
+## Phase V2-4 : Plans de campagne (terminée le 01/12/2026)
+
+### Livré
+
+- **Faits et angles** (`lib/campaign/facts.ts`, `angles.ts`) : faits tirés des seules fiches, chacun avec sa source cliquable (palmarès daté, série calculée sur l'historique saisi, dernière défaite, club, nationalité, catégorie, champion ou prospect d'après la fiche, style, combat à domicile, écart d'expérience, précédent affrontement, enjeu, position, événement). Jusqu'à trois angles selon la table 8.3, avec les faits sur lesquels ils reposent ; angle libre sans signal ; règle Samba Sima (« le crack Samba Sima », jamais en contexte de défaite).
+- **Plan daté** (`blueprints.ts`, `steps.ts`, `planner.ts`) : gabarits main event (15 étapes en standard, 7 en léger, 21 en intense), co-main allégé (11), combat classique ou préliminaire réduit (5). Dates depuis l'annonce (J0 = date de la source), le milieu de campagne, la date de l'événement et les jalons confirmés ; jalon non confirmé ou événement sans date : pas de date ; étapes passées « à rattraper » ou retirées ; jours chargés évités (posts du calendrier et autres campagnes du même événement) ; heures préférées par plateforme. Brief de chaque étape pré-rempli (combattants, événement, catégorie, lien vers la campagne).
+- **Cohérence du storytelling** : `brief.campaign` relie une génération à son étape. Le storyline validé entre dans chaque génération : segments `{campaignAngle}` et `{campaignTagline}` du moteur natif, mots-clés favorisés, accroches de toute la campagne pénalisées ; bloc `<campagne>` du prompt IA (angle, tagline, mots-clés, à éviter, objectif et angle de l'étape, textes déjà validés). Faits autorisés étendus à l'angle, à la tagline et aux mots-clés validés.
+- **Écrans** : liste (`/campaigns`, progression « 4 / 14 étapes publiées »), création (`/campaigns/new`, storyline puis plan), fiche (`/campaigns/view?id=`) avec en-tête, intensité recalculée après confirmation, bannière d'événement sans date, carte Storyline modifiable (nouvelle validation), frise par phase (date ou J-n, format, plateformes, statut, note du planificateur), actions Accepter, Modifier, Retirer / Rétablir, Rédiger (Studio avec le brief et le contexte), Planifier, « Tout ajouter au calendrier », exports `.ics` et CSV, « Enrichir avec l'IA ».
+- **Points d'entrée** : Studio (sous une annonce validée), Bibliothèque (menu d'une annonce de combat), fight card (combat enregistré), Plus > Campagnes. Bandeau « Campagne : … » dans le Studio. Fiches combattants et événements ouvrables par `?id=` (liens des faits).
+- **IA (facultatif)** : route `/api/campaign/plan`, sortie validée par Zod ; reformulations et au plus trois ajouts « Proposé par l'IA », écartés s'ils contiennent une date, un horaire ou un chiffre absent des fiches.
+- **Hashtag de campagne** facultatif : groupe de type `campaign`, proposé sur chaque étape.
+- Réglages du calendrier : heures de publication préférées par plateforme et rappel par défaut des étapes de campagne.
+
+### Validation
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check` : sans erreur. `npm run build` : réussi (`/campaigns`, `/campaigns/new`, `/campaigns/view` statiques, `/api/campaign/plan` dynamique). `npm run check:bundle` : conforme, aucune clé, aucun SDK ni hôte de fournisseur IA.
+- `npm run test` : 1 747 tests au vert (61 fichiers), dont 25 pour les campagnes.
+- **Main event daté, pesée confirmée** : 15 étapes en standard, pesée à la date du jalon, aucune étape avant aujourd'hui (`planner.test.ts`, et e2e).
+- **Sans pesée confirmée** : étape pesée sans date, ajoutée au calendrier en « À confirmer » (unitaire et e2e).
+- **Événement sans date** : plan relatif (J-42, J-40…), aucune date absolue, bannière (unitaire et e2e).
+- **Trois générations successives** : accroches différentes, angle et tagline présents dans chaque texte (`storyline.test.ts` sur le moteur natif, et e2e depuis « Rédiger »). Une même étape régénérée trois fois donne trois accroches différentes.
+- **Test de propriété** (`property.test.ts`, 300 combats aléatoires) : aucune date hors fiches (événement, jalons confirmés, annonce), aucune date avant aujourd'hui, aucun horaire d'événement, aucun nombre ni aucune date dans les textes des étapes qui ne vienne d'un fait.
+- `npm run test:e2e` : 76 tests au vert sur la suite complète, dont les 15 scénarios V1. Ajouté ensuite et passé avec sa spec : un sixième test de campagne (heure préférée et rappel par défaut repris par l'étape planifiée). Après le correctif de la barre de navigation, les specs du shell (`phase7-shell`, `v2-phase1-shell`, `v2-phase1-theme`) ont été relancées : 13 tests au vert. Total : 77 tests, dont 6 dans `v2-phase4-campaign.spec.ts`.
+
+### Décisions et écarts
+
+1. **Création en page** (`/campaigns/new?source=…`) plutôt qu'en feuille : le storyline est long et on y arrive depuis quatre écrans. La validation du storyline crée la campagne ; le plan (étape 2) s'affiche sur sa fiche.
+2. **Fiche de campagne en route statique** `/campaigns/view?id=` : avec `cacheComponents`, un segment dynamique inconnu au build fait échouer le shell (qui lit le chemin hors `Suspense`).
+3. **Variables `{campaignAngle}` et `{campaignTagline}`** au lieu de `{angle}` et `{tagline}` : la catégorie « Présentation combattant » a déjà un champ `angle`.
+4. **Champion, prospect, style** : la fiche n'a pas de champ dédié. Ils sont lus dans les notes et la bio (« champion », sauf « ancien champion » ; « prospect » ; frappeur ou lutteur et leurs variantes), et affichés comme « d'après sa fiche ».
+5. **Relais média** : rien ne recense les présences médias. L'étape dépend du jalon « journée média » de la fiche événement ; sans lui, elle reste « À confirmer ».
+6. **Résultat préparé** : deux étapes (victoire A, victoire B) plutôt qu'une étape à deux brouillons. Le gabarit standard compte 15 étapes, l'intense 21 (la spec dit « environ 18 ») : compte à rebours J-30, J-10, J-3, focus parcours en deux parties, story de questions.
+7. **Dans le brief d'une étape, l'événement est donné par son libellé** (« HEXAGONE MMA 14 »), comme le CM le saisit : le Studio le relie à la fiche.
+8. **Étapes passées** : celles qui se placent par rapport à l'annonce sont ramenées à aujourd'hui (« À rattraper : prévu le … ») ; celles fixées par l'événement ou un jalon sont retirées (« Date passée »). Une étape d'annonce qui tomberait le jour de l'événement ou après est retirée.
+9. **Conflits** : une étape flexible est décalée d'un à trois jours si le jour est chargé ; une étape fixe garde sa date et le conflit est signalé.
+10. **Recalcul** (changement d'intensité) : les étapes déjà au calendrier sont gardées ; J0 devient la date de création de la campagne (la date de la source n'est pas conservée).
+11. **Statut** : la campagne passe « Active » quand ses premières étapes entrent au calendrier.
+12. **Storyline modifié** : il n'est enregistré qu'à sa nouvelle validation. Un storyline non validé n'est jamais injecté dans une génération.
+13. **Ajouts IA** : placés juste après une étape existante, à la même date. L'IA ne crée ni date ni jalon.
+14. **Typographie** : les phrases d'angle proposées portent l'espace insécable avant « : », car elles entrent dans les textes publiés.
+15. **Barre de navigation sur iPhone** (correctif V2-1) : le petit titre centré recouvrait un libellé de retour long (« ‹ Calendrier » sous « Réglages du calendrier »). Quand le petit titre est visible, le libellé de retour s'arrête avant lui et se tronque, comme sur iOS.
+16. **Tests V1 adaptés** (les 15 scénarios n'ont pas changé) : `phase7-shell` compte 1 entrée désactivée au lieu de 2 ; `shell.test` et `shell-v2.test` incluent les Campagnes.
+
+### Fichiers créés ou modifiés
+
+- Créés : `lib/campaign/*` (facts, angles, blueprint-types, steps, blueprints, planner, step-brief, campaign, context, storyline, labels, actions, ai, ai.server, ai-client), `app/api/campaign/plan/route.ts`, `app/(workspace)/campaigns/{page,new/page,view/page}.tsx`, `components/campaign/*`, `components/calendar/CampaignPrefsGroup.tsx`, `hooks/useCampaignData.ts`, `tests/unit/campaign/*`, `tests/e2e/v2-phase4-campaign.spec.ts`.
+- Modifiés : `types/domain.ts` (`CampaignRef` dans le brief, réglages de campagne), `types/v2.ts` (note, justification, hashtag de campagne), `lib/generation/{context-loader,orchestrator}.ts`, `lib/generation/native/{engine,composer,types}.ts`, `lib/ai/{schema,prompts}.ts`, `lib/studio/draft.ts`, `lib/calendar/studio-link.ts`, `lib/shell/navigation.ts`, `components/editor/VariantActions.tsx`, `components/library/WordingMenu.tsx`, `components/events/{EventForm,FightCardBuilder,FightSlotRow,EventsPage}.tsx`, `components/fighters/FightersPage.tsx`, `components/studio/BriefColumn.tsx`, `components/calendar/CalendarSettingsPage.tsx`, `app/(workspace)/{fighters,events}/page.tsx`, `README.md`, `CLAUDE.md`, `components/layout/NavigationBar.tsx`, tests listés au point 16.
 
 ## Phase V2-3 : Calendrier éditorial et rappels (terminée le 01/12/2026)
 

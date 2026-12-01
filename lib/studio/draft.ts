@@ -16,6 +16,7 @@ import { findEvent } from "@/lib/generation/native/context";
 import { commonFields, type BriefFields } from "@/lib/shell/mode";
 import type {
   Brief,
+  CampaignRef,
   HashtagGroup,
   HexEvent,
   LiveSession,
@@ -34,6 +35,8 @@ export interface StudioDraft {
   signatureId?: string | null;
   cta?: string;
   freeInstruction?: string;
+  /** Étape de campagne dont le brief est issu : le storyline s'applique (section 8.5). */
+  campaign?: CampaignRef;
 }
 
 export type Drafts = Record<Mode, StudioDraft>;
@@ -224,6 +227,7 @@ export function toBrief(
     cta: draft.cta?.trim() || undefined,
     liveSessionId: mode === "live" ? ctx.liveSessionId : undefined,
     freeInstruction: draft.freeInstruction?.trim() || undefined,
+    campaign: draft.campaign,
   };
 }
 
@@ -244,5 +248,6 @@ export function draftFromBrief(brief: Brief): StudioDraft {
     signatureId: brief.signatureId ?? null,
     cta: brief.cta,
     freeInstruction: brief.freeInstruction,
+    campaign: brief.campaign,
   };
 }

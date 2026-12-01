@@ -85,9 +85,9 @@ test("navigation complète au clavier", async ({ page }) => {
     page.getByRole("link", { name: "Intelligence artificielle", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 
-  // Écrans V2 pas encore livrés : visibles, désactivés (Idées, Campagnes), jamais atteints
-  // par la tabulation. Atelier Français (V2-2) et Calendrier (V2-3) sont livrés.
-  await expect(page.locator('nav [aria-disabled="true"]:visible')).toHaveCount(2);
+  // Écran V2 pas encore livré : visible, désactivé (Idées), jamais atteint par la tabulation.
+  // Atelier Français (V2-2), Calendrier (V2-3) et Campagnes (V2-4) sont livrés.
+  await expect(page.locator('nav [aria-disabled="true"]:visible')).toHaveCount(1);
   expect(stops.some((stop) => stop.includes("Idées"))).toBe(false);
 });
 

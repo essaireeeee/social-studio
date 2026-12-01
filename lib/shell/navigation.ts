@@ -133,7 +133,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         label: "Campagnes",
         href: "/campaigns",
         icon: "campaigns",
-        available: false,
+        available: true,
       },
     ],
   },
@@ -276,12 +276,15 @@ const TITLES: Record<string, string> = {
   "/plus": "Plus",
   "/settings": "Paramètres",
   "/calendar/settings": "Réglages du calendrier",
+  "/campaigns/new": "Nouvelle campagne",
+  "/campaigns/view": "Campagne",
   "/library": "Bibliothèque",
 };
 
 /** Titre de l'écran dans la barre de navigation. */
 export function screenTitle(pathname: string): string {
   if (TITLES[pathname]) return TITLES[pathname]!;
+  if (pathname.startsWith("/campaigns/")) return "Campagne";
   const item = NAV_ITEMS.find((i) => !i.mode && i.href === pathname);
   return item?.label ?? "Social Studio";
 }
@@ -299,6 +302,7 @@ export function parentOf(pathname: string, mobile: boolean): BackLink | null {
   if (pathname.startsWith("/settings/")) return { label: "Paramètres", href: "/settings" };
   if (pathname.startsWith("/french/")) return { label: "Atelier Français", href: "/french" };
   if (pathname.startsWith("/calendar/")) return { label: "Calendrier", href: "/calendar" };
+  if (pathname.startsWith("/campaigns/")) return { label: "Campagnes", href: "/campaigns" };
   if (!mobile) return null;
   if (pathname === "/settings" || MORE_PATHS.has(pathname)) return { label: "Plus", href: "/plus" };
   return null;

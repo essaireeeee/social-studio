@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { FightersPage } from "@/components/fighters/FightersPage";
 
 export const metadata: Metadata = {
@@ -6,5 +7,10 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <FightersPage />;
+  return (
+    // `?id=` est lu côté client : l'enveloppe statique reste instantanée.
+    <Suspense fallback={<div className="h-96" aria-busy="true" />}>
+      <FightersPage />
+    </Suspense>
+  );
 }

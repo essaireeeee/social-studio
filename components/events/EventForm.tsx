@@ -89,6 +89,7 @@ export function EventForm({ event, fighters, onSaved }: EventFormProps) {
       </Block>
       <Block title="Fight card">
         <FightCardBuilder
+          savedEvent={event}
           card={values.fightCard}
           fighters={fighters}
           errors={errors}

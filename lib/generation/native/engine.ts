@@ -62,6 +62,8 @@ export interface NativeEngineInput {
   variantOrder?: readonly VariantKind[];
   /** Diffuseurs connus (options rapides), pour le Fact Guard. */
   broadcasters?: readonly string[];
+  /** Mots-clés du storyline de campagne : prioritaires dans le texte (section 8.5). */
+  campaignKeywords?: readonly string[];
 }
 
 export interface NativeVariant extends Omit<PostProcessResult, "adapted"> {
@@ -153,6 +155,15 @@ function sambaSegment(input: NativeEngineInput): Segment | null {
   };
 }
 
+/**
+ * Storyline de campagne (section 8.5) : l'angle validé rejoint le corps du texte, la tagline
+ * vient en fil rouge avant l'appel à l'action. Variables `{campaignAngle}`, `{campaignTagline}`.
+ */
+const CAMPAIGN_SEGMENTS: readonly Segment[] = [
+  { block: "B", role: "campaign", options: ["{campaignAngle}"] },
+  { block: "C", role: "campaign", options: ["{campaignTagline}"] },
+];
+
 /** Accroches gardées par le CM : ajoutées aux options d'accroche des modèles. */
 function withSavedHooks(template: Template, saved: readonly string[]): Template {
   if (saved.length === 0) return template;
@@ -173,6 +184,7 @@ interface ScoringContext {
   profile?: StyleProfile;
   matchers: NameMatchers;
   references: readonly CopySource[];
+  keywords: readonly string[];
 }
 
 function scoreComposition(
@@ -206,7 +218,18 @@ function scoreComposition(
           ),
         )
       : 0;
-  return 1 - 0.4 * hookSimilarity - 0.3 * (overused ? 1 : 0) - 0.3 * lengthGap + 0.1 * patternMatch;
+  // Mots-clés de campagne présents : légère priorité (au plus + 0,15).
+  const keywordHits = scoring.keywords.filter((k) =>
+    words.includes(` ${normalizeText(k)} `),
+  ).length;
+  return (
+    1 -
+    0.4 * hookSimilarity -
+    0.3 * (overused ? 1 : 0) -
+    0.3 * lengthGap +
+    0.1 * patternMatch +
+    Math.min(0.15, 0.05 * keywordHits)
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -261,11 +284,13 @@ export function prepareNative(input: NativeEngineInput): NativeSource {
     brief.mode === "daily" && Boolean(copy?.question) && !finalQuestionBanned && seed % 3 === 0;
 
   const scoring: ScoringContext = {
-    recentHookWords: input.recentHooks.slice(0, 20).map(wordSet),
+    recentHookWords: input.recentHooks.slice(0, 40).map(wordSet),
     profile: style.profile,
     matchers: compileNameMatchers(context.linkedFighters, []),
     references: input.references,
+    keywords: input.campaignKeywords ?? [],
   };
+  const campaign = context.vars.campaignAngle ? CAMPAIGN_SEGMENTS : [];
 
   const candidatesFor = (
     kind: VariantKind,
@@ -288,7 +313,8 @@ export function prepareNative(input: NativeEngineInput): NativeSource {
       emojiBudget: emojiBudget(kind, style.params, category.id),
       hashtagPosition: style.params.hashtagPosition,
       order: kind === "signature" ? order : undefined,
-      extraSegments: samba ? [samba] : undefined,
+      extraSegments:
+        samba || campaign.length ? [...(samba ? [samba] : []), ...campaign] : undefined,
     };
 
     const candidates: Candidate[] = [];

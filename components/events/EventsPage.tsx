@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Plus } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useDirectoryData } from "@/hooks/useDirectoryData";
@@ -17,7 +18,11 @@ type Selection = { kind: "event"; id: string } | { kind: "new" } | null;
 export function EventsPage() {
   const data = useDirectoryData();
   const now = useNow(60_000);
-  const [selection, setSelection] = useState<Selection>(null);
+  // `?id=` (lien depuis un fait de campagne) ouvre la fiche, tant que le CM n'a rien choisi.
+  const requested = useSearchParams().get("id");
+  const [chosen, setSelection] = useState<Selection | undefined>(undefined);
+  const selection: Selection =
+    chosen !== undefined ? chosen : requested ? { kind: "event", id: requested } : null;
   const today = now ? now.toISOString().slice(0, 10) : "";
   const events = useMemo(() => data?.events ?? [], [data]);
   const timeline = useMemo(() => eventTimeline(events, today), [events, today]);

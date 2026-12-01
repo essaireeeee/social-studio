@@ -163,6 +163,12 @@ export function buildGenerateSystem(request: GenerateRequest): string {
       request.signature
         ? "Recopie <signature> telle quelle à la fin des variantes signature et storytelling, avant les hashtags."
         : "Pas de signature.",
+      ...(request.campaign
+        ? [
+            "Ce post appartient à la campagne décrite dans <campagne>. Tiens l'angle et, s'il y en a une, reprends la tagline comme fil rouge.",
+            "Sers l'objectif de l'étape. Ne répète ni l'accroche ni l'angle exact d'un texte de <deja_publies>. Évite les mots de <a_eviter>.",
+          ]
+        : []),
     ]),
     "",
     styleBlock(style),
@@ -208,6 +214,24 @@ function referencesBlock(references: readonly AiReference[]): string {
   return ["<references>", ...items, "</references>"].join("\n");
 }
 
+/** Storyline de la campagne : angle, tagline, mots-clés, à éviter, textes déjà validés. */
+function campaignBlock(campaign: NonNullable<GenerateRequest["campaign"]>): string {
+  return [
+    "<campagne>",
+    `  <nom>${inTag(campaign.name)}</nom>`,
+    `  <angle>${inTag(campaign.angle)}</angle>`,
+    `  <tagline>${inTag(campaign.tagline ?? "")}</tagline>`,
+    `  <mots_cles>${inTag(campaign.keywords.join(", "))}</mots_cles>`,
+    `  <a_eviter>${inTag(campaign.avoid.join(", "))}</a_eviter>`,
+    `  <etape titre="${inTag(campaign.stepTitle)}">${inTag(campaign.stepObjective)}</etape>`,
+    `  <angle_etape>${inTag(campaign.stepAngle)}</angle_etape>`,
+    "  <deja_publies>",
+    ...campaign.validatedTexts.map((t) => `    <texte>${inTag(t)}</texte>`),
+    "  </deja_publies>",
+    "</campagne>",
+  ].join("\n");
+}
+
 export function buildGenerateUser(request: GenerateRequest): string {
   return [
     `<faits>${inTag(JSON.stringify(request.facts))}</faits>`,
@@ -215,6 +239,7 @@ export function buildGenerateUser(request: GenerateRequest): string {
     referencesBlock(request.references),
     `<hashtags_autorises>${inTag(request.hashtags.join(" "))}</hashtags_autorises>`,
     `<signature>${inTag(request.signature ?? "")}</signature>`,
+    ...(request.campaign ? [campaignBlock(request.campaign)] : []),
   ].join("\n");
 }
 

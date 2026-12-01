@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft, Plus } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useDirectoryData } from "@/hooks/useDirectoryData";
@@ -16,7 +17,11 @@ type Selection = { kind: "fighter"; id: string } | { kind: "new" } | null;
 export function FightersPage() {
   const data = useDirectoryData();
   const [filters, setFilters] = useState<FighterFilters>({});
-  const [selection, setSelection] = useState<Selection>(null);
+  // `?id=` (lien depuis un fait de campagne) ouvre la fiche, tant que le CM n'a rien choisi.
+  const requested = useSearchParams().get("id");
+  const [chosen, setSelection] = useState<Selection | undefined>(undefined);
+  const selection: Selection =
+    chosen !== undefined ? chosen : requested ? { kind: "fighter", id: requested } : null;
   const fighters = useMemo(() => data?.fighters ?? [], [data]);
   const visible = useMemo(() => filterFighters(fighters, filters), [fighters, filters]);
   const selected =

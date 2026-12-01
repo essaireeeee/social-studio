@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowDown, ArrowUp, GripVertical, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, GripVertical, Megaphone, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -27,6 +28,8 @@ interface FightSlotRowProps {
   /** Un autre combat (glissé) est déposé ici. */
   onDropBout: (from: number) => void;
   onRemove: () => void;
+  /** Combat enregistré : lien « Créer la campagne de ce combat » (section 8.2). */
+  campaignHref?: string;
 }
 
 /** Un combat de la fight card : deux coins, catégorie, position, titre, ordre. */
@@ -100,6 +103,13 @@ export function FightSlotRow(props: FightSlotRowProps) {
           >
             <ArrowDown aria-hidden="true" />
           </Button>
+          {props.campaignHref ? (
+            <Button size="icon" variant="ghost" asChild>
+              <Link href={props.campaignHref} aria-label={`Créer la campagne du combat ${n}`}>
+                <Megaphone aria-hidden="true" />
+              </Link>
+            </Button>
+          ) : null}
           <Button
             size="icon"
             variant="ghost"

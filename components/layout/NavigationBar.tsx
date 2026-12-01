@@ -49,7 +49,11 @@ export function NavigationBar() {
         {back ? (
           <Link
             href={back.href}
-            className="flex h-11 min-w-0 items-center gap-0.5 rounded-md pr-2 text-body text-accent-text hover:opacity-70"
+            className={cn(
+              "flex h-11 min-w-0 items-center gap-0.5 rounded-md pr-2 text-body text-accent-text hover:opacity-70",
+              // Petit titre visible sur iPhone : le libellé s'arrête avant lui (tronqué), comme iOS.
+              !largeTitle && "max-w-[calc(26%-12px)] md:max-w-none",
+            )}
           >
             <ChevronLeft className="size-6 shrink-0" strokeWidth={2.25} aria-hidden="true" />
             <span className="truncate">{back.label}</span>
@@ -58,7 +62,7 @@ export function NavigationBar() {
 
         <p
           className={cn(
-            "pointer-events-none absolute left-1/2 max-w-[50%] -translate-x-1/2 truncate text-[17px] font-semibold text-foreground transition-opacity duration-200",
+            "pointer-events-none absolute left-1/2 max-w-[48%] -translate-x-1/2 truncate text-[17px] font-semibold text-foreground transition-opacity duration-200",
             largeTitle ? "opacity-0" : "opacity-100",
           )}
           aria-hidden={largeTitle}

@@ -8,6 +8,7 @@
 import { z } from "zod";
 import {
   BriefFieldValueSchema,
+  CampaignRefSchema,
   CardPositionSchema,
   IsoDateSchema,
   MilestoneTypeSchema,
@@ -31,6 +32,7 @@ export const BriefDraftSchema = z.object({
   cta: z.string().optional(),
   liveSessionId: idSchema.optional(),
   freeInstruction: z.string().optional(),
+  campaign: CampaignRefSchema.optional(),
 });
 export type BriefDraft = z.infer<typeof BriefDraftSchema>;
 
@@ -199,6 +201,10 @@ export const CampaignStepSchema = z.object({
   status: CampaignStepStatusSchema.default("proposed"),
   proposedBy: StepOriginSchema.default("native"),
   calendarItemId: idSchema.optional(),
+  /** Remarque du planificateur : « À rattraper », jour chargé, date passée. */
+  note: z.string().max(300).optional(),
+  /** Justification d'une étape proposée par l'IA (section 8.7). */
+  reason: z.string().max(500).optional(),
 });
 export type CampaignStep = z.infer<typeof CampaignStepSchema>;
 
@@ -216,6 +222,8 @@ export const CampaignSchema = z.object({
   intensity: CampaignIntensitySchema.default("standard"),
   storyline: StorylineSchema,
   steps: z.array(CampaignStepSchema).default(() => []),
+  /** Groupe de hashtags de la campagne (type `campaign`), proposé sur chaque étape. */
+  hashtagGroupId: idSchema.optional(),
   createdAt: IsoDateSchema,
   updatedAt: IsoDateSchema,
 });

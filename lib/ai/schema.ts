@@ -125,6 +125,30 @@ const CommonRequestSchema = z.object({
   lint: LintOptionsSchema.prefault({}),
 });
 
+/** Storyline d'une campagne (section 8.5), validé par le CM. */
+export const CampaignBlockSchema = z.object({
+  name: text(200),
+  angle: text(500),
+  tagline: text(200).optional(),
+  keywords: z
+    .array(text(60))
+    .max(20)
+    .default(() => []),
+  avoid: z
+    .array(text(100))
+    .max(20)
+    .default(() => []),
+  stepTitle: text(200),
+  stepObjective: text(500),
+  stepAngle: text(500),
+  /** Textes déjà validés de la campagne : ne pas répéter leur accroche ni leur angle exact. */
+  validatedTexts: z
+    .array(text(5000))
+    .max(10)
+    .default(() => []),
+});
+export type CampaignBlock = z.infer<typeof CampaignBlockSchema>;
+
 export const GenerateRequestSchema = CommonRequestSchema.extend({
   platform: PlatformSchema,
   references: z
@@ -134,6 +158,7 @@ export const GenerateRequestSchema = CommonRequestSchema.extend({
   styleProfileSummary: StyleSummarySchema,
   /** Signature rendue (champs requis présents), sinon absente. */
   signature: text(2000).optional(),
+  campaign: CampaignBlockSchema.optional(),
 });
 export type GenerateRequest = z.infer<typeof GenerateRequestSchema>;
 

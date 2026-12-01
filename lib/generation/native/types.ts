@@ -23,6 +23,7 @@ export type SegmentRole =
   | "question"
   | "quote"
   | "samba"
+  | "campaign"
   | "cta"
   | "signature"
   | "hashtags";

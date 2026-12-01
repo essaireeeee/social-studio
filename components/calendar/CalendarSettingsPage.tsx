@@ -12,6 +12,7 @@ import { downloadIcs } from "@/lib/calendar/export";
 import { DEFAULT_TIME_ZONE } from "@/lib/calendar/time";
 import { toast } from "@/stores/toast.store";
 import { CalendarPrefsSchema, type CalendarPrefs } from "@/types/domain";
+import { CampaignPrefsGroup } from "./CampaignPrefsGroup";
 import { NotificationsGroup } from "./NotificationsGroup";
 
 const COMMON_ZONES = [
@@ -122,6 +123,7 @@ export function CalendarSettingsPage() {
               />
             </div>
           </FormGroup>
+          <CampaignPrefsGroup prefs={data.prefs} onSave={(patch) => void save(patch)} />
           <NotificationsGroup
             enabled={data.prefs.systemNotifications}
             onChange={(systemNotifications) => void save({ systemNotifications })}

@@ -103,6 +103,9 @@ describe("barre de navigation : titre et retour", () => {
       href: "/calendar",
     });
     expect(screenTitle("/calendar/settings")).toBe("Réglages du calendrier");
+    expect(screenTitle("/campaigns/new")).toBe("Nouvelle campagne");
+    expect(screenTitle("/campaigns/abc")).toBe("Campagne");
+    expect(parentOf("/campaigns/abc", false)).toEqual({ label: "Campagnes", href: "/campaigns" });
     expect(parentOf("/library", true)).toEqual({ label: "Plus", href: "/plus" });
     expect(parentOf("/settings", true)).toEqual({ label: "Plus", href: "/plus" });
     expect(parentOf("/library", false)).toBeNull();

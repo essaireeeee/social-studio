@@ -1,6 +1,7 @@
 "use client";
 
-import { Check, Copy, Ellipsis, Library, Star } from "lucide-react";
+import { Check, Copy, Ellipsis, Library, Megaphone, Star } from "lucide-react";
+import Link from "next/link";
 import { DropdownMenu } from "radix-ui";
 import { useState } from "react";
 import { PlanButton } from "@/components/calendar/PlanButton";
@@ -39,6 +40,9 @@ export async function copyText(text: string, socialCompat = true): Promise<void>
     toast("Copie impossible : autorisez l'accès au presse-papiers.", "danger");
   }
 }
+
+/** Catégories d'annonce de combat : point d'entrée d'une campagne (section 8.2). */
+const CAMPAIGN_SOURCES = new Set(["daily_fight_announce", "daily_main_event"]);
 
 /** Copier, garder l'accroche, bibliothèque, valider, publier (section 13.4). */
 export function VariantActions({ generation, variant, text }: VariantActionsProps) {
@@ -130,6 +134,14 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
         <Library aria-hidden="true" />
         {generation.savedToLibraryId ? "Enregistrer à nouveau" : "Enregistrer dans la bibliothèque"}
       </Button>
+      {validated && CAMPAIGN_SOURCES.has(generation.brief.categoryId) ? (
+        <Button size="sm" variant="secondary" asChild>
+          <Link href={`/campaigns/new?source=generation:${generation.id}`}>
+            <Megaphone aria-hidden="true" />
+            Créer la campagne de ce combat
+          </Link>
+        </Button>
+      ) : null}
       {validated ? (
         <span className="flex h-7 items-center gap-1 rounded-md border border-success/40 bg-success/10 px-2 text-xs font-medium text-success">
           <Check className="size-3.5" aria-hidden="true" />

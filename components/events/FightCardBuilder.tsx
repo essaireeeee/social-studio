@@ -17,11 +17,13 @@ import {
 } from "@/lib/events/fight-card";
 import { fighterName } from "@/lib/studio/fighter-search";
 import { cn } from "@/lib/utils";
-import type { Fighter } from "@/types/domain";
+import type { Fighter, HexEvent } from "@/types/domain";
 import { FIGHTER_MIME } from "./FighterDropSlot";
 import { FightSlotRow } from "./FightSlotRow";
 
 interface FightCardBuilderProps {
+  /** Événement enregistré : chaque combat inchangé propose sa campagne. */
+  savedEvent?: HexEvent;
   card: FightSlot[];
   fighters: readonly Fighter[];
   errors: Record<string, string>;
@@ -32,7 +34,19 @@ interface FightCardBuilderProps {
  * Fight card (section 15.2) : les combattants se glissent depuis la liste vers un coin ou
  * vers « Nouveau combat ». Au clavier : listes déroulantes et boutons d'ordre.
  */
-export function FightCardBuilder({ card, fighters, errors, onChange }: FightCardBuilderProps) {
+export function FightCardBuilder({
+  savedEvent,
+  card,
+  fighters,
+  errors,
+  onChange,
+}: FightCardBuilderProps) {
+  const campaignHref = (fight: FightSlot, index: number) => {
+    const saved = savedEvent?.fightCard[index];
+    return saved && saved.fighterAId === fight.fighterAId && saved.fighterBId === fight.fighterBId
+      ? `/campaigns/new?source=fight:${savedEvent!.id}:${index}`
+      : undefined;
+  };
   const [query, setQuery] = useState("");
   const [over, setOver] = useState(false);
   const placed = fightersOnCard(card);
@@ -96,6 +110,7 @@ export function FightCardBuilder({ card, fighters, errors, onChange }: FightCard
                 onMove={(to) => onChange(moveFight(card, index, to))}
                 onDropBout={(from) => onChange(moveFight(card, from, index))}
                 onRemove={() => onChange(removeFight(card, fight.key))}
+                campaignHref={campaignHref(fight, index)}
               />
             ))}
           </ol>
