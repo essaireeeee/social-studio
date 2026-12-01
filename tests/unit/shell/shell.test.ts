@@ -47,13 +47,10 @@ describe("navigation (section 12.1)", () => {
   });
 
   it("écrans V1 livrés ; écrans V2 à venir marqués « Bientôt disponible »", () => {
-    expect(NAV_ITEMS.filter((i) => !i.available).map((i) => i.id)).toEqual([
-      "calendar",
-      "ideas",
-      "campaigns",
-    ]);
+    expect(NAV_ITEMS.filter((i) => !i.available).map((i) => i.id)).toEqual(["ideas", "campaigns"]);
     expect(NAV_ITEMS.map((i) => i.href)).toContain("/settings/users");
     expect(navItem("french")).toMatchObject({ href: "/french", available: true });
+    expect(navItem("calendar")).toMatchObject({ href: "/calendar", available: true });
     expect(COMING_SOON).toBe("Bientôt disponible");
     expect(navItem("studio-live")).toMatchObject({ href: "/studio?mode=live", mode: "live" });
   });
@@ -113,6 +110,7 @@ describe("palette de commandes", () => {
       "Démarrer une Session Live",
       "Ouvrir : Accueil",
       "Ouvrir : Social Studio",
+      "Ouvrir : Calendrier",
       "Ouvrir : Bibliothèque de wordings",
       "Ouvrir : Combattants",
       "Ouvrir : Événements",
@@ -134,6 +132,7 @@ describe("palette de commandes", () => {
       "session-end",
       "nav:dashboard",
       "nav:studio",
+      "nav:calendar",
       "nav:library",
       "nav:fighters",
       "nav:events",

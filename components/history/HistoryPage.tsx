@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useHistoryData } from "@/hooks/useHistoryData";
 import { useNow } from "@/hooks/useNow";
+import { usePlannedDates } from "@/hooks/usePlannedDates";
 import { getCategory } from "@/lib/categories/registry";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -22,7 +23,7 @@ import type { Mode } from "@/types/domain";
 import { SquarePen } from "lucide-react";
 import { SwipeActions } from "@/components/ui/swipe-actions";
 import { useReopenInStudio } from "@/hooks/useReopenInStudio";
-import { GenerationStatusBadge } from "./GenerationStatusBadge";
+import { GenerationStatusBadge, PlannedNote } from "./GenerationStatusBadge";
 import { HistoryDetail } from "./HistoryDetail";
 import { LargeTitle } from "@/components/layout/ScreenTitle";
 
@@ -34,6 +35,7 @@ const selectClass =
 /** Historique des générations (section 16.1). */
 export function HistoryPage() {
   const data = useHistoryData();
+  const planned = usePlannedDates();
   const now = useNow(60_000);
   const [filters, setFilters] = useState<HistoryFilters>({});
   const [page, setPage] = useState(0);
@@ -144,6 +146,7 @@ export function HistoryPage() {
                     <span className="line-clamp-2 text-subheadline">
                       {finalTextOf(g).replace(/\s+/g, " ")}
                     </span>
+                    <PlannedNote label={planned.get(g.id)} className="text-footnote" />
                   </button>
                 </SwipeActions>
               </li>
@@ -187,6 +190,7 @@ export function HistoryPage() {
                     <td className={cell}>{ENGINE_LABELS[g.engine]}</td>
                     <td className={cell}>
                       <GenerationStatusBadge status={g.status} />
+                      <PlannedNote label={planned.get(g.id)} className="mt-1 block text-xs" />
                     </td>
                     <td className={`${cell} max-w-80`}>
                       <button

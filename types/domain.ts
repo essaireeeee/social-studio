@@ -499,6 +499,25 @@ export const FrenchPrefsSchema = z.object({
 });
 export type FrenchPrefsSettings = z.infer<typeof FrenchPrefsSchema>;
 
+/** V2 : calendrier éditorial et rappels (section 7). */
+export const CalendarPrefsSchema = z
+  .object({
+    /** Fuseau d'affichage (les dates restent stockées en UTC). */
+    timeZone: z.string().min(1).default("Europe/Paris"),
+    /** Plage des vues Semaine et Jour. */
+    dayStartHour: z.number().int().min(0).max(23).default(7),
+    dayEndHour: z.number().int().min(1).max(24).default(24),
+    /** Badge de surcharge au-delà de ce nombre de posts par jour et par plateforme. */
+    maxPostsPerDay: z.number().int().min(1).max(20).default(3),
+    /** Notifications du système en plus des bannières (autorisation du navigateur requise). */
+    systemNotifications: z.boolean().default(false),
+  })
+  .refine((c) => c.dayEndHour > c.dayStartHour, {
+    message: "La fin de la plage doit suivre son début.",
+    path: ["dayEndHour"],
+  });
+export type CalendarPrefs = z.infer<typeof CalendarPrefsSchema>;
+
 export const SettingsSchema = z.object({
   quickOptions: z
     .object({
@@ -525,5 +544,7 @@ export const SettingsSchema = z.object({
   lastMode: ModeSchema.default("live"),
   /** V2 : règles maison de l'Atelier Français. */
   french: FrenchPrefsSchema.prefault({}),
+  /** V2 : calendrier éditorial. */
+  calendar: CalendarPrefsSchema.prefault({}),
 });
 export type Settings = z.infer<typeof SettingsSchema>;

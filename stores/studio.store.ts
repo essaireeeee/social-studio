@@ -13,6 +13,8 @@ interface StudioStoreState {
   generationIds: Partial<Record<Mode, string>>;
   /** Plateforme de l'aperçu, un réglage par mode (persisté). */
   previewPlatforms: Partial<Record<Mode, Platform>>;
+  /** Élément du calendrier ouvert dans le Studio, par mode (persisté, section 7.6). */
+  calendarItemIds: Partial<Record<Mode, string>>;
   mobileTab: MobileTab;
   /** Pastille « nouvelle génération » sur l'onglet Résultats. */
   resultsBadge: boolean;
@@ -22,6 +24,7 @@ interface StudioStoreState {
   setMode: (mode: Mode) => void;
   updateDraft: (fn: (draft: StudioDraft) => StudioDraft) => void;
   setGeneration: (id: string | undefined) => void;
+  setCalendarItem: (id: string | undefined) => void;
   setPreviewPlatform: (platform: Platform) => void;
   setMobileTab: (tab: MobileTab) => void;
   setResultsBadge: (value: boolean) => void;
@@ -93,6 +96,7 @@ export const useStudioStore = create<StudioStoreState>()(
       drafts: EMPTY_DRAFTS,
       generationIds: {},
       previewPlatforms: {},
+      calendarItemIds: {},
       mobileTab: "brief",
       resultsBadge: false,
       previewPanelOpen: false,
@@ -109,6 +113,8 @@ export const useStudioStore = create<StudioStoreState>()(
         })),
       setGeneration: (id) =>
         set((state) => ({ generationIds: { ...state.generationIds, [state.mode]: id } })),
+      setCalendarItem: (id) =>
+        set((state) => ({ calendarItemIds: { ...state.calendarItemIds, [state.mode]: id } })),
       setPreviewPlatform: (platform) =>
         set((state) => ({
           previewPlatforms: { ...state.previewPlatforms, [state.mode]: platform },
@@ -129,6 +135,7 @@ export const useStudioStore = create<StudioStoreState>()(
         drafts: state.drafts,
         generationIds: state.generationIds,
         previewPlatforms: state.previewPlatforms,
+        calendarItemIds: state.calendarItemIds,
       }),
     },
   ),

@@ -15,6 +15,7 @@ Le cahier des charges est dans [`PROMPT.md`](./PROMPT.md), le journal des phases
 - [Écrans](#écrans)
 - [Interface : thèmes, iPhone, application installable](#interface--thèmes-iphone-application-installable)
 - [Atelier Français](#atelier-français)
+- [Calendrier éditorial et rappels](#calendrier-éditorial-et-rappels)
 - [Structure du projet](#structure-du-projet)
 - [Base locale : IndexedDB et dossier `data/`](#base-locale--indexeddb-et-dossier-data)
 - [Sauvegarde et restauration](#sauvegarde-et-restauration)
@@ -84,6 +85,7 @@ npm run start
 | Combattants, Événements           | Fiches datées (« À vérifier » après 90 jours), palmarès daté, fight card, diffuseurs et horaires confirmés.               |
 | Hashtags & signatures             | Groupes de hashtags, signatures à variables avec aperçu sur un événement.                                                 |
 | ADN éditorial (`/editorial`)      | Profil de style mesuré par mode, comparaison, validation par un administrateur, règles éditoriales.                       |
+| Calendrier (`/calendar`)          | Jour, Semaine, Mois, Agenda ; glisser-déposer ; fiche du post ; rappels ; export `.ics` et Google Agenda.                 |
 | Atelier Français (`/french`)      | Vérifier un texte, points faibles, entraînement, référentiel des règles, dictionnaire maison, réglages du correcteur.     |
 | Historique, Publications validées | Toutes les générations et leurs statuts ; versement contrôlé des textes validés dans la bibliothèque.                     |
 | Paramètres (`/settings`)          | Intelligence artificielle, Préférences (dont Apparence), Gestion des données, Utilisateurs (rôles locaux).                |
@@ -222,6 +224,23 @@ Le bouton **Tester** de **Atelier Français > Réglages** vérifie la connexion.
 3. **Relecture IA** (facultative) : le fournisseur choisi dans Paramètres > Intelligence artificielle, mêmes règles de clés que la génération. Elle corrige sans reformuler : une correction qui change plus de trois mots de suite est rejetée.
 
 Le dictionnaire maison regroupe le lexique MMA livré, les noms tirés des fiches (combattants, événements, salles, villes, diffuseurs, calculés à la volée) et les ajouts du CM (saisie ou import CSV, un mot par ligne). Les sorties des moteurs natif et IA passent par le correcteur avant affichage. Le Référentiel liste toutes les règles ; seul un administrateur les active ou les désactive.
+
+## Calendrier éditorial et rappels
+
+L'application **ne publie rien** sur Instagram, Facebook, X ou TikTok. Elle planifie et rappelle ; vous publiez vous-même, puis vous marquez le post comme publié (heure réelle, lien facultatif) : il entre alors dans la bibliothèque avec le statut « Publié ».
+
+- **Planifier** : bouton « Planifier » sur chaque variante du Studio (date, heure, plateformes, format, rappels, notes). Le texte est copié dans l'élément et la génération y est liée. Depuis le calendrier : bouton « Nouvel élément », le « + » sur iPhone ou un créneau vide, pour un post (idée sans texte, à rédiger ensuite dans le Studio) ou un rappel simple. Récurrence : quotidienne, hebdomadaire, mensuelle ou règle RFC 5545.
+- **Vues** : Jour, Semaine (7 h à 24 h par défaut), Mois, Agenda (avec « À planifier » en tête). Déplacer un élément : glisser-déposer à la souris, appui maintenu puis glisser au doigt, ou `Alt` + flèches au clavier. Une bannière permet d'annuler.
+- **Fuseau** : dates stockées en UTC, affichées en Europe/Paris (modifiable dans Calendrier > Réglages). Un post à 18 h reste à 18 h au changement d'heure.
+- **Posts non publiés** : un post dont l'heure est passée sans déclaration de publication passe « Non publié ». Actions rapides : Publié, Reprogrammer, Annuler.
+
+### Rappels : ce qui marche vraiment
+
+1. **Dans l'application** : vérification toutes les 30 secondes et à chaque retour sur l'onglet. Bannière, pastille sur l'onglet Calendrier, regroupement des rappels échus pendant l'absence (« 3 rappels pendant votre absence »). Rien ne sonne si l'application est fermée.
+2. **Notifications du système** : à autoriser dans Calendrier > Réglages (jamais demandé au chargement). Elles fonctionnent tant que l'application est ouverte dans un onglet, ou installée et active. Sur iPhone, elles exigent l'application installée sur l'écran d'accueil et servie en HTTPS.
+3. **Export `.ics`, le plus fiable** : « Ajouter à mon calendrier » sur un élément, « Exporter la période » dans la barre du calendrier, ou tout le calendrier dans les réglages. Chaque rappel devient une alarme (`VALARM`) du calendrier du téléphone. L'identifiant (`UID`) est stable : réimporter met l'événement à jour au lieu de le dupliquer. Une série est exportée en heure locale du téléphone. Lien « Google Agenda » en alternative.
+
+**Évolution possible** : des rappels qui sonnent application fermée demandent des notifications push serveur (Web Push, clés VAPID, serveur toujours actif qui envoie les messages à l'heure dite). Hors périmètre de la V2 : l'architecture actuelle est entièrement locale.
 
 ## Clés API : `.env.local` et clé de session
 

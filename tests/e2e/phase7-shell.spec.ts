@@ -85,10 +85,10 @@ test("navigation complète au clavier", async ({ page }) => {
     page.getByRole("link", { name: "Intelligence artificielle", exact: true }),
   ).toHaveAttribute("aria-current", "page");
 
-  // Écrans V2 pas encore livrés : visibles, désactivés (Calendrier, Idées, Campagnes),
-  // jamais atteints par la tabulation. L'Atelier Français est livré en V2-2.
-  await expect(page.locator('nav [aria-disabled="true"]:visible')).toHaveCount(3);
-  expect(stops.some((stop) => stop.includes("Calendrier"))).toBe(false);
+  // Écrans V2 pas encore livrés : visibles, désactivés (Idées, Campagnes), jamais atteints
+  // par la tabulation. Atelier Français (V2-2) et Calendrier (V2-3) sont livrés.
+  await expect(page.locator('nav [aria-disabled="true"]:visible')).toHaveCount(2);
+  expect(stops.some((stop) => stop.includes("Idées"))).toBe(false);
 });
 
 test("barre latérale masquable, état mémorisé après actualisation", async ({ page }) => {

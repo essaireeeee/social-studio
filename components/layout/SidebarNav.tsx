@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { COMING_SOON, NAV_SECTIONS, isActive, type NavItem } from "@/lib/shell/navigation";
 import { cn } from "@/lib/utils";
+import { usePendingReminderCount } from "@/hooks/useCalendarData";
 import { useStudioStore } from "@/stores/studio.store";
 import { NavIcon } from "./NavIcon";
 
@@ -15,10 +16,13 @@ const itemClass =
 function Item({
   item,
   active,
+  badge,
   onNavigate,
 }: {
   item: NavItem;
   active: boolean;
+  /** Pastille (rappels du calendrier à voir). */
+  badge?: number;
   onNavigate?: () => void;
 }) {
   const icon = (
@@ -68,6 +72,12 @@ function Item({
     >
       {icon}
       <span className="truncate">{item.label}</span>
+      {badge ? (
+        <span className="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-danger-fill px-1.5 text-[12px] font-semibold text-white">
+          {badge}
+          <span className="sr-only"> {badge > 1 ? "rappels" : "rappel"} à voir</span>
+        </span>
+      ) : null}
     </Link>
   );
 }
@@ -76,6 +86,7 @@ function Item({
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const mode = useStudioStore((s) => s.mode);
+  const pendingReminders = usePendingReminderCount();
   const [closed, setClosed] = useState<Record<string, boolean>>({});
 
   return (
@@ -110,6 +121,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                   <Item
                     item={item}
                     active={isActive(item, pathname, mode)}
+                    badge={item.id === "calendar" ? pendingReminders : undefined}
                     onNavigate={onNavigate}
                   />
                 </li>

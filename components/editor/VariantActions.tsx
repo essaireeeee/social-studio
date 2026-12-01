@@ -3,6 +3,7 @@
 import { Check, Copy, Ellipsis, Library, Star } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import { useState } from "react";
+import { PlanButton } from "@/components/calendar/PlanButton";
 import { ActionSheet } from "@/components/ui/action-sheet";
 import { Button } from "@/components/ui/button";
 import { useFrenchSources } from "@/hooks/useFrenchContext";
@@ -45,6 +46,7 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
   const sources = useFrenchSources();
   const [dialog, setDialog] = useState<"library" | "publish" | null>(null);
   const [unfixed, setUnfixed] = useState<FrenchIssue[] | null>(null);
+  const [planOpen, setPlanOpen] = useState(false);
   const revision = variant.revisions.at(-1)!;
   const author = text === revision.text ? authorOf(revision) : "cm";
   const socialCompat = sources?.settings.french.socialCompat ?? true;
@@ -52,10 +54,14 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
   const validated =
     final && (generation.status === "validated" || generation.status === "published");
 
-  const run = async (fn: () => Promise<unknown>, success: string) => {
+  const run = async (
+    fn: () => Promise<unknown>,
+    success: string,
+    action?: Parameters<typeof toast>[2],
+  ) => {
     try {
       await fn();
-      toast(success, "success");
+      toast(success, "success", action);
     } catch (error) {
       toast(error instanceof Error ? error.message : "Action impossible.", "danger");
     }
@@ -72,7 +78,10 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
         }).filter((i) => i.severity === "error" && i.confidence === "high")
       : [];
     if (errors.length > 0) return setUnfixed(errors);
-    void run(() => validate(repository, generation.id, variant.id), "Variante validée");
+    void run(() => validate(repository, generation.id, variant.id), "Variante validée", {
+      label: "Planifier",
+      onClick: () => setPlanOpen(true),
+    });
   };
 
   const correctThenReview = async () => {
@@ -95,7 +104,10 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
   const validateAnyway = async () => {
     if (!repository || !unfixed) return;
     await logIssues(repository, unfixed, "validated_anyway", author);
-    await run(() => validate(repository, generation.id, variant.id), "Variante validée");
+    await run(() => validate(repository, generation.id, variant.id), "Variante validée", {
+      label: "Planifier",
+      onClick: () => setPlanOpen(true),
+    });
   };
 
   return (
@@ -129,6 +141,7 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
           Valider
         </Button>
       )}
+      <PlanButton generation={generation} text={text} open={planOpen} onOpenChange={setPlanOpen} />
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <Button size="sm" variant="ghost" aria-label="Autres actions">

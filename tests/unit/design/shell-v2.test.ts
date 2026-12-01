@@ -47,8 +47,8 @@ describe("tab bar et écran Plus (sections 5.5 et 5.8)", () => {
       "Idées",
       "Plus",
     ]);
-    // Calendrier (V2-3) et Idées (V2-5) ne sont pas encore livrés.
-    expect(TAB_ITEMS.filter((t) => !t.available).map((t) => t.id)).toEqual(["calendar", "ideas"]);
+    // Idées (V2-5) n'est pas encore livré ; le Calendrier l'est depuis V2-3.
+    expect(TAB_ITEMS.filter((t) => !t.available).map((t) => t.id)).toEqual(["ideas"]);
   });
 
   it("onglet actif selon l'écran", () => {
@@ -98,6 +98,11 @@ describe("barre de navigation : titre et retour", () => {
       label: "Atelier Français",
       href: "/french",
     });
+    expect(parentOf("/calendar/settings", true)).toEqual({
+      label: "Calendrier",
+      href: "/calendar",
+    });
+    expect(screenTitle("/calendar/settings")).toBe("Réglages du calendrier");
     expect(parentOf("/library", true)).toEqual({ label: "Plus", href: "/plus" });
     expect(parentOf("/settings", true)).toEqual({ label: "Plus", href: "/plus" });
     expect(parentOf("/library", false)).toBeNull();

@@ -9,10 +9,56 @@ Journal d'avancement. Chaque phase liste ce qui a été livré, les décisions p
 | V2-0  | Audit, migration, socle             | Terminée |
 | V2-1  | Design system iOS, mode jour / nuit | Terminée |
 | V2-2  | Atelier Français                    | Terminée |
-| V2-3  | Calendrier éditorial et rappels     | À faire  |
+| V2-3  | Calendrier éditorial et rappels     | Terminée |
 | V2-4  | Plans de campagne                   | À faire  |
 | V2-5  | Suggestions de posts (« Idées »)    | À faire  |
 | V2-6  | Tests, QA, documentation            | À faire  |
+
+## Phase V2-3 : Calendrier éditorial et rappels (terminée le 01/12/2026)
+
+### Livré
+
+- **Modèle et logique** (`lib/calendar/`) : dates en UTC, affichées dans le fuseau des réglages (Europe/Paris par défaut) ; calculs de jours sur des clés `AAAA-MM-JJ` et en heure murale (`time.ts`), libellés français (« Aujourd'hui », « Samedi 12 décembre », « jeudi 18 h »). Récurrence RFC 5545 développée en heure murale avec exceptions (`recurrence.ts`), modification « Cette occurrence / Toutes les suivantes » (`edit.ts`), rappels (préréglages, veille 18 h, rappels de série, report, « Vu »), posts manqués, surcharge, filtres, événements des fiches en lecture seule, export `.ics` et lien Google Agenda.
+- **Écran Calendrier** (`/calendar`, onglet de la tab bar et sidebar) : contrôle segmenté Jour · Semaine · Mois · Agenda (mémorisé), flèches, « Aujourd'hui », balayage horizontal sur mobile. Mois : grille du lundi au dimanche, pastilles rouge LIVE, or DAILY, gris rappel, cercle pour un événement ; sur iPhone, grille compacte et liste du jour choisi. Semaine et Jour : plage 7 h à 24 h (réglable), blocs positionnés, ligne rouge de l'heure actuelle ; sur iPhone, un jour par écran, ouverture sur aujourd'hui. Agenda : groupé par jour, « À planifier » en tête. Filtres : plateforme, mode, statut, campagne, événement. Badge de surcharge au-delà de 3 posts par jour et par plateforme (réglable).
+- **Glisser-déposer** (@dnd-kit) à la souris, au doigt (appui maintenu) et au clavier (`Alt` + flèches), bannière « Déplacé au jeudi 18 h. Annuler ». Une occurrence de série demande « Cette occurrence / Toutes les suivantes ».
+- **Créer et programmer** : « Nouvel élément » (Post ou Rappel simple, créneau vide, FAB « + »), date, heure ou journée entière, plateformes, format, mode, rappels (À l'heure, 15 min, 1 h, La veille 18 h, Personnalisé), récurrence (Quotidien, Hebdomadaire avec jours cochés, Mensuel, Personnalisé), notes. « À confirmer » sans date ni récurrence. Une idée sans texte propose « Rédiger dans le Studio ».
+- **Fiche d'un élément** : statut à étapes Idée → Brouillon → Prêt → Publié, date, répétition, rappels, aperçu Instagram en miniature avec la mention de simulation, badge de l'Atelier Français ; Ouvrir dans le Studio, Copier le texte, Marquer comme publié (heure réelle et lien, publication ajoutée à la bibliothèque), Modifier, Ajouter à mon calendrier (`.ics`), Google Agenda, Dupliquer, Supprimer (ActionSheet, annulable).
+- **Rappels honnêtes** : planificateur toutes les 30 s et au retour au premier plan, bannières, pastille de l'onglet Calendrier, regroupement « N rappels pendant votre absence », notifications du système sur autorisation explicite (Calendrier > Réglages) avec le texte imposé et la contrainte iPhone. Posts passés sans publication : « Non publié » au chargement, bannière et actions Publié / Reprogrammer / Annuler.
+- **Export** : route `/api/calendar/ics` (un `VALARM` par rappel, texte du post en description, statut, `UID` stable, séquence croissante), par élément, par période ou pour tout le calendrier.
+- **Intégrations** : bouton « Planifier » sur chaque variante du Studio et dans la bannière « Variante validée » ; Studio ouvert depuis un élément : bandeau « Pour : Présentation de X, jeudi 18 h » et « Enregistrer dans l'élément » ; Accueil : blocs « Aujourd'hui » (posts, rappels, retards) et « Cette semaine » ; Historique : « Planifié le jeudi 3 décembre, 18 h ».
+- README : section « Calendrier éditorial et rappels » (ce qui marche vraiment, export `.ics`, évolution Web Push).
+
+### Validation
+
+- `npm run typecheck`, `npm run lint`, `npm run format:check` : sans erreur. `npm run build` : sans erreur. `npm run check:bundle` : conforme (aucune clé, aucun SDK ni hôte de fournisseur IA).
+- `npm run test` : 1 722 tests au vert, dont 46 pour le calendrier.
+- **Changement d'heure de fin octobre** : un post à 18 h Paris reste à 18 h Paris après déplacement d'un jour ou d'une semaine, et chaque occurrence d'une série hebdomadaire aussi (`time.test.ts`, `recurrence.test.ts`) ; même vérification au changement de printemps.
+- **`.ics`** : relu sans erreur par `ical.js` (lecteur ICS de Mozilla, dépendance de test) ; `UID`, description, statut, `VALARM` (−1 h, −15 min), séries avec `RRULE` et `EXDATE`, journée entière (`ics.test.ts`, `route.test.ts`, et le fichier téléchargé dans l'e2e).
+- `npm run test:e2e` : 71 tests au vert, dont les 15 scénarios V1 et 5 nouveaux tests (`v2-phase3-calendar.spec.ts`) : planifier depuis le Studio demain 18 h avec rappel 1 h avant puis recharger (présent dans les quatre vues, rappel à 17 h, export `.ics` avec alarme, date dans l'Historique) ; rappel échu onglet en arrière-plan, affiché au retour avec pastille ; glisser-déposer à la souris avec annulation et au clavier (le focus suit l'élément) ; au doigt sur iPhone ; post non publié, « Publié » vers la bibliothèque, lien avec le Studio.
+
+### Décisions et écarts
+
+1. **Vue par défaut : Agenda**, la plus lisible sur iPhone. La vue choisie est mémorisée sur l'appareil, comme le thème.
+2. **Clavier** : `Alt` + flèches gérés par l'application plutôt que par le capteur clavier de @dnd-kit, qui prend Espace et Entrée (Entrée ouvre la fiche). Gauche / droite : un jour ; haut / bas : une heure en Semaine et Jour, une semaine en Mois, un jour en Agenda. Instructions annoncées aux lecteurs d'écran.
+3. **Au doigt** : appui maintenu de 250 ms avant de déplacer, pour laisser défiler la page.
+4. **Détection de la cible** : sous le pointeur ou le doigt (`pointerWithin`), puis la case la plus recouverte. L'intersection des rectangles seule ne trouvait pas la case visée dans la grille du mois.
+5. **Durée d'un post** : 30 minutes à l'affichage et à l'export, le modèle n'ayant pas de durée.
+6. **Export des séries en heure locale** (« flottante ») : le téléphone garde 18 h toute l'année. Les éléments simples sont exportés en UTC, exacts quel que soit le fuseau du téléphone.
+7. **Séries** : jamais « Non publiées » ; une occurrence publiée sort de la série. Un rappel de série « Vu » s'arme pour l'occurrence suivante. Un rappel déjà passé au moment de sa création n'est pas créé.
+8. **Événements des fiches** : éléments virtuels recalculés à chaque lecture, jamais stockés (une fiche modifiée ne laisse pas d'élément périmé). Journée entière, lecture seule.
+9. **Réglages du calendrier** (`/calendar/settings`, accessibles depuis la barre du calendrier) : fuseau, plage horaire, maximum de posts, notifications, export complet. Ils sont dans `settings.calendar`, donc dans les sauvegardes.
+10. **Statut d'un élément créé à la main** : « Idée » ; planifié depuis le Studio : « Prêt » si la variante est validée, sinon « Brouillon ».
+11. **« Publié »** : la génération liée passe « Publiée », une fiche `published` (source Studio) entre dans la bibliothèque, avec le lien Instagram s'il en est un. Si le texte y est déjà, aucun doublon n'est créé ; sans texte ou sans catégorie, rien n'est ajouté et le message le dit.
+12. **Filtre Campagne** : présent, désactivé tant qu'aucune campagne n'existe (V2-4).
+13. **Agenda** : quatre semaines à partir du jour choisi ; les flèches avancent de quatre semaines.
+14. **Route `.ics`** : le navigateur envoie la sélection (les données vivent dans IndexedDB). Rien n'est stocké côté serveur.
+15. **Formulaires en feuille** : sur iPhone, les boutons restent collés en bas de la feuille (`SheetActions`), à portée de pouce même quand le formulaire défile. Le FAB accepte désormais une action en plus d'un lien.
+16. **Tests V1 adaptés** (les 15 scénarios n'ont pas changé) : `phase7-shell` compte 2 entrées désactivées au lieu de 3 ; `v2-phase1-shell` 1 onglet désactivé au lieu de 2 ; `shell.test` et `shell-v2.test` (navigation, palette, onglets) incluent le Calendrier.
+
+### Fichiers créés ou modifiés
+
+- Créés : `lib/calendar/*` (time, labels, recurrence, reminders, items, views, period, edit, form, actions, scheduler, ics, export, studio-link), `app/api/calendar/ics/route.ts`, `app/(workspace)/calendar/{page,settings/page}.tsx`, `components/calendar/*`, `components/ui/sheet-actions.tsx`, `hooks/{useCalendarData,useCalendarView,usePlannedDates}.ts`, `tests/unit/calendar/*`, `tests/e2e/v2-phase3-calendar.spec.ts`.
+- Modifiés : `types/domain.ts` (`settings.calendar`), `stores/studio.store.ts` (élément lié par mode), `lib/shell/navigation.ts`, `lib/design/contrast.ts`, `components/layout/{AppShell,TabBar,SidebarNav}.tsx`, `components/editor/VariantActions.tsx`, `components/studio/BriefColumn.tsx`, `components/dashboard/DashboardPage.tsx`, `components/history/{HistoryPage,HistoryDetail,GenerationStatusBadge}.tsx`, `components/ui/fab.tsx`, `package.json` (`ical.js` en dépendance de test), `README.md`, `CLAUDE.md`, tests listés au point 16.
 
 ## Phase V2-2 : Atelier Français (terminée le 27/11/2026)
 

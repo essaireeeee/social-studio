@@ -8,6 +8,7 @@ import { PublishDialog } from "@/components/editor/PublishDialog";
 import { VARIANT_LABELS } from "@/components/editor/VariantCard";
 import { Button } from "@/components/ui/button";
 import { SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { usePlannedDates } from "@/hooks/usePlannedDates";
 import { useRepository } from "@/hooks/useRepository";
 import { useReopenInStudio } from "@/hooks/useReopenInStudio";
 import { getCategory } from "@/lib/categories/registry";
@@ -36,6 +37,7 @@ export function HistoryDetail({
   signatures,
   today,
 }: HistoryDetailProps) {
+  const planned = usePlannedDates();
   const repository = useRepository();
   const reopenInStudio = useReopenInStudio();
   const [dialog, setDialog] = useState<"diff" | "library" | "publish" | null>(null);
@@ -63,8 +65,11 @@ export function HistoryDetail({
           {ENGINE_LABELS[generation.engine]}
           {generation.fallbackReason ? " (bascule sur le moteur natif)" : ""}
         </SheetDescription>
-        <div className="mt-1">
+        <div className="mt-1 flex flex-wrap items-center gap-2">
           <GenerationStatusBadge status={generation.status} />
+          {planned.get(generation.id) ? (
+            <span className="text-footnote text-accent-text">{planned.get(generation.id)}</span>
+          ) : null}
         </div>
       </div>
 

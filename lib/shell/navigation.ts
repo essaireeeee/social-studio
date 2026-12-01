@@ -76,13 +76,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         available: true,
         mode: "daily",
       },
-      // V2 : écrans livrés aux phases V2-3 (calendrier) et V2-5 (idées).
+      // V2 : calendrier (V2-3), idées (V2-5).
       {
         id: "calendar",
         label: "Calendrier",
         href: "/calendar",
         icon: "calendar",
-        available: false,
+        available: true,
       },
       { id: "ideas", label: "Idées", href: "/ideas", icon: "ideas", available: false },
     ],
@@ -220,7 +220,7 @@ export interface TabItem {
 export const TAB_ITEMS: readonly TabItem[] = [
   { id: "home", label: "Accueil", href: "/", icon: "dashboard", available: true },
   { id: "studio", label: "Studio", href: "/studio", icon: "studio", available: true },
-  { id: "calendar", label: "Calendrier", href: "/calendar", icon: "calendar", available: false },
+  { id: "calendar", label: "Calendrier", href: "/calendar", icon: "calendar", available: true },
   { id: "ideas", label: "Idées", href: "/ideas", icon: "ideas", available: false },
   { id: "more", label: "Plus", href: "/plus", icon: "more", available: true },
 ];
@@ -275,6 +275,7 @@ const TITLES: Record<string, string> = {
   "/studio": "Studio",
   "/plus": "Plus",
   "/settings": "Paramètres",
+  "/calendar/settings": "Réglages du calendrier",
   "/library": "Bibliothèque",
 };
 
@@ -297,6 +298,7 @@ export interface BackLink {
 export function parentOf(pathname: string, mobile: boolean): BackLink | null {
   if (pathname.startsWith("/settings/")) return { label: "Paramètres", href: "/settings" };
   if (pathname.startsWith("/french/")) return { label: "Atelier Français", href: "/french" };
+  if (pathname.startsWith("/calendar/")) return { label: "Calendrier", href: "/calendar" };
   if (!mobile) return null;
   if (pathname === "/settings" || MORE_PATHS.has(pathname)) return { label: "Plus", href: "/plus" };
   return null;

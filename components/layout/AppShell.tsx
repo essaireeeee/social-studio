@@ -2,8 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { CalendarRuntime } from "@/components/calendar/CalendarRuntime";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { usePendingReminderCount } from "@/hooks/useCalendarData";
 import { useMode, useModeSync } from "@/hooks/useMode";
 import { useShellGestures } from "@/hooks/useShellGestures";
 import { useShortcuts } from "@/hooks/useShortcuts";
@@ -32,6 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useModeSync();
   useShortcuts(setMode);
   useShellGestures();
+  const pendingReminders = usePendingReminderCount();
   // Brouillon du Studio relu une fois, après le montage (rendus serveur et client identiques).
   useEffect(() => {
     void useStudioStore.persist.rehydrate();
@@ -58,7 +61,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <PageTransition>{children}</PageTransition>
         </main>
       </div>
-      <TabBar />
+      <TabBar badges={{ calendar: pendingReminders }} />
+      <CalendarRuntime />
       <CommandSearch mode={mode} onModeChange={setMode} />
       <LiveSessionDialog />
       <EndSessionDialog />

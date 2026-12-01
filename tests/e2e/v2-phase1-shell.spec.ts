@@ -28,8 +28,8 @@ test.describe("iPhone", () => {
       "aria-current",
       "page",
     );
-    // Calendrier et Idées arrivent en V2-3 et V2-5 : visibles, désactivés.
-    await expect(tabs.locator('[aria-disabled="true"]')).toHaveCount(2);
+    // Idées arrive en V2-5 : visible, désactivé. Le Calendrier est livré en V2-3.
+    await expect(tabs.locator('[aria-disabled="true"]')).toHaveCount(1);
     await expect(page.locator("#app-sidebar")).toBeHidden();
 
     await tabs.getByRole("link", { name: "Plus" }).click();

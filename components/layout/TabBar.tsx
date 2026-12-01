@@ -43,6 +43,9 @@ export function TabBar({ badges = {} }: { badges?: Partial<Record<string, number
                 {badge ? (
                   <span className="absolute -top-1 -right-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-danger-fill px-1 text-[11px] font-semibold text-white">
                     {badge}
+                    {tab.id === "calendar" ? (
+                      <span className="sr-only"> {badge > 1 ? "rappels" : "rappel"} à voir</span>
+                    ) : null}
                   </span>
                 ) : null}
               </span>
