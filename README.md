@@ -75,6 +75,11 @@ npm run build
 npm run start
 ```
 
+**Dépannage** :
+
+- **« Sauvegarde en erreur »** (survol : « Serveur local injoignable ») : la page ne joint plus le serveur. La fenêtre de commande qui exécute `npm run start` doit rester ouverte. Sous Windows, un clic dans cette fenêtre la met en pause (« Sélectionner » dans son titre) : appuyez sur Échap pour la relancer. Si elle a été fermée, relancez `npm run start` dans le dossier du projet, puis rechargez la page.
+- **« Fichier de sauvegarde verrouillé »** : un antivirus ou un outil de synchronisation (OneDrive…) tient `data/hexagone-studio.json` ouvert. L'application réessaie pendant 2 secondes ; si le message reste, rechargez la page, ou placez le projet hors d'un dossier synchronisé.
+
 | Script                            | Rôle                                                                         |
 | --------------------------------- | ---------------------------------------------------------------------------- |
 | `npm run dev`                     | Serveur de développement                                                     |

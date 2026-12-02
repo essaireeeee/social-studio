@@ -94,11 +94,43 @@ export function isBackupName(name: string): boolean {
   return BACKUP_NAME.test(name);
 }
 
+const LOCK_CODES = new Set(["EPERM", "EACCES", "EBUSY"]);
+
+/**
+ * `rename` qui remplace la cible. Sous Windows, un antivirus, l'indexation ou un outil de
+ * synchronisation tient parfois le fichier ouvert un instant : le remplacement échoue alors
+ * en EPERM, EACCES ou EBUSY. On réessaie quelques fois (2 s au plus) avant d'abandonner.
+ */
+export async function renameWithRetry(
+  from: string,
+  to: string,
+  options: {
+    platform?: NodeJS.Platform;
+    rename?: (from: string, to: string) => Promise<void>;
+    attempts?: number;
+    delayMs?: number;
+  } = {},
+): Promise<void> {
+  const { platform = process.platform, attempts = 10, delayMs = 50 } = options;
+  const move = options.rename ?? rename;
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await move(from, to);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (platform !== "win32" || !code || !LOCK_CODES.has(code) || attempt >= attempts)
+        throw error;
+      await new Promise((resolve) => setTimeout(resolve, delayMs * attempt));
+    }
+  }
+}
+
 async function writeAtomic(target: string, content: string): Promise<void> {
   const temp = `${target}.${randomUUID()}.tmp`;
   try {
     await writeFile(temp, content, "utf8");
-    await rename(temp, target);
+    await renameWithRetry(temp, target);
   } catch (error) {
     await rm(temp, { force: true });
     throw error;
@@ -246,7 +278,21 @@ export async function readBackupFile(
 }
 
 /** Erreurs d'écriture qui signalent un environnement en lecture seule. */
-export function isReadOnlyError(error: unknown): boolean {
+export function isReadOnlyError(
+  error: unknown,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
   const code = (error as NodeJS.ErrnoException | undefined)?.code;
-  return code === "EROFS" || code === "EACCES" || code === "EPERM";
+  if (code === "EROFS") return true;
+  // Sous Windows, EPERM et EACCES signalent presque toujours un fichier verrouillé.
+  return platform !== "win32" && (code === "EACCES" || code === "EPERM");
+}
+
+/** Fichier tenu ouvert par un autre programme (Windows), même après les nouveaux essais. */
+export function isLockedError(
+  error: unknown,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
+  const code = (error as NodeJS.ErrnoException | undefined)?.code;
+  return platform === "win32" && Boolean(code && LOCK_CODES.has(code));
 }

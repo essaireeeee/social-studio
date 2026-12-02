@@ -7,7 +7,9 @@ import {
   MAIN_FILE,
   backupDate,
   getStorageConfig,
+  isLockedError,
   isReadOnlyError,
+  renameWithRetry,
   listBackups,
   readBackupFile,
   writeSnapshot,
@@ -120,5 +122,44 @@ describe("configuration", () => {
     expect(isReadOnlyError(Object.assign(new Error("ro"), { code: "EROFS" }))).toBe(true);
     expect(isReadOnlyError(Object.assign(new Error("acces"), { code: "EACCES" }))).toBe(true);
     expect(isReadOnlyError(new Error("autre"))).toBe(false);
+  });
+});
+
+describe("Windows : fichier verrouillé", () => {
+  const locked = (code = "EPERM") => Object.assign(new Error("verrouillé"), { code });
+
+  it("réessaie le remplacement tant qu'un autre programme tient le fichier", async () => {
+    let calls = 0;
+    const move = async () => {
+      calls += 1;
+      if (calls < 3) throw locked(calls === 1 ? "EPERM" : "EBUSY");
+    };
+    await renameWithRetry("a", "b", { platform: "win32", rename: move, delayMs: 1 });
+    expect(calls).toBe(3);
+  });
+
+  it("abandonne après les essais prévus, et jamais de nouvel essai hors Windows", async () => {
+    let calls = 0;
+    const always = async () => {
+      calls += 1;
+      throw locked();
+    };
+    await expect(
+      renameWithRetry("a", "b", { platform: "win32", rename: always, attempts: 4, delayMs: 1 }),
+    ).rejects.toThrow("verrouillé");
+    expect(calls).toBe(4);
+    calls = 0;
+    await expect(
+      renameWithRetry("a", "b", { platform: "linux", rename: always, delayMs: 1 }),
+    ).rejects.toThrow();
+    expect(calls).toBe(1);
+  });
+
+  it("sous Windows, EPERM est un verrou, pas une lecture seule", () => {
+    expect(isReadOnlyError(locked("EPERM"), "win32")).toBe(false);
+    expect(isLockedError(locked("EPERM"), "win32")).toBe(true);
+    expect(isReadOnlyError(locked("EROFS"), "win32")).toBe(true);
+    expect(isLockedError(locked("EPERM"), "linux")).toBe(false);
+    expect(isReadOnlyError(locked("EPERM"), "linux")).toBe(true);
   });
 });

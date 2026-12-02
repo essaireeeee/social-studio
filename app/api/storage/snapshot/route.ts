@@ -2,6 +2,7 @@ import path from "node:path";
 import { z } from "zod";
 import {
   getStorageConfig,
+  isLockedError,
   isReadOnlyError,
   writeSnapshot,
   type FileSummary,
@@ -112,6 +113,16 @@ export async function POST(request: Request): Promise<Response> {
         {
           error: "read_only",
           message: "Environnement en lecture seule : la sauvegarde fichier est désactivée.",
+        },
+        503,
+      );
+    }
+    if (isLockedError(error)) {
+      return reply(
+        {
+          error: "locked",
+          message:
+            "Fichier de sauvegarde verrouillé par un autre programme (antivirus, synchronisation) : sauvegarde fichier suspendue. Vos données restent dans le navigateur ; rechargez la page pour réessayer.",
         },
         503,
       );
