@@ -47,6 +47,10 @@ Tout fonctionne sans clé API. Les données restent dans le navigateur (IndexedD
 
 Prérequis : Node.js 22 ou plus récent, npm 10.
 
+**Sous Windows, le plus simple** : téléchargez le projet (bouton **Code**, puis **Download ZIP** sur GitHub), extrayez-le, puis double-cliquez sur **`Lancer Social Studio.bat`** dans le dossier extrait. La première fois, il installe et construit l'application (quelques minutes). Ensuite, il la démarre et ouvre http://localhost:3000. Laissez sa fenêtre ouverte pendant que vous travaillez : la fermer arrête l'application. Pour mettre à jour, téléchargez le nouveau ZIP dans un nouveau dossier, fermez l'ancienne fenêtre, puis lancez le nouveau fichier : les données restent dans le navigateur.
+
+Sinon, en ligne de commande :
+
 ```bash
 npm install
 ```

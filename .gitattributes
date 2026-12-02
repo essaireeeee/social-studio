@@ -1,0 +1,2 @@
+# Fichiers batch Windows : fins de ligne CRLF, sinon les étiquettes (goto) se cassent.
+*.bat text eol=crlf
