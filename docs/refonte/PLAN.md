@@ -136,19 +136,21 @@ Principe : on garde l'API publique de chaque composant de `components/ui/` (noms
 
 ## 7. Découpage en lots
 
-Chaque lot se termine par `npm run typecheck`, `npm run lint`, `npm run test` et `npm run test:scenarios` au vert, puis un commit `refonte-RN: <résumé>`.
+R10 ne dépend d'aucun autre lot : il peut passer avant si l'installation actuelle gêne au quotidien. Chaque lot se termine par `npm run typecheck`, `npm run lint`, `npm run test` et `npm run test:scenarios` au vert, puis un commit `refonte-RN: <résumé>`.
 
-| Lot | Contenu                                                                                                            | Critère de fin                                                    |
-| --- | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| R0  | Tokens manquants (`sidebar-*`, `chart-*`), variante destructive, paires de contraste, `sonner` et `cmdk` installés | Aucun changement visible ; test de contraste au vert              |
-| R1  | Primitives (tableau de la section 5), une par commit si besoin                                                     | API inchangée, 26 scénarios verts                                 |
-| R2  | Shell : sidebar, sélecteur de mode, pastille Session Live, palette `command`                                       | Navigation clavier et palette testées en e2e                      |
-| R3  | Accueil                                                                                                            | Aucun chiffre non issu de la base ; graphique absent sans relevés |
-| R4  | Studio : panneaux, menu d'actions, hiérarchie des boutons                                                          | Scénarios V1 (01 à 15) verts                                      |
-| R5  | Bibliothèque et Historique en table                                                                                | Tri, sélection, actions groupées couverts en e2e                  |
-| R6  | Calendrier, champs de date, Idées, fiches                                                                          | Scénarios V2 (16 à 26) verts                                      |
-| R7  | Paramètres et écrans restants                                                                                      | Plus aucun ancien composant importé                               |
-| R8  | Accessibilité (`@axe-core/playwright`), captures `npm run screenshots` régénérées, README                          | Zéro violation axe « serious » ou « critical »                    |
+| Lot | Contenu                                                                                                            | Critère de fin                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| R0  | Tokens manquants (`sidebar-*`, `chart-*`), variante destructive, paires de contraste, `sonner` et `cmdk` installés | Aucun changement visible ; test de contraste au vert                                                 |
+| R1  | Primitives (tableau de la section 5), une par commit si besoin                                                     | API inchangée, 26 scénarios verts                                                                    |
+| R2  | Shell : sidebar, sélecteur de mode, pastille Session Live, palette `command`                                       | Navigation clavier et palette testées en e2e                                                         |
+| R3  | Accueil                                                                                                            | Aucun chiffre non issu de la base ; graphique absent sans relevés                                    |
+| R4  | Studio : panneaux, menu d'actions, hiérarchie des boutons                                                          | Scénarios V1 (01 à 15) verts                                                                         |
+| R5  | Bibliothèque et Historique en table                                                                                | Tri, sélection, actions groupées couverts en e2e                                                     |
+| R6  | Calendrier, champs de date, Idées, fiches                                                                          | Scénarios V2 (16 à 26) verts                                                                         |
+| R7  | Paramètres et écrans restants                                                                                      | Plus aucun ancien composant importé                                                                  |
+| R8  | Accessibilité (`@axe-core/playwright`), captures `npm run screenshots` régénérées, README                          | Zéro violation axe « serious » ou « critical »                                                       |
+| R9  | Correcteur orthographique hors ligne (section 10)                                                                  | Aucun mot correct du corpus MMA signalé à tort ; saisie fluide pendant le chargement du dictionnaire |
+| R10 | Application Windows installable (section 10)                                                                       | Installeur testé sur un PC Windows : données, sauvegarde fichier, IA et flux RSS fonctionnent        |
 
 ## 8. Ce qui ne bouge pas
 
@@ -165,9 +167,53 @@ Chaque lot se termine par `npm run typecheck`, `npm run lint`, `npm run test` et
 - Le sens de `bg-accent` diffère entre shadcn et l'application (section 4). Un composant copié sans adaptation rendra ses survols en rouge.
 - La refonte touche tous les écrans : faire tourner `test:scenarios` à chaque lot, pas seulement à la fin.
 
-## 10. Décisions à prendre avec le CM avant R0
+## 10. Décisions du CM (9 décembre 2026)
 
-- **Direction visuelle.** Garder l'esprit iOS actuel (listes groupées, grands titres) habillé par shadcn, ou passer à une interface de type tableau de bord (shadcn-admin, Midday) sur desktop en gardant l'iOS sur mobile. La seconde option demande d'amender la section « Interface iOS » des règles V2.
-- **Couleur d'accent.** Réduire le rouge à l'action principale et aux états LIVE, ou garder l'accent actuel.
-- **Correcteur hors ligne.** Ajouter `nspell` maintenant ou plus tard.
-- **Installation Windows.** Rester sur le `.bat` ou passer à une application installable (Electron ou Tauri).
+### Direction visuelle : « plus propre et moins IA »
+
+Interface de type tableau de bord sur ordinateur (sidebar + contenu, modèle shadcn-admin), listes et tab bar conservées sur mobile. Ce qui donne l'air « fait par une IA », et qu'on retire :
+
+- dégradés, halos, lueurs, ombres larges ;
+- coins très arrondis partout, cartes dans des cartes ;
+- badges, pastilles et puces en surnombre ;
+- icônes décoratives, emojis dans l'interface ;
+- couleurs vives multiples sur un même écran ;
+- textes d'interface bavards (« Découvrez… », « Boostez… »).
+
+Ce qu'on vise :
+
+- fonds neutres, surfaces plates séparées par des bordures de 1 px ;
+- une seule couleur d'accent par mode ;
+- hiérarchie portée par la typographie (taille, graisse, gris) plutôt que par la couleur ;
+- espacements sur une grille de 4 px, rayons de 6 à 8 px ;
+- icônes seulement quand elles portent un sens, libellés courts.
+
+Références : shadcn-admin, Midday (inspiration seulement), Linear.
+
+Conséquence : amender la section « Interface iOS » de `CLAUDE.md` en R0. Ce qui reste : `lucide-react`, pile de polices système, translucidité limitée aux barres et au fond des sheets. Ce qui change : la sidebar iPadOS cède la place à la sidebar shadcn sur ordinateur.
+
+### Couleur d'accent
+
+Le CM laisse le choix, à condition que l'ensemble soit harmonieux. Décision :
+
+- le rouge (LIVE) ou l'orange (DAILY) ne sert qu'à l'action principale de l'écran et aux états « en direct » ;
+- tout le reste est en neutres : boutons secondaires, puces actives, liens, onglets ;
+- statuts (succès, alerte, erreur) en teintes désaturées, toujours accompagnés d'un libellé.
+
+### Correcteur hors ligne : oui, lot R9
+
+`nspell` + `dictionary-fr` dans un Web Worker, chargé à la première saisie. Lexique MMA ajouté par `add()` (TKO, ground and pound, noms des combattants des fiches…). S'intègre à `checkLocal` après les zones protégées, avec la même présentation que les autres alertes. Suggestions calculées à la demande seulement (le coût est là). Fixtures : corpus MMA sans faux positif, quelques fautes réelles détectées.
+
+### Installation Windows : vraie application, lot R10
+
+Choix : **Electron + serveur Next autonome**. Tauri demanderait d'embarquer Node à côté pour les routes serveur (sauvegarde fichier, IA, flux RSS) : plus de pièces pour le même résultat.
+
+- `output: "standalone"` dans `next.config.ts`. Le processus principal d'Electron lance `server.js` avec le Node d'Electron (`utilityProcess.fork`), puis ouvre la fenêtre sur `http://127.0.0.1:<port>`.
+- **Port fixe.** IndexedDB est rattaché à l'origine : si le port change, les données semblent disparaître. Si le port est pris, message clair, pas de port au hasard.
+- **Données** : `STORAGE_DIR` (déjà lu par `file-store.server.ts`) pointé sur le dossier de l'application (`app.getPath("userData")`).
+- **Reprise des données actuelles** : copier l'ancien dossier `data/` dans ce dossier ; la modale de restauration existante propose alors de tout reprendre. Sinon, export JSON puis import depuis Paramètres > Données.
+- **Clés API** : la règle tient. Soit un fichier d'environnement dans le dossier de l'application, lu au démarrage (équivalent de `.env.local`), soit `ALLOW_CLIENT_KEYS=true` avec la clé de session. Aucune clé saisie dans l'interface n'est écrite sur le disque. À trancher en R10.
+- **Fabrication de l'installeur** : `electron-builder` (MIT), cible NSIS. Il faut Windows (ou Wine, absent de l'environnement de développement). Deux voies : un workflow GitHub Actions sur `windows-latest` qui produit l'installeur, ou `npm run dist:win` lancé sur le PC du CM. Pousser un workflow peut exiger un jeton GitHub avec le droit `workflow`.
+- **Installeur non signé** : Windows affichera « Windows a protégé votre ordinateur ». Il faut cliquer sur « Informations complémentaires », puis « Exécuter quand même ». Un certificat de signature est payant : à voir plus tard.
+- **Plus tard** : mises à jour automatiques (`electron-updater` sur les Releases GitHub), fournisseur IA local Ollama (voir `docs/outils-cm.md`).
+- Le `.bat` reste en secours jusqu'à ce que l'installeur ait tourné sur le PC du CM.

@@ -20,6 +20,11 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `docs/outils-cm.md` : outils open source utiles au métier de CM, licences lues dans chaque dépôt, outils écartés (scraping Instagram, bots) et pistes d'intégration classées.
 - `tsconfig.json`, `eslint.config.mjs`, `.prettierignore` : `docs/refonte` exclu (les sources importent `@/registry/...` et ne compilent pas en l'état).
 
+### Décisions du CM et second passage (09/12/2026)
+
+- Décisions consignées dans la section 10 de `docs/refonte/PLAN.md` : interface plus propre et moins « IA » (tableau de bord sur ordinateur), accent réservé à l'action principale, correcteur hors ligne (lot R9), application Windows installable avec Electron et serveur Next autonome (lot R10).
+- `docs/outils-cm.md` complété : photos d'événement (Immich), vidéo courte automatique (OpenClipper, ClipsAI…), son (DeepFilterNet, Demucs, Kokoro), traduction locale (Argos Translate), IA locale (Ollama), modération (Detoxify), bilans PDF, sondages. Neuf pistes d'intégration classées, dont deux fonctions natives sans équivalent libre : tirage au sort vérifiable et meilleurs créneaux de publication.
+
 ### Constats utiles pour la suite
 
 - Le sens de `bg-accent` diffère : surface de survol chez shadcn, remplissage du mode ici. 14 composants shadcn l'utilisent : à remplacer par `bg-fill` en les copiant.
