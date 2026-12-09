@@ -49,3 +49,13 @@ describe("carrés d'icône des cellules", () => {
     expect(contrastRatio(parseColor("#ffffff"), parseColor(color))).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe("séries des graphiques", () => {
+  const chart = readTokens(css, ":root");
+  it.each(Object.entries(themes))("thème %s : chaque série à 3:1 sur la surface", (_n, tokens) => {
+    for (const series of ["chart-1", "chart-2"]) {
+      const ratio = contrastRatio(parseColor(chart[series]!), parseColor(tokens.surface!));
+      expect(ratio, `${series} : ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3);
+    }
+  });
+});

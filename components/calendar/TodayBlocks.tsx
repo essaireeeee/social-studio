@@ -1,13 +1,8 @@
-"use client";
-
 import { DashboardBlock } from "@/components/dashboard/DashboardBlock";
-import { useCalendarData } from "@/hooks/useCalendarData";
-import { useNow } from "@/hooks/useNow";
 import { itemTone, STATUS_LABELS } from "@/lib/calendar/items";
 import { hourLabel, relativeDay } from "@/lib/calendar/labels";
-import { isPending } from "@/lib/calendar/reminders";
-import { addDays, todayKey } from "@/lib/calendar/time";
-import { entriesBetween, type CalendarEntry } from "@/lib/calendar/views";
+import type { CalendarEntry } from "@/lib/calendar/views";
+import type { Agenda } from "@/lib/dashboard/overview";
 import { cn } from "@/lib/utils";
 import { TONE_DOT } from "./tones";
 
@@ -38,19 +33,14 @@ function EntryLine({
   );
 }
 
-/** Accueil (section 7.6) : « Aujourd'hui » (posts, rappels, retards) et « Cette semaine ». */
-export function TodayBlocks() {
-  const data = useCalendarData();
-  const now = useNow(60_000);
-  if (!data || !now) return null;
-  const today = todayKey(now, data.timeZone);
-  const todays = entriesBetween(data.items, today, today, data.timeZone);
-  const week = entriesBetween(data.items, addDays(today, 1), addDays(today, 7), data.timeZone);
-  const reminders = data.reminders.filter(isPending).length;
-  const late = data.stored.filter((i) => i.status === "missed").length;
-
+/**
+ * Accueil (section 7.6) : « Aujourd'hui » (posts, rappels, retards) et « Cette semaine ».
+ * L'agenda est calculé une fois par l'Accueil (`agendaOf`).
+ */
+export function TodayBlocks({ agenda }: { agenda: Agenda }) {
+  const { today, todays, week, reminders, late } = agenda;
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <>
       <DashboardBlock title="Aujourd'hui" href="/calendar" linkLabel="Calendrier">
         {todays.length === 0 && !reminders && !late ? (
           <p className="text-13 text-muted-foreground">Rien de prévu aujourd&apos;hui.</p>
@@ -93,6 +83,6 @@ export function TodayBlocks() {
           </>
         )}
       </DashboardBlock>
-    </div>
+    </>
   );
 }

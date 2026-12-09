@@ -106,6 +106,13 @@
   --accent: var(--live);
   --accent-text: var(--live-text);
   --accent-fill: var(--live-fill);
+  /*
+   * Séries des graphiques (refonte R3) : une couleur par mode, identique en Jour et en Nuit.
+   * Paire validée sur les deux surfaces (daltonisme ΔE 9,4, contraste ≥ 3:1). Le texte d'un
+   * graphique reste en `label` / `label-2`, jamais dans la couleur d'une série.
+   */
+  --chart-1: #e11d48;
+  --chart-2: #d97706;
 }
 
 :root[data-mode="daily"] {
@@ -197,6 +204,9 @@
   --color-sidebar-accent-foreground: var(--label);
   --color-sidebar-border: var(--separator);
   --color-sidebar-ring: var(--accent);
+  /* Séries de graphiques : `chart-1` LIVE SHOW, `chart-2` DAILY & MEDIA. */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
 }
 
 @theme {

@@ -7,7 +7,8 @@ const fabClass =
 
 /**
  * Bouton d'action flottant (section 5.5) : rond de 56 px, en bas à droite, au-dessus de la
- * tab bar. Mobile uniquement ; affiché sur Accueil, Bibliothèque et Calendrier. Un lien
+ * tab bar. Mobile uniquement, et seulement là où l'écran n'a pas d'autre action principale
+ * visible sur téléphone (Bibliothèque, Calendrier, Campagnes ; retiré de l'Accueil en R3). Un lien
  * (`href`) ou une action (`onClick`).
  */
 export function Fab({

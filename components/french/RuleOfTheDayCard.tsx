@@ -39,11 +39,11 @@ export function RuleOfTheDayCard() {
   return (
     <section
       aria-label="Règle du jour"
-      className="flex flex-col gap-2 rounded-xl bg-card p-4 squircle"
+      className="flex flex-col gap-2 rounded-xl border border-separator bg-surface p-4"
       data-testid="rule-of-the-day"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+        <h2 className="text-13 font-semibold text-foreground">
           Règle du jour · {FAMILY_LABELS[rule.family]}
         </h2>
         <div className="flex items-center gap-3 text-xs">

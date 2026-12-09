@@ -31,6 +31,39 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
 - `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
 
+## Refonte R3 : Accueil (09/12/2026)
+
+L'Accueil passe sur le modèle `dashboard-01` : une rangée de chiffres, l'agenda et les idées, puis le graphique d'engagement quand les relevés le permettent. Chaque chiffre vient de la base.
+
+### Livré
+
+Validation : typecheck, lint, format, 1 888 tests unitaires, suite e2e complète (dont les 26 scénarios de recette et l'annexe B) au vert, captures `npm run screenshots` régénérées.
+
+- **Chiffres du jour** (`DashboardFigures`, `StatCard`) : « À valider » (brouillons et textes modifiés), « Prévu aujourd'hui » (avec les rappels en attente et les posts en retard), « Idées du jour », « Campagnes en cours » (avec les brouillons). Chaque carte mène à l'écran concerné. Calculs purs dans `lib/dashboard/overview.ts` (`pendingValidation`, `campaignCounts`, `agendaOf`), testés dans `tests/unit/dashboard/overview.test.ts`.
+- **Agenda et idées** sur une même rangée : « Aujourd'hui », « Cette semaine », « 3 idées pour aujourd'hui ». Le bloc d'idées n'apparaît toujours qu'avec des publications réelles.
+- **Graphique d'engagement** (`EngagementBlock`, `EngagementChart`) : une barre par publication mesurée (24 au plus, de la plus ancienne à la plus récente), couleur du mode, légende, infobulle (valeur, mode, catégorie, date, extrait) et tableau « Données du graphique ». Il n'existe pas tant qu'une métrique ne compte pas 8 publications mesurées (`MIN_MEASURED_POSTS`, le seuil des idées). Les J'aime par défaut, sinon la première métrique qui atteint le seuil.
+- **Tokens `chart-1` (LIVE, `#e11d48`) et `chart-2` (DAILY, `#d97706`)**, identiques en Jour et en Nuit. Palette passée au validateur de la compétence dataviz : écart pour les daltoniens ΔE 9,4, en vision normale 16,6, contraste au moins 3:1 sur les deux surfaces. Le contraste est aussi testé dans `tests/unit/design/contrast.test.ts`.
+- `components/ui/chart.tsx` : version allégée du `chart` de shadcn (conteneur, cadre d'infobulle, repère de série). `recharts` 3.10.1 (MIT, avec `react-is`) est chargé à la demande : rien n'est téléchargé tant que le graphique ne s'affiche pas.
+- **Références de style** : une barre segmentée fine LIVE / DAILY remplace les deux compteurs. Les autres blocs (« Dernières générations », « Derniers wordings enregistrés », « État », règle du jour) passent en cartes à bordure de 1 px, titres en casse normale, sans `squircle`.
+- **En-tête** : raccourcis LIVE SHOW et DAILY & MEDIA en boutons neutres, « Nouveau wording » seul bouton plein. Sur téléphone, il passe en pleine largeur sous les raccourcis.
+
+### Libellés et tests e2e modifiés
+
+- « NOUVEAU WORDING » devient « Nouveau wording ». `phase11-data` le trouve toujours (recherche insensible à la casse) : test inchangé.
+- Titres de blocs : la majuscule venait de la classe `uppercase`, retirée. Texte et noms accessibles inchangés.
+- Nouveau test `tests/e2e/refonte-r3-accueil.spec.ts` : chiffres à zéro et aucun graphique sur une base vide ; « À valider » à 2 après trois générations ; graphique absent avec 7 relevés, présent au 8e (barres, légende, tableau) ; sur iPhone, raccourcis et « Nouveau wording » visibles sans défilement.
+
+### Décisions et écarts
+
+1. **Les séries prennent les couleurs des modes.** Le graphique compare LIVE et DAILY : reprendre leurs couleurs évite une seconde légende à apprendre. C'est une donnée, pas un accent d'interface ; les tokens `chart-*` sont séparés pour pouvoir diverger plus tard.
+2. **Une seule métrique, sans sélecteur dans la carte.** Un filtre logé dans un graphique est un anti-modèle de la compétence dataviz. Le sous-titre nomme la métrique affichée.
+3. **Seuil de 8 publications mesurées**, le même que pour les idées. En dessous, le bloc n'existe pas, pas même vide : aucune courbe tirée de deux ou trois relevés.
+4. **Raccourcis LIVE SHOW / DAILY & MEDIA conservés** : exigés par la section 16.2 de la V1 et utilisés par le scénario 16.
+5. **`Fab` retiré de l'Accueil seulement.** L'Accueil a déjà « Nouveau wording » en haut de l'écran. Bibliothèque, Calendrier et Campagnes le gardent : sur téléphone, c'est leur seule action principale visible.
+6. **`useSuggestions` appelé une seule fois** par la page, puis la liste est passée aux blocs. Le hook recalcule les idées dans un effet : deux appels doublaient ce calcul.
+7. Icône d'ampoule retirée du bloc d'idées (décorative).
+8. `npm audit` : 7 alertes (5 modérées, 2 élevées), toutes dans la chaîne d'`exceljs` (`archiver`, `unzipper`, `glob`). Aucune ne vient de `recharts`. La correction proposée (`--force`) change de version majeure : à traiter à part, avec un test de l'import et de l'export Excel.
+
 ## Refonte R2 : shell (09/12/2026)
 
 Le cadre de l'application change sur ordinateur : barre latérale, barre de navigation, Session Live et palette. Les écrans eux-mêmes ne bougent pas.
