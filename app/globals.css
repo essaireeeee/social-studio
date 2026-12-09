@@ -181,7 +181,22 @@
   --color-warning-fill: var(--warning);
   --color-danger: var(--danger-text);
   --color-danger-fill: var(--danger-fill);
+  /* Texte, bordure et teinte d'erreur. Un bouton plein utilise `bg-danger-fill`, jamais `bg-destructive`. */
   --color-destructive: var(--danger-text);
+
+  /*
+   * Refonte (docs/refonte/PLAN.md) : noms lus par les composants shadcn/ui v4, adossés aux
+   * tokens existants. `sidebar-accent` est le survol neutre de la sidebar (`--fill`), à ne pas
+   * confondre avec notre `accent` (remplissage du mode).
+   */
+  --color-sidebar: var(--surface);
+  --color-sidebar-foreground: var(--label);
+  --color-sidebar-primary: var(--accent-fill);
+  --color-sidebar-primary-foreground: var(--on-fill);
+  --color-sidebar-accent: var(--fill);
+  --color-sidebar-accent-foreground: var(--label);
+  --color-sidebar-border: var(--separator);
+  --color-sidebar-ring: var(--accent);
 }
 
 @theme {

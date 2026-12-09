@@ -31,6 +31,24 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
 - `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
 
+## Refonte R0 : fondations (09/12/2026)
+
+Aucun changement visible : ce lot prépare le portage des composants.
+
+### Livré
+
+- `app/globals.css` : tokens `sidebar-*` lus par la sidebar shadcn, adossés aux nôtres (survol neutre `--fill`, jamais la couleur du mode).
+- `lib/design/sobriety.ts` et `tests/unit/design/sobriety.test.ts` : règles de sobriété (dégradé, ombre large ou halo, flou, bouton plein `bg-destructive`) appliquées à tous les `.tsx` de `components/` et `app/`, et contrôle des noms de couleurs lus par shadcn/ui v4.
+- `sonner` 2.0.8 et `cmdk` 1.1.1 installés (bannières et palette, branchés en R1 et R2).
+- `CLAUDE.md` : règle « Interface » amendée (décision du CM) : tableau de bord sobre sur ordinateur, principes iOS sur téléphone, sobriété, accent réservé à l'action principale.
+
+### Décisions et écarts
+
+1. **`destructive` reste une couleur de texte** (`--danger-text`). Les composants v4 l'utilisent surtout pour du texte, des bordures et des teintes légères. Un bouton plein passe par `bg-danger-fill` : blanc sur `--danger-text` tombe sous 4,5:1 en Nuit. `destructive-foreground` n'est lu par aucun composant v4 : pas ajouté.
+2. **Tokens `chart-*` reportés en R3.** Aucun graphique n'existe encore ; les couleurs se choisiront avec le premier.
+3. **Exemption des aperçus** pour la règle des ombres : `components/preview/` imite le texte blanc ombré des réseaux posé sur une image.
+4. Le code actuel ne contenait déjà aucun dégradé, aucune grande ombre ni aucun flou hors `bar-material` : le garde-fou protège les lots suivants, notamment les composants shadcn copiés (leurs dialogues utilisent `shadow-lg`).
+
 # V2
 
 | Phase | Intitulé                            | Statut   |
