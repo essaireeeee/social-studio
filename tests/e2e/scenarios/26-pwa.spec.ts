@@ -3,7 +3,12 @@
  * service worker est enregistré. Lancé par `npm run test:pwa`, enchaîné par `test:e2e` et
  * `test:scenarios`.
  */
+import { rm } from "node:fs/promises";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
+
+/** Dossier de données du serveur de production (`STORAGE_DIR` de `playwright.pwa.config.ts`). */
+const PWA_STORAGE_DIR = path.join(process.cwd(), ".e2e-data-pwa");
 
 test("26. Installation PWA : manifeste valide, service worker enregistré, interface hors ligne", async ({
   browser,
@@ -34,6 +39,8 @@ test("26. Installation PWA : manifeste valide, service worker enregistré, inter
   }
 
   // Service worker actif, Chromium ne relève aucune erreur d'installabilité.
+  // Dossier vidé d'abord : la sauvegarde d'un passage précédent ferait proposer la restauration.
+  await rm(PWA_STORAGE_DIR, { recursive: true, force: true });
   await page.goto("/", { waitUntil: "networkidle" });
   await page.waitForSelector('html[data-db="ready"]', { state: "attached" });
   expect(

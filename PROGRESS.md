@@ -37,6 +37,8 @@ Aucun changement visible : ce lot prépare le portage des composants.
 
 ### Livré
 
+Validation : typecheck, lint, format, 1 878 tests unitaires, 26 scénarios de recette au vert.
+
 - `app/globals.css` : tokens `sidebar-*` lus par la sidebar shadcn, adossés aux nôtres (survol neutre `--fill`, jamais la couleur du mode).
 - `lib/design/sobriety.ts` et `tests/unit/design/sobriety.test.ts` : règles de sobriété (dégradé, ombre large ou halo, flou, bouton plein `bg-destructive`) appliquées à tous les `.tsx` de `components/` et `app/`, et contrôle des noms de couleurs lus par shadcn/ui v4.
 - `sonner` 2.0.8 et `cmdk` 1.1.1 installés (bannières et palette, branchés en R1 et R2).
@@ -48,6 +50,7 @@ Aucun changement visible : ce lot prépare le portage des composants.
 2. **Tokens `chart-*` reportés en R3.** Aucun graphique n'existe encore ; les couleurs se choisiront avec le premier.
 3. **Exemption des aperçus** pour la règle des ombres : `components/preview/` imite le texte blanc ombré des réseaux posé sur une image.
 4. Le code actuel ne contenait déjà aucun dégradé, aucune grande ombre ni aucun flou hors `bar-material` : le garde-fou protège les lots suivants, notamment les composants shadcn copiés (leurs dialogues utilisent `shadow-lg`).
+5. **Scénario 26 (PWA) rendu rejouable.** Il échouait au second passage : son dossier de données (`.e2e-data-pwa`) gardait la sauvegarde du passage précédent, et l'application proposait la restauration au lieu de démarrer. Le scénario vide maintenant ce dossier avant d'ouvrir l'application, comme `resetStorage()` le fait en développement. Sans lien avec les tokens de R0.
 
 # V2
 
