@@ -157,7 +157,12 @@ export function contrastPairs(): ContrastPair[] {
     pairs.push({ text: "label", layers: ["fill", under], min: 4.5, usage: "pilule non choisie" });
   }
   // Jour choisi dans la grille du mois (calendrier) : chiffre clair sur pastille sombre.
-  pairs.push({ text: "bg", layers: ["label"], min: 4.5, usage: "jour choisi du calendrier" });
+  pairs.push({
+    text: "bg",
+    layers: ["label"],
+    min: 4.5,
+    usage: "jour choisi du calendrier, puce choisie",
+  });
   // Icônes et gros texte : 3:1.
   for (const icon of ["live", "daily"]) {
     pairs.push({ text: icon, layers: ["surface"], min: 3, usage: "pastille de mode, icône" });

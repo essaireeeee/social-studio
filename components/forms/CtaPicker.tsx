@@ -26,7 +26,7 @@ export function CtaPicker({ suggestions, value, onChange }: CtaPickerProps) {
                 className={cn(
                   "max-w-full cursor-pointer truncate rounded-md border px-2 py-1 text-xs accent-transition",
                   pressed
-                    ? "border-accent bg-accent text-accent-foreground"
+                    ? "border-label bg-label text-bg"
                     : "border-transparent bg-fill hover:bg-fill/70",
                 )}
               >

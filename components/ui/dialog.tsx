@@ -54,8 +54,11 @@ export function useInSheet(): boolean {
   return useContext(PresentationContext) === "sheet";
 }
 
-const closeButton =
+/** Feuille mobile : rond gris façon iOS. Dialogue : bouton carré discret, fond au survol seulement. */
+const sheetClose =
   "absolute top-3 right-3 flex size-8 cursor-pointer items-center justify-center rounded-full bg-fill text-muted-foreground hover:text-foreground pointer-coarse:size-11";
+const dialogClose =
+  "absolute top-3 right-3 flex size-8 cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-fill hover:text-foreground pointer-coarse:size-11";
 
 export function DialogContent({
   className,
@@ -84,7 +87,7 @@ export function DialogContent({
           />
           {children}
           {hideClose ? null : (
-            <DialogPrimitive.Close className={closeButton} aria-label="Fermer">
+            <DialogPrimitive.Close className={sheetClose} aria-label="Fermer">
               <X className="size-4" aria-hidden="true" />
             </DialogPrimitive.Close>
           )}
@@ -98,14 +101,14 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-[var(--overlay)] data-[state=open]:animate-in data-[state=open]:fade-in-0" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed top-[10vh] left-1/2 z-50 flex max-h-[80vh] w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 flex-col gap-4 overflow-y-auto rounded-2xl bg-surface p-6 text-card-foreground shadow-float squircle data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
+          "fixed top-[10vh] left-1/2 z-50 flex max-h-[80vh] w-[calc(100%-2rem)] max-w-[560px] -translate-x-1/2 flex-col gap-4 overflow-y-auto rounded-xl border border-separator bg-surface p-6 text-card-foreground shadow-float data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-[0.98]",
           className,
         )}
         {...props}
       >
         {children}
         {hideClose ? null : (
-          <DialogPrimitive.Close className={closeButton} aria-label="Fermer">
+          <DialogPrimitive.Close className={dialogClose} aria-label="Fermer">
             <X className="size-4" aria-hidden="true" />
           </DialogPrimitive.Close>
         )}

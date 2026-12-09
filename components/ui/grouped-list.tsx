@@ -1,13 +1,13 @@
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ICON_COLORS, type IconColor } from "@/lib/design/icon-colors";
 import { cn } from "@/lib/utils";
 
 /**
  * Listes groupées en encart (« inset grouped », section 5.5) : en-tête de section en
  * Footnote majuscule, cellules sur une surface arrondie, séparateurs fins décalés à gauche
- * jusqu'au texte, pied de section explicatif.
+ * jusqu'au texte, pied de section explicatif. Bordure de 1 px à partir de la tablette.
  */
 export function GroupedSection({
   header,
@@ -36,7 +36,9 @@ export function GroupedSection({
           {header}
         </h2>
       ) : null}
-      <ul className="overflow-hidden rounded-xl bg-surface squircle">{children}</ul>
+      <ul className="overflow-hidden rounded-xl bg-surface md:rounded-lg md:border md:border-separator">
+        {children}
+      </ul>
       {footer ? <div className="px-4 text-footnote text-muted-foreground">{footer}</div> : null}
     </section>
   );
@@ -65,7 +67,10 @@ export interface CellProps {
 const separator =
   "before:pointer-events-none before:absolute before:top-0 before:right-0 before:h-px before:origin-top before:scale-y-50 before:bg-separator first:before:hidden";
 
-/** Cellule : icône facultative dans un carré coloré de 29 px, titre, sous-titre, valeur, chevron. */
+/**
+ * Cellule : icône facultative, titre, sous-titre, valeur, chevron. L'icône est dans un carré
+ * coloré de 29 px sur téléphone (réglages iOS), dans un carré neutre sur ordinateur (refonte R1).
+ */
 export function Cell({
   title,
   subtitle,
@@ -86,8 +91,8 @@ export function Cell({
     <>
       {Icon ? (
         <span
-          className="flex size-[29px] shrink-0 items-center justify-center rounded-[7px] text-white squircle"
-          style={{ backgroundColor: ICON_COLORS[iconColor] }}
+          className="flex size-[29px] shrink-0 items-center justify-center rounded-[7px] bg-[var(--cell-icon)] text-white md:size-7 md:rounded-sm md:bg-fill md:text-label-2"
+          style={{ "--cell-icon": ICON_COLORS[iconColor] } as CSSProperties}
           aria-hidden="true"
         >
           <Icon className="size-[18px]" strokeWidth={2} />

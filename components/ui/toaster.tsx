@@ -1,75 +1,39 @@
 "use client";
 
-import { CircleAlert, CircleCheck, Info } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { useReducedMotion } from "@/hooks/useMedia";
-import { cn } from "@/lib/utils";
-import { useToastStore, type Toast } from "@/stores/toast.store";
-
-const ICONS = { success: CircleCheck, danger: CircleAlert, neutral: Info } as const;
-
-function Banner({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
-  const reduced = useReducedMotion();
-  const Icon = ICONS[toast.tone];
-  return (
-    <motion.div
-      layout
-      initial={reduced ? { opacity: 0 } : { opacity: 0, y: -40 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={reduced ? { opacity: 0 } : { opacity: 0, y: -40 }}
-      transition={reduced ? { duration: 0.1 } : { type: "spring", stiffness: 380, damping: 36 }}
-      drag={reduced ? false : "y"}
-      dragConstraints={{ top: 0, bottom: 0 }}
-      dragElastic={{ top: 0.6, bottom: 0 }}
-      onDragEnd={(_, info) => {
-        if (info.offset.y < -24 || info.velocity.y < -300) onDismiss();
-      }}
-      className="pointer-events-auto flex w-full max-w-md touch-none items-center gap-3 rounded-2xl bg-surface-float px-4 py-3 text-subheadline shadow-float squircle"
-    >
-      <Icon
-        className={cn(
-          "size-5 shrink-0",
-          toast.tone === "success" && "text-success",
-          toast.tone === "danger" && "text-danger",
-          toast.tone === "neutral" && "text-muted-foreground",
-        )}
-        aria-hidden="true"
-      />
-      <p className="min-w-0 flex-1 text-foreground">{toast.message}</p>
-      {toast.action ? (
-        <button
-          type="button"
-          className="shrink-0 cursor-pointer rounded-md px-2 py-1 font-semibold text-accent-text hover:bg-fill pointer-coarse:min-h-11"
-          onClick={() => {
-            onDismiss();
-            toast.action!.onClick();
-          }}
-        >
-          {toast.action.label}
-        </button>
-      ) : null}
-    </motion.div>
-  );
-}
+import { CircleAlert, CircleCheck } from "lucide-react";
+import { Toaster as Sonner } from "sonner";
+import { useIsMobile } from "@/hooks/useMedia";
 
 /**
- * Bannières (section 5.5, remplacent les toasts V1) : descendent du haut, se ferment seules
- * après 3 s (8 s avec une action) ou d'un glissement vers le haut. Annoncées poliment.
+ * Bannières (sonner, refonte R1). En haut sur téléphone, comme une notification iOS ; en bas
+ * à droite sur ordinateur. Surface plate à bordure de 1 px, icône seulement pour un succès
+ * ou une erreur. Se ferment seules (durées dans `stores/toast.store.ts`) ou d'un glissement.
+ * Les déclencher avec `toast(message, tone, action?)`.
  */
 export function Toaster() {
-  const toasts = useToastStore((state) => state.toasts);
-  const dismiss = useToastStore((state) => state.dismiss);
+  const mobile = useIsMobile();
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 top-[calc(0.5rem+env(safe-area-inset-top))] z-[70] flex flex-col items-center gap-2 px-3"
-    >
-      <AnimatePresence initial={false}>
-        {toasts.map((t) => (
-          <Banner key={t.id} toast={t} onDismiss={() => dismiss(t.id)} />
-        ))}
-      </AnimatePresence>
-    </div>
+    <Sonner
+      position={mobile ? "top-center" : "bottom-right"}
+      mobileOffset={{ top: "calc(0.5rem + env(safe-area-inset-top))" }}
+      visibleToasts={3}
+      gap={8}
+      containerAriaLabel="Notifications"
+      icons={{
+        success: <CircleCheck className="size-4 text-success" aria-hidden="true" />,
+        error: <CircleAlert className="size-4 text-danger" aria-hidden="true" />,
+      }}
+      toastOptions={{
+        unstyled: true,
+        classNames: {
+          toast:
+            "flex w-full items-center gap-3 rounded-lg border border-separator bg-surface-float px-4 py-3 text-subheadline text-foreground shadow-float",
+          content: "min-w-0 flex-1",
+          icon: "shrink-0",
+          actionButton:
+            "shrink-0 cursor-pointer rounded-md px-2 py-1 font-medium text-foreground hover:bg-fill pointer-coarse:min-h-11",
+        },
+      }}
+    />
   );
 }

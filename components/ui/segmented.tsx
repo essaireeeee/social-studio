@@ -22,8 +22,8 @@ interface SegmentedProps<T extends string> {
 }
 
 /**
- * SegmentedControl iOS (section 5.5) : fond `--fill`, segment actif en surface claire
- * (jour) ou `--surface-3` (nuit) avec ombre légère, qui glisse d'un segment à l'autre.
+ * SegmentedControl (section 5.5, resserré en R1) : fond `--fill`, segment actif en surface claire
+ * (jour) ou `--surface-3` (nuit), ombre d'un pixel, qui glisse d'un segment à l'autre.
  * Groupe radio (motif ARIA) : un seul arrêt de tabulation, les flèches changent la sélection,
  * Début et Fin vont aux extrémités.
  */
@@ -64,10 +64,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn(
-        "grid w-full auto-cols-fr grid-flow-col rounded-[9px] bg-fill p-0.5 squircle",
-        className,
-      )}
+      className={cn("grid w-full auto-cols-fr grid-flow-col rounded-md bg-fill p-0.5", className)}
     >
       {options.map((option, i) => {
         const checked = option.value === value;
@@ -85,11 +82,11 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={onKeyDown}
             className={cn(
-              "relative flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] whitespace-nowrap",
+              "relative flex min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-sm whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--label)_25%,transparent)] focus-visible:outline-none",
               options.length >= 4 ? "px-1 text-xs" : "px-2 text-13",
               size === "touch" ? "h-10" : "h-7 pointer-coarse:h-10",
               checked
-                ? "font-semibold text-foreground"
+                ? "font-medium text-foreground"
                 : "font-medium text-muted-foreground hover:text-foreground",
             )}
           >
@@ -100,7 +97,7 @@ export function Segmented<T extends string>({
                 transition={
                   reduced ? { duration: 0.1 } : { type: "spring", stiffness: 380, damping: 36 }
                 }
-                className="absolute inset-0 rounded-[7px] bg-surface shadow-[0_3px_8px_rgba(0,0,0,0.12),0_0_1px_rgba(0,0,0,0.04)] dark:bg-surface-3"
+                className="absolute inset-0 rounded-sm bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-surface-3"
               />
             ) : null}
             <span className="relative z-10 flex min-w-0 items-center gap-1.5 truncate">

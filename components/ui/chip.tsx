@@ -2,8 +2,8 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Pilule de sélection (section 5.5). Pleine et en accent quand elle est choisie.
- * `size="touch"` : 44 px de haut (catégories LIVE sur mobile).
+ * Puce de sélection (refonte R1). Choisie : inversée, texte clair sur fond sombre, sans couleur
+ * d'accent (l'accent est réservé à l'action principale). `size="touch"` : 44 px de haut.
  */
 export function chipClass({
   selected,
@@ -13,11 +13,11 @@ export function chipClass({
   size?: "default" | "touch";
 }) {
   return cn(
-    "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 font-medium whitespace-nowrap squircle accent-transition disabled:cursor-not-allowed disabled:opacity-40",
+    "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 font-medium whitespace-nowrap accent-transition focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[color-mix(in_srgb,var(--label)_18%,transparent)] disabled:cursor-not-allowed disabled:opacity-40",
     size === "touch" ? "h-11 text-[15px]" : "h-8 text-13 pointer-coarse:h-11",
     selected
-      ? "bg-accent text-accent-foreground"
-      : "bg-fill text-foreground hover:bg-[color-mix(in_srgb,var(--fill)_100%,var(--label)_6%)] active:opacity-70",
+      ? "bg-label text-bg"
+      : "bg-fill text-label hover:bg-[color-mix(in_srgb,var(--fill)_100%,var(--label)_6%)] active:opacity-70",
   );
 }
 

@@ -62,11 +62,11 @@ describe("tokens V2 jour / nuit (section 5.2 de PROMPT_V2.md)", () => {
     expect(nuit[token]).toBe(dark);
   });
 
-  it("rayons iOS : 10 champs et boutons, 12 cellules, 16 cartes, 20 sheets", () => {
-    expect(css).toContain("--radius-md: 10px;");
-    expect(css).toContain("--radius-lg: 12px;");
-    expect(css).toContain("--radius-xl: 16px;");
-    expect(css).toContain("--radius-2xl: 20px;");
+  it("rayons resserrés (refonte R1) : 8 champs et boutons, 10 cellules, 12 cartes, 16 sheets", () => {
+    expect(css).toContain("--radius-md: 8px;");
+    expect(css).toContain("--radius-lg: 10px;");
+    expect(css).toContain("--radius-xl: 12px;");
+    expect(css).toContain("--radius-2xl: 16px;");
   });
 
   it("l'accent suit data-mode, indépendamment du thème", () => {

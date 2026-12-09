@@ -47,7 +47,7 @@ function Pill({
           ? "rounded-xl pr-5 pl-2.5 text-[11px] leading-tight font-semibold uppercase"
           : "rounded-full px-3 text-13",
         selected
-          ? "bg-accent text-accent-foreground"
+          ? "bg-label text-bg"
           : "bg-fill text-foreground hover:bg-fill/70 active:opacity-70",
       )}
     >
@@ -59,7 +59,7 @@ function Pill({
         <Kbd
           className={cn(
             "absolute top-1 right-1 h-4 px-1 text-[10px]",
-            selected && "border-white/30 bg-white/15 text-inherit",
+            selected && "border-bg/30 bg-bg/15 text-inherit",
           )}
         >
           {category.shortcut}

@@ -31,6 +31,35 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
 - `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
 
+## Refonte R1 : primitives (09/12/2026)
+
+Aucun écran n'a été modifié : ils changent d'aspect parce que leurs composants de base ont changé. API et noms accessibles inchangés.
+
+### Livré
+
+Validation : typecheck, lint, format, 1 878 tests unitaires, 26 scénarios de recette au vert, captures `npm run screenshots` régénérées.
+
+- **Formes** (`app/globals.css`) : rayons resserrés, 8 px pour les champs et les boutons, 10 px pour les cellules, 12 px pour les cartes et les fenêtres, 16 px pour les feuilles mobiles. `--shadow-float` plus courte ; en Nuit, un liseré clair remplace l'ombre portée.
+- **Boutons** : `secondary` devient un bouton à bordure neutre. Il colorait 97 libellés en rouge ou en orange, c'était la première source de couleur à l'écran. `tinted`, `ghost` et `plain` passent en neutre. `default` reste l'aplat de la couleur du mode, réservé à l'action principale. `destructive` passe sur `bg-danger-fill`. Anneau de focus gris.
+- **Badges** plats : rayon 6 px, sans bordure, teinte à 10 %. **Puces**, pastilles de catégorie, choix rapides et CTA : l'état choisi passe en noir sur blanc (blanc sur noir en Nuit), plus dans la couleur du mode.
+- **`Segmented`, `Tabs`** : pastille active blanche à ombre courte, sans gras.
+- **Champs** (`Input`, `Textarea`, `Picker`, `TimeField`, `SearchField`) : bordure plus foncée et halo gris au focus.
+- **Fenêtres** (`Dialog` sur ordinateur, `AlertDialog`, `ActionSheet`, `ContextMenu`) : bordure de 1 px, rayon 12 px (10 px pour le menu), bouton de fermeture carré sur ordinateur. La feuille mobile garde sa poignée et son matériau translucide. Les actions non destructives de l'`ActionSheet` passent en neutre.
+- **Listes groupées et `FormGroup`** : bordure de 1 px à partir de la tablette. Les icônes de cellule restent dans un carré coloré sur téléphone (réglages iOS) et passent dans un carré neutre sur ordinateur.
+- **`Switch`** : iOS vert sur téléphone ; 36 × 20 px et gris foncé sur ordinateur.
+- **`EmptyState`** sur le modèle `empty` de shadcn : petite icône dans un carré neutre, titre en Headline.
+- **`Tooltip`** : bulle sombre compacte. **`Skeleton`** : rayon 8 px.
+- **Bannières** : `sonner` remplace l'ancien `Toaster` animé avec `motion`. `toast(message, tone, action?)` ne change pas : mêmes durées (3 s, 8 s avec une action), trois bannières au plus. En haut sur téléphone, en bas à droite sur ordinateur. Le store zustand `useToastStore` disparaît ; `stores/toast.store.ts` n'est plus qu'une enveloppe.
+- `squircle` retiré de toutes les primitives.
+
+### Décisions et écarts
+
+1. **Un seul commit pour le lot.** Les primitives partagent rayons, anneau de focus et couleurs de sélection : les séparer aurait produit des états intermédiaires incohérents.
+2. **Primitives restylées en place, pas recopiées depuis shadcn/ui.** Même API, mêmes rôles et libellés : aucun écran ni aucun test à reprendre. Les composants shadcn sans équivalent (sidebar, dropdown-menu, command, table, calendar) arrivent avec les lots qui s'en servent.
+3. **Ce qui reste dans les écrans** : boutons pleins répétés à chaque ligne, sélections de listes en couleur du mode, repère « aujourd'hui » du calendrier, frises d'étapes, bannières de campagne, `squircle` sur les cartes. La liste, fichier par fichier et lot par lot, est dans `docs/refonte/PLAN.md` (section 7).
+4. **Sur téléphone, les repères iOS restent** : feuille avec poignée, interrupteur vert, icônes colorées des réglages, bannière en haut. Le changement porte surtout sur l'ordinateur, conformément à la décision du CM.
+5. Test des rayons (`tests/unit/setup-phase0.test.ts`) mis à jour pour la nouvelle échelle. La paire « fond sur `--label` », déjà testée pour le jour choisi du calendrier, couvre aussi la puce choisie (`contrastPairs()`).
+
 ## Refonte R0 : fondations (09/12/2026)
 
 Aucun changement visible : ce lot prépare le portage des composants.

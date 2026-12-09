@@ -27,7 +27,7 @@ const row =
 
 /**
  * ActionSheet iOS (section 5.5) : menu qui monte du bas, action destructive en rouge,
- * « Annuler » séparé. Sert à toutes les confirmations de suppression. Rôle `alertdialog`,
+ * autres actions en neutre (refonte R1), « Annuler » séparé. Sert à toutes les confirmations de suppression. Rôle `alertdialog`,
  * focus piégé, `Échap` annule. Sur desktop : même contenu, centré.
  */
 export function ActionSheet({
@@ -49,7 +49,7 @@ export function ActionSheet({
             "md:inset-x-auto md:top-1/2 md:bottom-auto md:left-1/2 md:w-[400px] md:-translate-x-1/2 md:-translate-y-1/2 md:data-[state=open]:slide-in-from-bottom-0",
           )}
         >
-          <div className="overflow-hidden rounded-2xl bg-surface shadow-float squircle">
+          <div className="overflow-hidden rounded-xl border border-separator bg-surface shadow-float">
             <div className="flex flex-col gap-1 px-4 py-3.5 text-center">
               <AlertDialogPrimitive.Title className="text-footnote font-semibold text-muted-foreground">
                 {title}
@@ -69,7 +69,7 @@ export function ActionSheet({
                 className={cn(
                   row,
                   "border-t-[0.5px] border-separator",
-                  action.destructive ? "text-danger" : "text-accent-text",
+                  action.destructive ? "text-danger" : "text-foreground",
                 )}
               >
                 {action.label}
@@ -79,7 +79,7 @@ export function ActionSheet({
           <AlertDialogPrimitive.Cancel
             className={cn(
               row,
-              "rounded-2xl bg-surface font-semibold text-accent-text shadow-float squircle",
+              "rounded-xl border border-separator bg-surface font-medium text-foreground shadow-float",
             )}
           >
             {cancelLabel}

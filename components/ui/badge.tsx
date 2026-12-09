@@ -2,17 +2,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
+/** Badge d'état (refonte R1) : angle doux, sans bordure, teinte légère et libellé lisible. */
 export const badgeVariants = cva(
-  "inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+  "inline-flex shrink-0 items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs font-medium whitespace-nowrap",
   {
     variants: {
       variant: {
-        neutral: "border-transparent bg-fill text-muted-foreground",
-        success: "border-success/30 bg-success/10 text-success",
-        warning: "border-warning/30 bg-warning/10 text-warning",
-        danger: "border-danger/30 bg-danger/10 text-danger",
-        live: "border-live/40 bg-live/10 text-live-text",
-        daily: "border-daily/40 bg-daily/10 text-daily-text",
+        neutral: "bg-fill text-muted-foreground",
+        success: "bg-success/10 text-success",
+        warning: "bg-warning/10 text-warning",
+        danger: "bg-danger/10 text-danger",
+        live: "bg-live/10 text-live-text",
+        daily: "bg-daily/10 text-daily-text",
       },
     },
     defaultVariants: { variant: "neutral" },

@@ -59,7 +59,7 @@ export function ContextMenu({
       <ContextMenuPrimitive.Portal>
         <ContextMenuPrimitive.Content
           aria-label={label}
-          className="z-50 min-w-56 overflow-hidden rounded-xl bg-surface-float py-1 shadow-float squircle data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+          className="z-50 min-w-56 overflow-hidden rounded-lg border border-separator bg-surface-float p-1 shadow-float data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
         >
           {actions.map((action) => (
             <ContextMenuPrimitive.Item
@@ -67,7 +67,7 @@ export function ContextMenu({
               disabled={action.disabled}
               onSelect={action.onSelect}
               className={cn(
-                "flex min-h-11 cursor-pointer items-center justify-between gap-6 px-4 text-body outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:bg-fill md:min-h-9",
+                "flex min-h-11 cursor-pointer items-center justify-between gap-6 rounded-sm px-3 text-body outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[highlighted]:bg-fill md:min-h-9",
                 action.destructive ? "text-danger" : "text-foreground",
               )}
             >

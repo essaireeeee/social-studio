@@ -20,7 +20,12 @@ export function FormGroup({
   return (
     <section aria-label={title} className="flex flex-col gap-1.5">
       <h2 className="px-4 text-footnote tracking-wide text-muted-foreground uppercase">{title}</h2>
-      <div className={cn("flex flex-col gap-4 rounded-xl bg-surface p-4 squircle", className)}>
+      <div
+        className={cn(
+          "flex flex-col gap-4 rounded-xl bg-surface p-4 md:rounded-lg md:border md:border-separator",
+          className,
+        )}
+      >
         {children}
       </div>
       {footer ? <div className="px-4 text-footnote text-muted-foreground">{footer}</div> : null}

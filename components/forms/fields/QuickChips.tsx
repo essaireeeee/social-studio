@@ -83,7 +83,7 @@ export function QuickChips({
               className={cn(
                 "h-8 cursor-pointer rounded-md border px-2.5 text-xs font-medium accent-transition",
                 pressed
-                  ? "border-accent bg-accent text-accent-foreground"
+                  ? "border-label bg-label text-bg"
                   : "border-transparent bg-fill text-foreground hover:bg-fill/70 active:opacity-70",
               )}
             >

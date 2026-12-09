@@ -24,9 +24,7 @@ export function Tooltip({ content, children, side = "right", enabled = true }: T
         <TooltipPrimitive.Content
           side={side}
           sideOffset={6}
-          className={cn(
-            "z-50 max-w-64 rounded-md border border-border bg-popover px-2 py-1 text-xs text-foreground shadow-float",
-          )}
+          className={cn("z-50 max-w-64 rounded-sm bg-label px-2 py-1 text-xs text-bg")}
         >
           {content}
         </TooltipPrimitive.Content>

@@ -38,7 +38,7 @@ export function Stepper({
         {value}
       </output>
       <div
-        className="inline-flex overflow-hidden rounded-md bg-fill squircle"
+        className="inline-flex overflow-hidden rounded-md bg-fill"
         role="group"
         aria-label={label}
       >

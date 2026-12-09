@@ -10,7 +10,7 @@ export function Picker({ className, children, ...props }: ComponentProps<"select
   return (
     <span className={cn("relative inline-flex w-full", className)}>
       <select
-        className="h-11 w-full cursor-pointer appearance-none rounded-md border border-input bg-surface pr-9 pl-3 text-field text-foreground accent-transition squircle disabled:cursor-not-allowed disabled:opacity-50 lg:h-9"
+        className="h-11 w-full cursor-pointer appearance-none rounded-md border border-input bg-surface pr-9 pl-3 text-field text-foreground accent-transition focus-visible:border-label-2 focus-visible:ring-3 focus-visible:ring-[color-mix(in_srgb,var(--label)_12%,transparent)] focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 lg:h-9"
         {...props}
       >
         {children}
@@ -28,7 +28,7 @@ export function TimeField({ className, ...props }: Omit<ComponentProps<"input">,
     <input
       type="time"
       className={cn(
-        "h-11 rounded-md border border-input bg-surface px-3 text-field text-foreground tabular-nums squircle lg:h-9",
+        "h-11 rounded-md border border-input bg-surface px-3 text-field text-foreground tabular-nums focus-visible:border-label-2 focus-visible:ring-3 focus-visible:ring-[color-mix(in_srgb,var(--label)_12%,transparent)] focus-visible:outline-none lg:h-9",
         className,
       )}
       {...props}

@@ -47,7 +47,7 @@ export function SearchField({
             setFocused(false);
             onBlur?.(event);
           }}
-          className="h-11 w-full rounded-md bg-fill pr-9 pl-8 text-field text-foreground squircle placeholder:text-muted-foreground focus-visible:outline-2 lg:h-9 [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 w-full rounded-md bg-fill pr-9 pl-8 text-field text-foreground placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-[color-mix(in_srgb,var(--label)_12%,transparent)] focus-visible:outline-none lg:h-9 [&::-webkit-search-cancel-button]:hidden"
           {...props}
         />
         {value ? (
@@ -73,7 +73,7 @@ export function SearchField({
             onValueChange("");
             input.current?.blur();
           }}
-          className="shrink-0 cursor-pointer text-body text-accent-text md:hidden"
+          className="shrink-0 cursor-pointer text-body text-foreground md:hidden"
         >
           Annuler
         </button>
