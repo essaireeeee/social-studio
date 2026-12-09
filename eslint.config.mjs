@@ -25,6 +25,8 @@ const eslintConfig = defineConfig([
     "data/**",
     "playwright-report/**",
     "test-results/**",
+    // Sources tierces conservées pour la refonte (non compilées).
+    "docs/refonte/**",
   ]),
 ]);
 

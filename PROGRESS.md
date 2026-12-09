@@ -2,6 +2,30 @@
 
 Journal d'avancement. Chaque phase liste ce qui a été livré, les décisions prises et les écarts par rapport au cahier des charges : `PROMPT_V2.md` pour la V2 (en haut), `PROMPT.md` pour la V1 (plus bas).
 
+# Après la V2
+
+## Correctifs Windows (02/12/2026)
+
+- Sauvegarde fichier robuste sous Windows : `renameWithRetry` réessaie le renommage atomique quand un autre programme tient le fichier (EPERM, EACCES, EBUSY), message « Fichier de sauvegarde verrouillé » (503 `locked`) au lieu d'une erreur générique.
+- Racine du projet fixée dans `next.config.ts` (`outputFileTracingRoot`, `turbopack.root`) : un `package-lock.json` égaré dans un dossier parent faisait partir Next du mauvais dossier.
+- Lanceur `Lancer Social Studio.bat` (fins de ligne CRLF imposées par `.gitattributes`), installation et dépannage décrits dans le README.
+
+## Préparation de la refonte de l'interface (09/12/2026)
+
+Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour la suite.
+
+- `docs/refonte/PLAN.md` : diagnostic de l'interface actuelle (captures), base shadcn/ui v4, paquets à ajouter (versions, licences, installation à blanc sans conflit avec React 19.3), adaptation des tokens, correspondance composant par composant, direction écran par écran, lots R0 à R8 avec critères de fin, risques, décisions à prendre avec le CM.
+- `docs/refonte/sources/shadcn-ui/` : 61 composants, thème v4, manifestes du registre, blocs `dashboard-01`, `sidebar-07`, `sidebar-08`, `sidebar-16` (MIT, récupérés depuis raw.githubusercontent.com).
+- `docs/refonte/references/` : README, licences et captures de shadcn-admin et big-calendar (MIT). Code non récupéré (codeload.github.com bloqué).
+- `docs/outils-cm.md` : outils open source utiles au métier de CM, licences lues dans chaque dépôt, outils écartés (scraping Instagram, bots) et pistes d'intégration classées.
+- `tsconfig.json`, `eslint.config.mjs`, `.prettierignore` : `docs/refonte` exclu (les sources importent `@/registry/...` et ne compilent pas en l'état).
+
+### Constats utiles pour la suite
+
+- Le sens de `bg-accent` diffère : surface de survol chez shadcn, remplissage du mode ici. 14 composants shadcn l'utilisent : à remplacer par `bg-fill` en les copiant.
+- `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
+- `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
+
 # V2
 
 | Phase | Intitulé                            | Statut   |
