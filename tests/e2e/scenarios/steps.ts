@@ -51,7 +51,7 @@ export async function openStudio(page: Page, mode: "live" | "daily" = "live"): P
   ).toBeVisible();
 }
 
-/** Session Live démarrée depuis la barre (hors décompte des interactions du parcours). */
+/** Session Live démarrée depuis sa pastille (hors décompte des interactions du parcours). */
 export async function startSession(page: Page): Promise<void> {
   const bar = page.getByRole("region", { name: "Session Live" });
   await bar.getByRole("button", { name: "Démarrer une Session Live" }).click();
@@ -61,7 +61,7 @@ export async function startSession(page: Page): Promise<void> {
   await dialog.getByLabel("Ville").fill("Paris");
   await dialog.getByLabel("Diffusion").fill("RMC SPORT");
   await dialog.getByRole("button", { name: "Démarrer la session" }).click();
-  await expect(bar).toContainText("ÉVÉNEMENT ACTIF");
+  await expect(bar.getByRole("button", { name: /^Session Live en cours/ })).toBeVisible();
 }
 
 /** Catégorie DAILY & MEDIA par la recherche du sélecteur. */

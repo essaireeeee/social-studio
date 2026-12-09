@@ -161,7 +161,7 @@ export function contrastPairs(): ContrastPair[] {
     text: "bg",
     layers: ["label"],
     min: 4.5,
-    usage: "jour choisi du calendrier, puce choisie",
+    usage: "jour choisi du calendrier, puce choisie, lien d'évitement",
   });
   // Icônes et gros texte : 3:1.
   for (const icon of ["live", "daily"]) {

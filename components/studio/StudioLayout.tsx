@@ -46,8 +46,8 @@ export function StudioLayout({ brief, wording, preview, onHelp }: StudioLayoutPr
 
   const column = "flex min-h-0 flex-col lg:overflow-y-auto lg:rounded-xl lg:bg-surface lg:squircle";
   return (
-    <div className="flex flex-col lg:h-[calc(100dvh-52px-var(--session-bar,0px))]">
-      <div className="sticky top-[calc(2.75rem+env(safe-area-inset-top)+var(--session-bar,0px))] z-20 bg-bg px-4 py-2 sm:px-6 lg:hidden">
+    <div className="flex flex-col lg:h-[calc(100dvh-52px)]">
+      <div className="sticky top-[calc(2.75rem+env(safe-area-inset-top))] z-20 bg-bg px-4 py-2 sm:px-6 lg:hidden">
         <div
           role="tablist"
           aria-label="Étapes du Studio"
@@ -128,7 +128,7 @@ export function StudioLayout({ brief, wording, preview, onHelp }: StudioLayoutPr
             column,
             tab !== "preview" && "hidden",
             panelOpen
-              ? "lg:fixed lg:top-[calc(52px+var(--session-bar,0px)+0.75rem)] lg:right-3 lg:bottom-3 lg:z-30 lg:flex lg:w-[380px] lg:shadow-float"
+              ? "lg:fixed lg:top-[calc(52px+0.75rem)] lg:right-3 lg:bottom-3 lg:z-30 lg:flex lg:w-[380px] lg:shadow-float"
               : "lg:hidden",
             "xl:static xl:z-auto xl:flex xl:w-auto xl:shadow-none",
           )}

@@ -1,8 +1,16 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from "@/components/ui/command";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Kbd } from "@/components/ui/kbd";
 import { useLiveSession } from "@/hooks/useLiveSession";
@@ -20,20 +28,28 @@ import { inputFromEvent } from "@/lib/shell/live-session";
 import { navItem } from "@/lib/shell/navigation";
 import { useUiStore } from "@/stores/ui.store";
 import type { Mode } from "@/types/domain";
-import { CommandList } from "./CommandList";
 import { RecordSheet, type SheetRecord } from "./RecordSheet";
 
 const MIN_QUERY = 2;
 const PER_GROUP = 5;
+const GROUPS: readonly PaletteEntry["group"][] = [
+  "Actions",
+  "Wordings",
+  "Combattants",
+  "Événements",
+];
 
 interface CommandSearchProps {
   mode: Mode;
   onModeChange: (mode: Mode) => void;
 }
 
-/** Palette `Cmd/Ctrl+K` (section 12.2) : actions, wordings, combattants, événements. */
+/**
+ * Palette `Cmd/Ctrl+K` (section 12.2, sur cmdk depuis la refonte R2) : actions, wordings,
+ * combattants, événements. Le tri et le filtre restent ceux de `lib/shell/commands.ts`
+ * (`shouldFilter` désactivé) ; cmdk gère le clavier et l'option active.
+ */
 export function CommandSearch({ mode, onModeChange }: CommandSearchProps) {
-  const id = useId();
   const router = useRouter();
   const repository = useRepository();
   const session = useLiveSession();
@@ -42,7 +58,6 @@ export function CommandSearch({ mode, onModeChange }: CommandSearchProps) {
   const setOpen = useUiStore((state) => state.setCommandOpen);
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<PaletteFound>(EMPTY_FOUND);
-  const [active, setActive] = useState(0);
   const [sheet, setSheet] = useState<SheetRecord | null>(null);
 
   useEffect(() => {
@@ -76,16 +91,9 @@ export function CommandSearch({ mode, onModeChange }: CommandSearchProps) {
     [mode, session, collapsed, query, found],
   );
 
-  const selected = Math.min(active, Math.max(0, entries.length - 1));
-
-  useEffect(() => {
-    document.getElementById(`${id}-option-${selected}`)?.scrollIntoView({ block: "nearest" });
-  }, [id, selected]);
-
   const close = () => {
     setOpen(false);
     setQuery("");
-    setActive(0);
   };
 
   const run = (entry: PaletteEntry) => {
@@ -107,61 +115,51 @@ export function CommandSearch({ mode, onModeChange }: CommandSearchProps) {
     }
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (entries.length === 0) return;
-    const moves: Record<string, number> = {
-      ArrowDown: (selected + 1) % entries.length,
-      ArrowUp: (selected - 1 + entries.length) % entries.length,
-      Home: 0,
-      End: entries.length - 1,
-    };
-    if (event.key in moves) {
-      event.preventDefault();
-      setActive(moves[event.key]!);
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      run(entries[selected]!);
-    }
-  };
-
-  const listId = `${id}-list`;
   return (
     <>
       <Dialog open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
         <DialogContent hideClose className="gap-0 p-0" aria-describedby={undefined}>
           <DialogTitle className="sr-only">Rechercher ou lancer une action</DialogTitle>
-          <div className="flex items-center gap-2 border-b border-border px-3">
-            <Search className="size-4 text-muted-foreground" aria-hidden="true" />
-            <input
+          <Command
+            shouldFilter={false}
+            vimBindings={false}
+            loop
+            label="Rechercher : actions, wordings, combattants, événements"
+          >
+            <CommandInput
               autoFocus
-              role="combobox"
-              aria-expanded="true"
-              aria-controls={listId}
-              aria-activedescendant={entries.length > 0 ? `${id}-option-${selected}` : undefined}
-              aria-autocomplete="list"
-              aria-label="Rechercher : actions, wordings, combattants, événements"
               placeholder="Rechercher une action, un wording, un combattant, un événement…"
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setActive(0);
-              }}
-              onKeyDown={onKeyDown}
-              className="h-11 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-            />
-            <Kbd>Échap</Kbd>
-          </div>
-          <CommandList
-            id={id}
-            listId={listId}
-            entries={entries}
-            selected={selected}
-            query={query}
-            onHover={setActive}
-            onPick={run}
-          />
+              onValueChange={setQuery}
+            >
+              <Kbd>Échap</Kbd>
+            </CommandInput>
+            <CommandList label="Résultats">
+              <CommandEmpty>Aucun résultat pour « {query.trim()} ».</CommandEmpty>
+              {GROUPS.map((group) => {
+                const items = entries.filter((entry) => entry.group === group);
+                if (items.length === 0) return null;
+                return (
+                  <CommandGroup key={group} heading={group}>
+                    {items.map((entry) => (
+                      <CommandItem key={entry.key} value={entry.key} onSelect={() => run(entry)}>
+                        <span className="min-w-0 flex-1 truncate">{entry.label}</span>
+                        {entry.hint ? (
+                          entry.group === "Actions" ? (
+                            <Kbd>{entry.hint}</Kbd>
+                          ) : (
+                            <CommandShortcut>{entry.hint}</CommandShortcut>
+                          )
+                        ) : null}
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                );
+              })}
+            </CommandList>
+          </Command>
           {query.trim().length < MIN_QUERY ? (
-            <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">
+            <p className="border-t border-separator px-3 py-2 text-xs text-muted-foreground">
               Saisissez au moins {MIN_QUERY} caractères pour chercher dans les wordings, les
               combattants et les événements.
             </p>

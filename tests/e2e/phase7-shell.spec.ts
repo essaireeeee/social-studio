@@ -26,8 +26,8 @@ async function tabStops(page: Page, count: number): Promise<string[]> {
 }
 
 test("navigation complète au clavier", async ({ page }) => {
-  // V2 : lien d'évitement, sidebar iPadOS (mode, sections, état), barre de navigation,
-  // puis Session Live. Les écrans à venir sont annoncés « bientôt disponible », hors tabulation.
+  // Refonte R2 : lien d'évitement, barre latérale (mode, sections, état), puis barre de
+  // navigation (repli de la barre latérale, Session Live, recherche, thème).
   await expect(page.getByRole("button", { name: "Démarrer une Session Live" })).toBeVisible();
   const stops = await tabStops(page, 45);
   expect(stops[0]).toBe("Aller au contenu");
@@ -47,10 +47,10 @@ test("navigation complète au clavier", async ({ page }) => {
     "Gestion des données",
     "Utilisateurs",
     "Moteur : Natif",
-    "Masquer la barre latérale",
+    "Replier la barre latérale",
+    "Démarrer une Session Live",
     "Rechercher",
     "Passer en thème",
-    "Démarrer une Session Live",
   ];
   // Chaque arrêt attendu apparaît, dans cet ordre.
   const positions = expected.map((name) => stops.findIndex((stop) => stop.includes(name)));
@@ -91,27 +91,36 @@ test("navigation complète au clavier", async ({ page }) => {
   expect(stops.some((stop) => stop.includes("Idées"))).toBe(true);
 });
 
-test("barre latérale masquable, état mémorisé après actualisation", async ({ page }) => {
+test("barre latérale repliable en icônes, état mémorisé après actualisation", async ({ page }) => {
   const sidebar = page.locator("#app-sidebar");
   await expect(sidebar).toBeVisible();
   await expect(sidebar).toHaveCSS("width", "260px");
-  const toggle = page.getByRole("button", { name: "Masquer la barre latérale" });
+  const toggle = page.getByRole("button", { name: "Replier la barre latérale" });
   await toggle.focus();
   await page.keyboard.press("Enter");
-  await expect(sidebar).toBeHidden();
-  await expect(page.getByRole("button", { name: "Afficher la barre latérale" })).toHaveAttribute(
+  await expect(sidebar).toHaveCSS("width", "48px");
+  await expect(page.getByRole("button", { name: "Déplier la barre latérale" })).toHaveAttribute(
     "aria-expanded",
     "false",
   );
 
+  // Les entrées restent atteignables : libellé dans le nom accessible, infobulle au survol.
+  const calendar = sidebar.getByRole("link", { name: "Calendrier", exact: true });
+  await expect(calendar).toBeVisible();
+  await calendar.hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Calendrier");
+  // Le mode se change toujours depuis la colonne d'icônes.
+  await sidebar.getByRole("radio", { name: /DAILY & MEDIA/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-mode", "daily");
+
   await page.reload();
   await waitForReady(page);
   await expect(page.locator("html")).toHaveAttribute("data-sidebar", "collapsed");
-  await expect(sidebar).toBeHidden();
+  await expect(sidebar).toHaveCSS("width", "48px");
 
-  await page.getByRole("button", { name: "Afficher la barre latérale" }).click();
-  await expect(sidebar).toBeVisible();
-  await expect(page.getByRole("button", { name: "Masquer la barre latérale" })).toBeVisible();
+  await page.getByRole("button", { name: "Déplier la barre latérale" }).click();
+  await expect(sidebar).toHaveCSS("width", "260px");
+  await expect(page.getByRole("button", { name: "Replier la barre latérale" })).toBeVisible();
 });
 
 test("mode persistant après actualisation, Alt+L / Alt+D", async ({ page }) => {
@@ -138,8 +147,14 @@ test("mode persistant après actualisation, Alt+L / Alt+D", async ({ page }) => 
   await expect(page.locator("html")).toHaveAttribute("data-mode", "live");
 });
 
-test("Session Live : démarrage, survie à l'actualisation, fin confirmée", async ({ page }) => {
+test("Session Live : pastille, démarrage, survie à l'actualisation, fin confirmée", async ({
+  page,
+}) => {
+  // Refonte R2 : la session est une pastille de la barre de navigation ; son détail s'ouvre
+  // dans une fenêtre ancrée (feuille sur téléphone).
   const bar = page.getByRole("region", { name: "Session Live" });
+  const pill = bar.getByRole("button", { name: /^Session Live en cours/ });
+  const details = page.getByRole("dialog", { name: "Session Live", exact: true });
   await bar.getByRole("button", { name: "Démarrer une Session Live" }).click();
   const dialog = page.getByRole("dialog", { name: "Démarrer une Session Live" });
 
@@ -153,28 +168,41 @@ test("Session Live : démarrage, survie à l'actualisation, fin confirmée", asy
   await dialog.getByLabel("Diffusion").fill("RMC SPORT");
   await dialog.getByRole("button", { name: "Démarrer la session" }).click();
   await expect(dialog).toBeHidden();
-  await expect(bar).toContainText("ÉVÉNEMENT ACTIF");
-  await expect(bar).toContainText("HEXAGONE MMA 12·Paris·Diffusion : RMC SPORT");
+  await expect(pill).toHaveText("HEXAGONE MMA 12 · Paris");
+  await expect(pill).toHaveAccessibleName(
+    "Session Live en cours : HEXAGONE MMA 12 · Paris · Diffusion : RMC SPORT",
+  );
+  // La pastille ne prend pas de hauteur sous la barre de navigation.
+  await expect(
+    page.getByRole("banner").getByRole("region", { name: "Session Live" }),
+  ).toBeVisible();
 
   await page.reload();
   await waitForReady(page);
-  await expect(bar).toContainText("HEXAGONE MMA 12");
+  await expect(pill).toContainText("HEXAGONE MMA 12");
 
-  // Modifier, puis terminer avec confirmation.
-  await bar.getByRole("button", { name: "Modifier" }).click();
+  // Détail, puis modifier.
+  await pill.click();
+  await expect(details).toContainText("ÉVÉNEMENT ACTIF");
+  await expect(details).toContainText("Diffusion : RMC SPORT");
+  await details.getByRole("button", { name: "Modifier" }).click();
   const edit = page.getByRole("dialog", { name: "Modifier la Session Live" });
   await expect(edit.getByLabel("Ville")).toHaveValue("Paris");
   await edit.getByLabel("Ville").fill("Lyon");
   await edit.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(bar).toContainText("Lyon");
+  await expect(pill).toContainText("Lyon");
 
-  await bar.getByRole("button", { name: "Terminer" }).click();
+  // Terminer, avec confirmation.
+  await pill.click();
+  await details.getByRole("button", { name: "Terminer" }).click();
   const confirm = page.getByRole("alertdialog", { name: "Terminer la Session Live ?" });
   await confirm.getByRole("button", { name: "Annuler" }).click();
-  await expect(bar).toContainText("HEXAGONE MMA 12");
-  await bar.getByRole("button", { name: "Terminer" }).click();
+  await expect(pill).toContainText("HEXAGONE MMA 12");
+  await pill.click();
+  await details.getByRole("button", { name: "Terminer" }).click();
   await confirm.getByRole("button", { name: "Terminer la session" }).click();
-  await expect(bar).toContainText("Aucune Session Live en cours.");
+  await expect(bar.getByRole("button", { name: "Démarrer une Session Live" })).toBeVisible();
+  await expect(pill).toHaveCount(0);
 });
 
 test("palette Ctrl+K : actions et recherche au clavier", async ({ page }) => {
@@ -206,4 +234,16 @@ test("palette Ctrl+K : actions et recherche au clavier", async ({ page }) => {
   await page.keyboard.press("Control+KeyK");
   await page.keyboard.type("zzzz");
   await expect(palette).toContainText("Aucun résultat pour « zzzz ».");
+
+  // Refonte R2 (cmdk) : la première option est active d'office, Entrée la lance.
+  await page.keyboard.press("Escape");
+  await expect(palette).toBeHidden();
+  await page.keyboard.press("Control+KeyK");
+  await page.keyboard.type("barre");
+  await expect(palette.getByRole("option", { name: "Replier la barre latérale" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#app-sidebar")).toHaveCSS("width", "48px");
 });

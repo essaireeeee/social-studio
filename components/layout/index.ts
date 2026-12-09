@@ -1,2 +1,2 @@
-// Shell de l'application : AppShell, Sidebar, Header, ModeSwitcher, LiveSessionBar, CommandSearch (Phase 7).
+// Shell de l'application : AppShell, Sidebar, NavigationBar, ModeSwitcher, LiveSessionPill, CommandSearch.
 export {};

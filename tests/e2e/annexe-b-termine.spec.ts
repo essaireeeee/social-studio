@@ -153,6 +153,9 @@ test("annexe B : 50 posts collés, analyse par mode, propositions sans copie, tr
   await expect(dialog).toContainText("50 publications détectées · 0 doublon · 0 à catégoriser");
   await dialog.getByRole("button", { name: /Continuer/ }).click();
   await dialog.getByRole("button", { name: "Importer 50 publications" }).click();
+  // La fenêtre se ferme après le recalcul des profils (LIVE puis DAILY) : quitter la page
+  // avant interromprait le second calcul.
+  await expect(dialog).toBeHidden({ timeout: 15_000 });
   await expect(page.getByTestId("library-count")).toHaveText(/^50 publications sur 56/);
 
   // 2. Analyse séparée LIVE / DAILY, profils validés par l'administrateur.

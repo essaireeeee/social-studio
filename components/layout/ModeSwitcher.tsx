@@ -9,10 +9,11 @@ import type { Mode } from "@/types/domain";
 interface ModeSwitcherProps {
   mode: Mode;
   onChange: (mode: Mode) => void;
-  /** Pleine largeur (sidebar, haut des écrans sur mobile). */
-  block?: boolean;
-  /** Sans la mention « ON AIR » (sidebar, trop étroite) : la pastille pulse toujours. */
-  compact?: boolean;
+  /**
+   * `sidebar` : en tête de la barre latérale, empilé en deux pastilles en colonne d'icônes.
+   * `screen` : haut des écrans Accueil et Studio sur téléphone et tablette.
+   */
+  placement: "sidebar" | "screen";
   className?: string;
 }
 
@@ -21,19 +22,15 @@ const SHORTCUTS: Record<Mode, string> = { live: "Alt+L", daily: "Alt+D" };
 const NEXT_KEYS = new Set(["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"]);
 
 /**
- * Sélecteur de mode, en contrôle segmenté iOS : LIVE SHOW rouge avec pastille ON AIR,
- * DAILY & MEDIA or ; le segment actif change de couleur en fondu (200 ms, section 5.6).
+ * Sélecteur de mode (refonte R2) : contrôle segmenté neutre, segment actif blanc, pastille
+ * rouge (LIVE SHOW, qui pulse quand le mode est actif) ou orange (DAILY & MEDIA). La couleur
+ * du mode reste dans la pastille : le contrôle lui-même ne se remplit plus.
  * Groupe radio : un seul arrêt de tabulation, les flèches changent le mode, comme des boutons
  * radio natifs. `Alt+L` / `Alt+D` partout dans l'application.
  */
-export function ModeSwitcher({
-  mode,
-  onChange,
-  block = false,
-  compact = false,
-  className,
-}: ModeSwitcherProps) {
+export function ModeSwitcher({ mode, onChange, placement, className }: ModeSwitcherProps) {
   const refs = useRef<Partial<Record<Mode, HTMLButtonElement | null>>>({});
+  const sidebar = placement === "sidebar";
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (!NEXT_KEYS.has(event.key)) return;
@@ -48,8 +45,8 @@ export function ModeSwitcher({
       role="radiogroup"
       aria-label="Mode de travail"
       className={cn(
-        "grid auto-cols-fr grid-flow-col rounded-[9px] bg-fill p-0.5 squircle",
-        block ? "w-full" : "w-fit",
+        "grid w-full auto-cols-fr grid-flow-col rounded-md bg-fill p-0.5",
+        sidebar && "lg:sidebar-collapsed:grid-flow-row lg:sidebar-collapsed:gap-0.5",
         className,
       )}
     >
@@ -59,7 +56,7 @@ export function ModeSwitcher({
           <Tooltip
             key={value}
             content={`${MODE_LABELS[value]} (${SHORTCUTS[value]})`}
-            side="bottom"
+            side={sidebar ? "right" : "bottom"}
           >
             <button
               ref={(node) => {
@@ -74,40 +71,24 @@ export function ModeSwitcher({
               onClick={() => onChange(value)}
               onKeyDown={onKeyDown}
               className={cn(
-                "relative flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] px-3 text-xs font-semibold tracking-wide whitespace-nowrap pointer-coarse:h-10",
-                "transition-colors duration-200",
+                "flex h-7 cursor-pointer items-center justify-center gap-1.5 rounded-sm px-2 text-xs font-medium tracking-wide whitespace-nowrap transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-[color-mix(in_srgb,var(--label)_18%,transparent)] focus-visible:outline-none pointer-coarse:h-10",
+                sidebar && "lg:sidebar-collapsed:h-7 lg:sidebar-collapsed:px-0",
                 active
-                  ? cn(
-                      "text-white shadow-[0_3px_8px_rgba(0,0,0,0.12)]",
-                      value === "live" ? "bg-live-fill" : "bg-daily-fill",
-                    )
+                  ? "bg-surface text-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.06)] dark:bg-surface-3"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               <span
                 className={cn(
-                  "relative size-1.5 rounded-full",
-                  active
-                    ? value === "live"
-                      ? "animate-on-air bg-white"
-                      : "bg-white"
-                    : value === "live"
-                      ? "bg-live"
-                      : "bg-daily",
+                  "size-1.5 shrink-0 rounded-full",
+                  value === "live" ? "bg-live" : "bg-daily",
+                  active ? value === "live" && "animate-on-air" : "opacity-60",
                 )}
                 aria-hidden="true"
               />
-              <span className="relative" aria-hidden="true">
+              <span aria-hidden="true" className={cn(sidebar && "lg:sidebar-collapsed:hidden")}>
                 {MODE_LABELS[value]}
               </span>
-              {value === "live" && active && !compact ? (
-                <span
-                  className="relative rounded-xs bg-black/30 px-1 text-[10px] tracking-wider"
-                  aria-hidden="true"
-                >
-                  ON AIR
-                </span>
-              ) : null}
             </button>
           </Tooltip>
         );

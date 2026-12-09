@@ -34,8 +34,8 @@ export function SyncIndicator() {
         aria-label={sync.message ? `${text}. ${sync.message}` : text}
       >
         {icon}
-        <span className="hidden xl:inline" aria-hidden="true">
-          {text}
+        <span className="lg:sidebar-collapsed:hidden" aria-hidden="true">
+          <span className="hidden xl:inline">{text}</span>
         </span>
       </span>
     </Tooltip>

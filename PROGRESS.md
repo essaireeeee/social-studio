@@ -31,6 +31,36 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
 - `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
 
+## Refonte R2 : shell (09/12/2026)
+
+Le cadre de l'application change sur ordinateur : barre latérale, barre de navigation, Session Live et palette. Les écrans eux-mêmes ne bougent pas.
+
+### Livré
+
+Validation : typecheck, lint, format, 1 878 tests unitaires, suite e2e complète (dont les 26 scénarios de recette et l'annexe B) au vert, captures `npm run screenshots` régénérées.
+
+- **Barre latérale** (`Sidebar`, `SidebarNav`, modèle `sidebar-07`) : 260 px, repliable en colonne d'icônes de 48 px. Chaque icône garde son libellé dans le nom accessible et l'affiche en infobulle. L'état est mémorisé et posé avant le premier rendu (`data-sidebar`, sans saut de mise en page). Variante Tailwind `lg:sidebar-collapsed:` pour le mode icônes, `useIconSidebar()` côté React. Élément actif sur fond neutre, icônes grises, compteur de rappels neutre (un point en mode icônes).
+- **Sélecteur de mode** en tête de la barre latérale : contrôle segmenté LIVE SHOW / DAILY & MEDIA, un point de couleur par mode, empilé en mode icônes. Flèches du clavier conservées. La mention « ON AIR » disparaît.
+- **Barre de navigation** : bouton de repli, fil d'Ariane (écran parent, puis titre), recherche avec le raccourci Ctrl K, thème. Boutons neutres sur ordinateur ; le téléphone garde le retour « ‹ » et les teintes iOS.
+- **Session Live en pastille** (`LiveSessionPill`) dans la barre de navigation, en mode LIVE. Sans session : bouton « Session Live ». Avec session : point rouge, événement et ville ; le détail (« Modifier », « Terminer ») s'ouvre dans une fenêtre ancrée sur ordinateur, dans une feuille sur téléphone. L'ancienne barre sous l'en-tête disparaît, et la hauteur qu'elle réservait avec elle.
+- **Palette sur `cmdk`** (`CommandSearch`, `components/ui/command.tsx`) : groupes Actions, Wordings, Combattants, Événements, flèches en boucle, première option active d'office, Entrée pour lancer. Le filtre reste le nôtre (`filterActions`, `paletteEntries`).
+- `components/ui/popover.tsx` et `components/ui/command.tsx` ajoutés. Menu « ⋯ » et lien d'évitement passés en neutre.
+
+### Libellés et tests e2e modifiés
+
+- « Masquer / Afficher la barre latérale » devient « Replier / Déplier la barre latérale » sur ordinateur : la barre se replie en icônes au lieu de disparaître. « Afficher la barre latérale » reste sur tablette, où elle s'ouvre par-dessus le contenu.
+- Session Live : la région « Session Live » est désormais dans la barre de navigation. Le bouton de la pastille s'appelle « Session Live en cours : … » ; « Modifier » et « Terminer » sont dans la fenêtre « Session Live ». « ÉVÉNEMENT ACTIF » n'apparaît plus que dans ce détail.
+- `tests/e2e/phase7-shell.spec.ts` (ordre de tabulation, barre en icônes, pastille, palette au clavier) et `tests/e2e/scenarios/steps.ts` (`startSession`) mis à jour dans le même commit.
+- `tests/e2e/annexe-b-termine.spec.ts` : le test attend la fermeture de la fenêtre d'import avant de quitter la bibliothèque. Sans cela, il pouvait couper le recalcul du profil DAILY, lancé après celui du profil LIVE. Course préexistante, sans lien avec le shell, apparue une fois sur la suite complète.
+
+### Décisions et écarts
+
+1. **Pas de « combat en cours » dans la pastille.** Le modèle de la Session Live (`lib/shell/live-session.ts`) ne le connaît pas. Le plan l'évoquait ; l'ajouter demanderait un champ et une saisie, hors du périmètre du shell.
+2. **Feuille de la session sans crans.** Avec deux crans, la feuille vaul s'ouvrait à 60 % de la hauteur et poussait un contenu court hors de l'écran.
+3. **`Fab` conservé** pour l'instant : sur téléphone, il porte l'action principale de plusieurs écrans. Son sort se règle écran par écran à partir de R3 (`PLAN.md`, section 7).
+4. **Palette : `shouldFilter` désactivé.** `cmdk` sait filtrer, mais notre filtre gère déjà les accents, la recherche dans la base et les actions disponibles. Le libellé accessible passe par la propriété `label` de `cmdk`, qui écrase un `aria-label` posé sur le champ.
+5. Variable `--session-bar` supprimée (`StudioLayout` n'a plus de hauteur à retrancher). `LiveSessionBar` et `CommandList` supprimés.
+
 ## Refonte R1 : primitives (09/12/2026)
 
 Aucun écran n'a été modifié : ils changent d'aspect parce que leurs composants de base ont changé. API et noms accessibles inchangés.

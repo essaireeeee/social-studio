@@ -23,8 +23,11 @@ function Placeholder() {
   );
 }
 
-/** Logo HEXAGONE MMA (image `logo` en base, sinon l'hexagone) et « SOCIAL STUDIO ». */
-export function Logo() {
+/**
+ * Logo HEXAGONE MMA (image `logo` en base, sinon l'hexagone) et « SOCIAL STUDIO ».
+ * `collapsible` : le texte disparaît quand la barre latérale est réduite à ses icônes.
+ */
+export function Logo({ collapsible = false }: { collapsible?: boolean }) {
   const repository = useRepository();
   const logo = useLiveQuery(
     async () =>
@@ -49,8 +52,10 @@ export function Logo() {
       ) : (
         <Placeholder />
       )}
-      <span className="hidden font-mono text-xs tracking-[0.2em] text-foreground sm:inline">
-        SOCIAL STUDIO
+      <span className={collapsible ? "lg:sidebar-collapsed:hidden" : undefined}>
+        <span className="hidden font-mono text-xs tracking-[0.2em] text-foreground sm:inline">
+          SOCIAL STUDIO
+        </span>
       </span>
     </span>
   );

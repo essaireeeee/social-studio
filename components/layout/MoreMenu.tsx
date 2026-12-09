@@ -11,7 +11,7 @@ import { useDataStore } from "@/stores/data.store";
 import { useUiStore } from "@/stores/ui.store";
 
 const item =
-  "flex min-h-11 cursor-pointer items-center justify-between gap-6 px-4 text-body text-foreground outline-none select-none data-[disabled]:cursor-default data-[highlighted]:bg-fill";
+  "flex min-h-11 cursor-pointer items-center justify-between gap-6 rounded-sm px-3 text-body text-foreground outline-none select-none data-[disabled]:cursor-default data-[highlighted]:bg-fill";
 
 /** Menu « ⋯ » de la barre de navigation sur mobile : recherche, état du moteur et de la sauvegarde, profil. */
 export function MoreMenu() {
@@ -31,7 +31,7 @@ export function MoreMenu() {
         <DropdownMenu.Content
           align="end"
           sideOffset={6}
-          className="z-50 min-w-64 overflow-hidden rounded-xl bg-surface-float py-1 shadow-float squircle"
+          className="z-50 min-w-64 overflow-hidden rounded-lg border border-separator bg-surface-float p-1 shadow-float"
         >
           <DropdownMenu.Item
             className={item}

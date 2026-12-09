@@ -10,9 +10,10 @@ import { SidebarNav } from "./SidebarNav";
 import { StatusFooter } from "./StatusFooter";
 
 /**
- * Sidebar façon iPadOS (section 5.5) : liste groupée sur fond `--bg-grouped`. Dès 1024 px,
- * visible et masquable entièrement (état mémorisé). Entre 768 et 1023 px, ouverte par-dessus
- * le contenu depuis la barre de navigation. Sous 768 px, la tab bar la remplace.
+ * Barre latérale (refonte R2, modèle `sidebar-07` de shadcn/ui). Dès 1024 px : fixe, 260 px,
+ * repliable en colonne d'icônes de 48 px (état mémorisé, posé avant l'affichage par
+ * `data-sidebar`). Entre 768 et 1023 px : ouverte par-dessus le contenu depuis la barre de
+ * navigation. Sous 768 px, la tab bar la remplace.
  */
 export function Sidebar() {
   const { mode, setMode } = useMode();
@@ -32,23 +33,26 @@ export function Sidebar() {
         id="app-sidebar"
         aria-label="Barre latérale"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-[260px] flex-col border-r-[0.5px] border-separator bg-bg-grouped pt-safe",
+          "fixed inset-y-0 left-0 z-50 w-[260px] flex-col overflow-hidden border-r border-sidebar-border bg-sidebar pt-safe text-sidebar-foreground",
           overlay ? "hidden shadow-float md:flex" : "hidden",
-          "lg:z-30 lg:flex lg:shadow-none lg:sidebar-collapsed:hidden",
+          "motion-reduce:transition-none lg:z-30 lg:flex lg:shadow-none lg:transition-[width] lg:duration-200 lg:ease-linear lg:sidebar-collapsed:w-12",
         )}
       >
-        <div className="flex flex-col gap-3 px-3 pt-3 pb-2">
+        <div className="flex flex-col gap-2 p-2">
           <Link
             href="/"
             onClick={close}
-            className="flex h-9 items-center rounded-md px-2"
+            className="flex h-8 items-center rounded-md px-2 hover:bg-sidebar-accent lg:sidebar-collapsed:px-1"
             aria-label="HEXAGONE MMA Social Studio : accueil"
           >
-            <Logo />
+            <Logo collapsible />
           </Link>
-          <ModeSwitcher mode={mode} onChange={setMode} block compact />
+          <ModeSwitcher mode={mode} onChange={setMode} placement="sidebar" />
         </div>
-        <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto px-3 py-2">
+        <nav
+          aria-label="Navigation principale"
+          className="flex-1 overflow-x-hidden overflow-y-auto border-t border-sidebar-border p-2"
+        >
           <SidebarNav onNavigate={close} />
         </nav>
         <StatusFooter />
