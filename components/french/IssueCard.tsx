@@ -67,7 +67,7 @@ export function IssueCard({
       </div>
       <div className="flex flex-wrap gap-2">
         {issue.replacement !== undefined ? (
-          <Button size="sm" onClick={run(() => actions.correct(issue))}>
+          <Button size="sm" variant="secondary" onClick={run(() => actions.correct(issue))}>
             Corriger
           </Button>
         ) : null}
@@ -89,7 +89,7 @@ export function IssueCard({
         <button
           type="button"
           onClick={() => onExplain(rule.id)}
-          className="flex cursor-pointer items-center gap-1.5 self-start text-footnote text-accent-text hover:underline"
+          className="flex cursor-pointer items-center gap-1.5 self-start text-footnote text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
         >
           <BookOpen className="size-3.5" aria-hidden="true" />
           Comprendre la règle

@@ -44,9 +44,10 @@ test("1 440 px : trois colonnes, chacune avec son propre défilement", async ({ 
   await openStudio(page);
   await liveKo(page);
 
-  const brief = page.getByRole("tabpanel", { name: "Brief" });
-  const wording = page.getByRole("tabpanel", { name: "Wording Studio" });
-  const preview = page.getByRole("tabpanel", { name: "Aperçu" });
+  // Refonte R4 : sur ordinateur, trois panneaux (régions nommées) au lieu de panneaux d'onglets.
+  const brief = page.getByRole("region", { name: "Brief", exact: true });
+  const wording = page.getByRole("region", { name: "Wording Studio", exact: true });
+  const preview = page.getByRole("region", { name: "Aperçu", exact: true });
   for (const column of [brief, wording, preview]) {
     await expect(column).toBeVisible();
     await expect(column).toHaveCSS("overflow-y", "auto");

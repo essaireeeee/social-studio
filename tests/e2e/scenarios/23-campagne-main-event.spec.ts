@@ -30,7 +30,9 @@ test("23. Campagne depuis une annonce de main event : storyline validé, tout aj
   await page.getByRole("button", { name: /GÉNÉRER LES WORDINGS/ }).click();
   const card = page.getByRole("article", { name: /Variante 1/ });
   await card.getByRole("button", { name: "Valider", exact: true }).click();
-  await card.getByRole("link", { name: "Créer la campagne de ce combat" }).click();
+  // Refonte R4 : la campagne s'ouvre depuis le menu « Plus d'actions » de la variante validée.
+  await card.getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("menuitem", { name: "Créer la campagne de ce combat" }).click();
   await expect(page).toHaveURL(/\/campaigns\/new\?source=generation:/);
 
   // Storyline : angle proposé à partir des fiches, validé.

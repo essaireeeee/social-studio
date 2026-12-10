@@ -1,10 +1,8 @@
 "use client";
 
-import { Check, Copy, Ellipsis, Library, Megaphone, Star } from "lucide-react";
-import Link from "next/link";
-import { DropdownMenu } from "radix-ui";
+import { Check, Copy } from "lucide-react";
 import { useState } from "react";
-import { PlanButton } from "@/components/calendar/PlanButton";
+import { usePlanAction } from "@/components/calendar/usePlanAction";
 import { ActionSheet } from "@/components/ui/action-sheet";
 import { Button } from "@/components/ui/button";
 import { useFrenchSources } from "@/hooks/useFrenchContext";
@@ -21,6 +19,7 @@ import type { Generation, Variant } from "@/types/domain";
 import { LibraryDialog } from "./LibraryDialog";
 import { PublishDialog } from "./PublishDialog";
 import { authorOf } from "./VariantEditor";
+import { VariantMenu } from "./VariantMenu";
 
 interface VariantActionsProps {
   generation: Generation;
@@ -41,16 +40,17 @@ export async function copyText(text: string, socialCompat = true): Promise<void>
   }
 }
 
-/** Catégories d'annonce de combat : point d'entrée d'une campagne (section 8.2). */
-const CAMPAIGN_SOURCES = new Set(["daily_fight_announce", "daily_main_event"]);
-
-/** Copier, garder l'accroche, bibliothèque, valider, publier (section 13.4). */
+/**
+ * Actions d'une variante (section 13.4, refonte R4) : Copier et Valider visibles, puis Planifier
+ * une fois la variante validée ; le reste dans « Plus d'actions ». Aucun bouton plein : sur cet
+ * écran, l'accent est réservé à « Générer ».
+ */
 export function VariantActions({ generation, variant, text }: VariantActionsProps) {
   const repository = useRepository();
   const sources = useFrenchSources();
+  const plan = usePlanAction(generation, text);
   const [dialog, setDialog] = useState<"library" | "publish" | null>(null);
   const [unfixed, setUnfixed] = useState<FrenchIssue[] | null>(null);
-  const [planOpen, setPlanOpen] = useState(false);
   const revision = variant.revisions.at(-1)!;
   const author = text === revision.text ? authorOf(revision) : "cm";
   const socialCompat = sources?.settings.french.socialCompat ?? true;
@@ -71,6 +71,13 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
     }
   };
 
+  const validateNow = () =>
+    repository &&
+    run(() => validate(repository, generation.id, variant.id), "Variante validée", {
+      label: plan.label,
+      onClick: plan.run,
+    });
+
   /** Valider avec une faute restante ouvre une ActionSheet (section 6.4). */
   const requestValidation = () => {
     if (!repository) return;
@@ -82,10 +89,7 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
         }).filter((i) => i.severity === "error" && i.confidence === "high")
       : [];
     if (errors.length > 0) return setUnfixed(errors);
-    void run(() => validate(repository, generation.id, variant.id), "Variante validée", {
-      label: "Planifier",
-      onClick: () => setPlanOpen(true),
-    });
+    void validateNow();
   };
 
   const correctThenReview = async () => {
@@ -108,10 +112,7 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
   const validateAnyway = async () => {
     if (!repository || !unfixed) return;
     await logIssues(repository, unfixed, "validated_anyway", author);
-    await run(() => validate(repository, generation.id, variant.id), "Variante validée", {
-      label: "Planifier",
-      onClick: () => setPlanOpen(true),
-    });
+    await validateNow();
   };
 
   return (
@@ -120,79 +121,39 @@ export function VariantActions({ generation, variant, text }: VariantActionsProp
         <Copy aria-hidden="true" />
         Copier
       </Button>
-      <Button
-        size="sm"
-        variant="secondary"
-        onClick={() =>
-          repository && void run(() => keepHook(repository, generation, text), "Accroche gardée")
-        }
-      >
-        <Star aria-hidden="true" />
-        Garder l&apos;accroche
-      </Button>
-      <Button size="sm" variant="secondary" onClick={() => setDialog("library")}>
-        <Library aria-hidden="true" />
-        {generation.savedToLibraryId ? "Enregistrer à nouveau" : "Enregistrer dans la bibliothèque"}
-      </Button>
-      {validated && CAMPAIGN_SOURCES.has(generation.brief.categoryId) ? (
-        <Button size="sm" variant="secondary" asChild>
-          <Link href={`/campaigns/new?source=generation:${generation.id}`}>
-            <Megaphone aria-hidden="true" />
-            Créer la campagne de ce combat
-          </Link>
-        </Button>
-      ) : null}
       {validated ? (
-        <span className="flex h-7 items-center gap-1 rounded-md border border-success/40 bg-success/10 px-2 text-xs font-medium text-success">
-          <Check className="size-3.5" aria-hidden="true" />
-          {generation.status === "published" ? "Publiée" : "Validée"}
-        </span>
+        <>
+          <span className="flex h-8 items-center gap-1 px-1.5 text-13 font-medium text-success">
+            <Check className="size-4" aria-hidden="true" />
+            {generation.status === "published" ? "Publiée" : "Validée"}
+          </span>
+          <Button size="sm" variant="secondary" onClick={plan.run}>
+            {plan.icon}
+            {plan.label}
+          </Button>
+        </>
       ) : (
-        <Button size="sm" onClick={requestValidation}>
+        <Button size="sm" variant="secondary" onClick={requestValidation}>
           <Check aria-hidden="true" />
           Valider
         </Button>
       )}
-      <PlanButton generation={generation} text={text} open={planOpen} onOpenChange={setPlanOpen} />
-      <DropdownMenu.Root>
-        <DropdownMenu.Trigger asChild>
-          <Button size="sm" variant="ghost" aria-label="Autres actions">
-            <Ellipsis aria-hidden="true" />
-          </Button>
-        </DropdownMenu.Trigger>
-        <DropdownMenu.Portal>
-          <DropdownMenu.Content
-            align="end"
-            className="z-50 min-w-48 rounded-md border border-border bg-popover p-1 text-13 shadow-float"
-          >
-            {generation.status !== "published" ? (
-              <DropdownMenu.Item
-                onSelect={() => setDialog("publish")}
-                className="cursor-pointer rounded-sm px-2 py-1.5 outline-none data-[highlighted]:bg-fill"
-              >
-                Marquer comme publié…
-              </DropdownMenu.Item>
-            ) : null}
-            {generation.status === "validated" && final ? (
-              <DropdownMenu.Item
-                onSelect={() =>
-                  repository &&
-                  void run(() => reopen(repository, generation.id), "Validation retirée")
-                }
-                className="cursor-pointer rounded-sm px-2 py-1.5 outline-none data-[highlighted]:bg-fill"
-              >
-                Retirer la validation
-              </DropdownMenu.Item>
-            ) : null}
-            {generation.status === "published" ? (
-              <p className="px-2 py-1.5 text-xs text-muted-foreground">
-                Publiée le {generation.publishedAt}
-              </p>
-            ) : null}
-          </DropdownMenu.Content>
-        </DropdownMenu.Portal>
-      </DropdownMenu.Root>
+      <VariantMenu
+        generation={generation}
+        validated={validated}
+        canReopen={generation.status === "validated" && final}
+        plan={plan}
+        onKeepHook={() =>
+          repository && void run(() => keepHook(repository, generation, text), "Accroche gardée")
+        }
+        onLibrary={() => setDialog("library")}
+        onPublish={() => setDialog("publish")}
+        onReopen={() =>
+          repository && void run(() => reopen(repository, generation.id), "Validation retirée")
+        }
+      />
 
+      {plan.sheet}
       <ActionSheet
         open={unfixed !== null}
         onClose={() => setUnfixed(null)}

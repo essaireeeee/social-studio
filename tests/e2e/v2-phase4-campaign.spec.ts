@@ -198,7 +198,9 @@ test("Studio : « Créer la campagne de ce combat » sous l'annonce validée", a
   await page.getByRole("button", { name: /GÉNÉRER LES WORDINGS/ }).click();
   const card = page.getByRole("article", { name: /Variante 1/ });
   await card.getByRole("button", { name: "Valider", exact: true }).click();
-  await card.getByRole("link", { name: "Créer la campagne de ce combat" }).click();
+  // Refonte R4 : la campagne s'ouvre depuis le menu « Plus d'actions » de la variante validée.
+  await card.getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("menuitem", { name: "Créer la campagne de ce combat" }).click();
   await expect(page).toHaveURL(/\/campaigns\/new\?source=generation:/);
   await expect(
     page.getByRole("radio", { name: /Une ceinture, deux trajectoires|Angle libre/ }).first(),

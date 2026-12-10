@@ -9,14 +9,14 @@ import { refineAvailability } from "@/lib/generation/orchestrator";
 import { cn } from "@/lib/utils";
 import type { Engine, RefineAction } from "@/types/domain";
 
-const ACTIONS: { action: RefineAction; emoji: string; label: string }[] = [
-  { action: "shorten", emoji: "⚡", label: "Raccourcir" },
-  { action: "punchier", emoji: "🔥", label: "Plus percutant" },
-  { action: "institutional", emoji: "📰", label: "Plus institutionnel" },
-  { action: "new_hook", emoji: "🎯", label: "Nouvelle accroche" },
-  { action: "toggle_emojis", emoji: "😊", label: "Emojis +/-" },
-  { action: "rephrase", emoji: "✍️", label: "Reformuler" },
-  { action: "regenerate", emoji: "🔄", label: "Régénérer" },
+const ACTIONS: { action: RefineAction; label: string }[] = [
+  { action: "shorten", label: "Raccourcir" },
+  { action: "punchier", label: "Plus percutant" },
+  { action: "institutional", label: "Plus institutionnel" },
+  { action: "new_hook", label: "Nouvelle accroche" },
+  { action: "toggle_emojis", label: "Emojis +/-" },
+  { action: "rephrase", label: "Reformuler" },
+  { action: "regenerate", label: "Régénérer" },
 ];
 
 interface RefineBarProps {
@@ -26,7 +26,10 @@ interface RefineBarProps {
   onRefine: (action: RefineAction, instruction?: string) => void;
 }
 
-/** Retouches d'une variante (section 13.4) : chaque action ajoute une révision. */
+/**
+ * Retouches d'une variante (section 13.4) : chaque action ajoute une révision. Libellés seuls,
+ * sans emoji (refonte R4).
+ */
 export function RefineBar({ engine, busy, disabled, onRefine }: RefineBarProps) {
   const [instruction, setInstruction] = useState("");
   const customBlocked = refineAvailability(engine, "custom");
@@ -41,7 +44,7 @@ export function RefineBar({ engine, busy, disabled, onRefine }: RefineBarProps) 
   return (
     <div className="flex flex-col gap-2">
       <div role="group" aria-label="Retouches" className="flex flex-wrap gap-1">
-        {ACTIONS.map(({ action, emoji, label }) => (
+        {ACTIONS.map(({ action, label }) => (
           <button
             key={action}
             type="button"
@@ -49,15 +52,13 @@ export function RefineBar({ engine, busy, disabled, onRefine }: RefineBarProps) 
             aria-busy={busy === action || undefined}
             onClick={() => onRefine(action)}
             className={cn(
-              "flex h-7 cursor-pointer items-center gap-1 rounded-md border border-border bg-elevated px-2 text-xs accent-transition hover:bg-fill active:bg-fill/70 disabled:cursor-not-allowed disabled:opacity-50",
-              busy === action && "border-accent",
+              "flex h-7 cursor-pointer items-center gap-1 rounded-md border border-separator bg-surface px-2 text-xs text-foreground accent-transition hover:bg-fill active:bg-fill/70 disabled:cursor-not-allowed disabled:opacity-50 pointer-coarse:min-h-9",
+              busy === action && "border-label/40",
             )}
           >
             {busy === action ? (
               <LoaderCircle className="size-3 animate-spin" aria-hidden="true" />
-            ) : (
-              <span aria-hidden="true">{emoji}</span>
-            )}
+            ) : null}
             {label}
           </button>
         ))}

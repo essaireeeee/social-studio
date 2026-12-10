@@ -41,7 +41,7 @@ export function ReferencesPanel({
   const selected = references.find((r) => r.wording.id === selectedId) ?? null;
 
   return (
-    <section className="rounded-xl bg-card squircle">
+    <section className="rounded-lg border border-separator bg-surface">
       <button
         type="button"
         className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg px-4 py-3 text-left hover:bg-fill"
@@ -49,9 +49,7 @@ export function ReferencesPanel({
         aria-controls={contentId}
         onClick={() => setOpen((value) => !value)}
       >
-        <span className="text-xs font-semibold tracking-wide uppercase">
-          Références utilisées ({references.length})
-        </span>
+        <span className="text-13 font-semibold">Références utilisées ({references.length})</span>
         <ChevronDown
           className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")}
           aria-hidden="true"
@@ -59,7 +57,7 @@ export function ReferencesPanel({
       </button>
 
       {open ? (
-        <div id={contentId} className="flex flex-col gap-3 border-t border-border p-3">
+        <div id={contentId} className="flex flex-col gap-3 border-t border-separator p-3">
           {references.length === 0 ? (
             <p className="px-1 text-13 text-muted-foreground">
               Aucune référence : la bibliothèque ne contient pas encore de publication{" "}

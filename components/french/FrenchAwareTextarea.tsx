@@ -181,7 +181,7 @@ export function FrenchAwareTextarea({
               collisionPadding={12}
               onOpenAutoFocus={(event) => event.preventDefault()}
               aria-label="Alerte de l'Atelier Français"
-              className="z-50 w-80 rounded-xl bg-surface-float p-4 shadow-float squircle"
+              className="z-50 w-80 rounded-xl border border-separator bg-surface-float p-4 shadow-float"
             >
               {card}
             </Popover.Content>

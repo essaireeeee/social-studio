@@ -31,6 +31,42 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
 - `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
 
+## Refonte R4 : Studio (10/12/2026)
+
+Le Studio passe en trois panneaux sur ordinateur. Chaque variante n'affiche plus que deux actions, le reste est dans un menu. Générer devient le seul bouton plein de l'écran.
+
+### Livré
+
+Validation : typecheck, lint, format, tests unitaires, suite e2e complète (dont les 26 scénarios de recette et l'annexe B) au vert, captures `npm run screenshots` régénérées.
+
+- **Trois panneaux redimensionnables** dès 1 280 px (`StudioPanels`, `react-resizable-panels` 4.27.2, MIT) : Brief, Wording Studio, Aperçu, chacun avec son en-tête et son défilement. Poignées « Largeur du brief » et « Largeur de l'aperçu », utilisables au clavier. Entre 1 024 et 1 279 px : deux panneaux, l'aperçu s'ouvre par-dessus (« Aperçu » / « Fermer l'aperçu »), comme avant.
+- **Brief repliable** : « Replier le brief » dans son en-tête, « Déplier le brief » dans celui du Wording Studio. La largeur des panneaux et le repli sont mémorisés après un geste du CM (`localStorage`, clés `hex-studio-panels-2` et `hex-studio-panels-3`, données d'affichage seulement).
+- **Actions d'une variante** : « Copier » et « Valider » visibles, en boutons secondaires. Le reste passe dans « Plus d'actions » (`VariantMenu`, `components/ui/dropdown-menu.tsx`) : Planifier, Garder l'accroche, Enregistrer dans la bibliothèque, Créer la campagne de ce combat, Marquer comme publié…, Retirer la validation. Une fois la variante validée, le statut « Validée » s'affiche en vert avec son libellé, et « Planifier » (ou « Enregistrer dans l'élément » depuis le calendrier) remonte en bouton visible.
+- **Brief** : titres de sections en casse normale, mention « requis » en gris à la place du point rouge, catégories sans emojis, sélection neutre (noir en Jour, blanc en Nuit), cases à cocher neutres.
+- **Wording Studio** : cartes à bordure de 1 px, variante choisie marquée par une bordure plus foncée, « Recommandée » en badge neutre, retouches sans emojis, version courante en noir, panneaux Références et Déclinaisons à bordure. Aperçu : curseur de coupure et cases à cocher neutres.
+- **Correcteur** : « Corriger » en bouton secondaire, « Comprendre la règle » en lien discret, fenêtres du badge et du champ bordées.
+- **Bannières** de campagne et de calendrier dans le Studio : fond gris clair, bordure de 1 px, icône grise.
+- Sur téléphone, les onglets « 1. Saisie / 2. Résultats / 3. Aperçu » restent. Le point de l'onglet Résultats passe en neutre.
+
+### Libellés et tests e2e modifiés
+
+- « Enregistrer dans la bibliothèque » et « Créer la campagne de ce combat » sont désormais des éléments du menu « Plus d'actions ». Tests mis à jour : `scenarios/10-copie-bibliotheque`, `phase9-library`, `scenarios/23-campagne-main-event`, `v2-phase4-campaign` (ouverture du menu, puis `menuitem`).
+- Sur ordinateur, les panneaux sont des régions nommées (Brief, Wording Studio, Aperçu) et non plus des panneaux d'onglets. `phase8-studio` (test à 1 440 px) passe de `tabpanel` à `region`. Le test sur téléphone garde les `tabpanel`.
+- « Autres actions » devient « Plus d'actions » : aucun test ne l'utilisait.
+- En-têtes BRIEF, WORDING STUDIO, LIVE PREVIEW : casse normale (« Brief », « Wording Studio », « Aperçu »). Les tests qui cherchent le titre « WORDING STUDIO » le trouvent toujours (recherche insensible à la casse).
+- Nouveau test `tests/e2e/refonte-r4-studio.spec.ts` : poignées présentes, un seul bouton rempli de l'accent (Générer), brief replié puis déplié, contenu du menu avant et après validation.
+
+### Décisions et écarts
+
+1. **Valider n'est plus plein.** Il apparaît sur chaque variante : plein, il donnait trois boutons rouges par écran. Générer reste la seule action principale.
+2. **Planifier dans le menu tant que la variante n'est pas validée**, en bouton visible ensuite. Le scénario 20 et le test du calendrier cliquent « Planifier » après validation : ils passent sans changement.
+3. **« requis » affiché en CSS** (`after:content`), avec `aria-label="requis"` sur le repère, exactement comme le point qu'il remplace : le texte du libellé reste le nom du champ (`getByLabel("Événement", { exact: true })`) et le nom accessible garde « requis » (« Média requis » du scénario 05). Écrire le mot en texte cassait ces deux sélecteurs.
+4. **Aperçu flottant gardé entre 1 024 et 1 279 px.** Barre latérale ouverte, il reste moins de 1 000 px pour les trois colonnes : le texte des variantes deviendrait trop étroit.
+5. **Panneaux en régions, onglets sur téléphone.** Sur ordinateur, les trois zones sont visibles en même temps : des panneaux d'onglets sans onglets seraient faux pour un lecteur d'écran.
+6. `PlanButton` remplacé par le hook `usePlanAction` (libellé, icône, action, feuille) : la même action sert au bouton visible, à l'élément du menu et à la bannière « Validée ».
+7. `WordingMenu`, `LibraryToolbar` et le menu « ⋯ » du shell utilisent encore radix directement. Ils passeront sur `ui/dropdown-menu` avec leurs écrans (R5 et R7). Les cases à cocher colorées hors du Studio (hashtags, ADN éditorial, filtres de la bibliothèque) sont listées dans `PLAN.md`, section 7.
+8. `tests/unit/generation/refine.test.ts` : le test de propriété des retouches (100 briefs, graine fixe) prend environ 4 s seul. Il a dépassé une fois la limite de 5 s de Vitest sous la charge de la suite complète. Limite portée à 20 s pour ce test ; rien d'autre ne change.
+
 ## Refonte R3 : Accueil (09/12/2026)
 
 L'Accueil passe sur le modèle `dashboard-01` : une rangée de chiffres, l'agenda et les idées, puis le graphique d'engagement quand les relevés le permettent. Chaque chiffre vient de la base.

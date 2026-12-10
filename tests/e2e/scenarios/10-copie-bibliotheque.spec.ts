@@ -18,7 +18,9 @@ test("10. Copie et enregistrement d'un wording dans la bibliothèque", async ({ 
   await expect(page.getByText("Copié", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
 
-  await card.getByRole("button", { name: "Enregistrer dans la bibliothèque" }).click();
+  // Refonte R4 : l'enregistrement passe par le menu « Plus d'actions » de la variante.
+  await card.getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("menuitem", { name: "Enregistrer dans la bibliothèque" }).click();
   const form = page.getByRole("dialog", { name: "Enregistrer dans la bibliothèque" });
   await expect(form.getByLabel("Texte intégral")).toHaveValue(text!);
   await form.getByRole("button", { name: "Enregistrer" }).click();

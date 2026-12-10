@@ -37,9 +37,7 @@ import { chooseCategory } from "./choose-category";
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2" aria-label={title}>
-      <h3 className="text-footnote font-semibold tracking-wide text-muted-foreground uppercase">
-        {title}
-      </h3>
+      <h3 className="text-13 font-semibold text-foreground">{title}</h3>
       {children}
     </section>
   );

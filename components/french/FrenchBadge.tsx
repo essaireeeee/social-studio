@@ -75,7 +75,7 @@ export function FrenchBadge({
             sideOffset={6}
             collisionPadding={12}
             aria-label="Alertes de l'Atelier Français"
-            className="z-50 flex max-h-[70vh] w-96 max-w-[calc(100vw-1.5rem)] flex-col gap-3 overflow-y-auto rounded-xl bg-surface-float p-4 shadow-float squircle"
+            className="z-50 flex max-h-[70vh] w-96 max-w-[calc(100vw-1.5rem)] flex-col gap-3 overflow-y-auto rounded-xl border border-separator bg-surface-float p-4 shadow-float"
           >
             {issues.length === 0 ? (
               <p className="text-subheadline text-muted-foreground">Aucune alerte sur ce texte.</p>

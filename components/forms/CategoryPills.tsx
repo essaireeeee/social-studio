@@ -42,23 +42,18 @@ function Pill({
       aria-keyshortcuts={live ? category.shortcut : undefined}
       onClick={onSelect}
       className={cn(
-        "relative flex min-h-11 cursor-pointer items-center gap-1.5 py-1.5 text-left accent-transition squircle lg:min-h-10",
-        live
-          ? "rounded-xl pr-5 pl-2.5 text-[11px] leading-tight font-semibold uppercase"
-          : "rounded-full px-3 text-13",
+        "relative flex min-h-11 cursor-pointer items-center rounded-md py-1.5 text-left text-13 leading-tight accent-transition lg:min-h-10",
+        live ? "pr-7 pl-3 font-medium" : "px-3",
         selected
           ? "bg-label text-bg"
           : "bg-fill text-foreground hover:bg-fill/70 active:opacity-70",
       )}
     >
-      <span aria-hidden="true" className="shrink-0">
-        {category.emoji}
-      </span>
       <span className="min-w-0 flex-1 [overflow-wrap:anywhere] hyphens-auto">{category.label}</span>
       {live && category.shortcut ? (
         <Kbd
           className={cn(
-            "absolute top-1 right-1 h-4 px-1 text-[10px]",
+            "absolute top-1/2 right-1.5 h-4 -translate-y-1/2 px-1 text-[10px]",
             selected && "border-bg/30 bg-bg/15 text-inherit",
           )}
         >
@@ -71,7 +66,7 @@ function Pill({
 
 /**
  * Catégories (section 13.3). LIVE : grille de 12, raccourcis 1 à 9, 0, -, =.
- * DAILY : quatre groupes repliables et un filtre.
+ * DAILY : quatre groupes repliables et un filtre. Libellés seuls, sans emoji (refonte R4).
  */
 export function CategoryPills({ mode, value, error, onSelect }: CategoryPillsProps) {
   const categories = getCategoriesByMode(mode);

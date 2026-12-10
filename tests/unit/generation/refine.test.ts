@@ -169,5 +169,6 @@ describe("propriété : aucune retouche native n'invente un fait (100 briefs)", 
       }
     }
     expect(failures).toEqual([]);
-  });
+    // 100 briefs × 3 variantes × 7 actions : environ 4 s seul, plus sous la charge de la suite.
+  }, 20_000);
 });

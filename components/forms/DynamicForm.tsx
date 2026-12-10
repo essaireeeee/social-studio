@@ -19,7 +19,14 @@ interface DynamicFormProps {
   onChange: (key: string, value: BriefFieldValue | undefined) => void;
 }
 
-/** Formulaire généré depuis le registre (section 13.3) : requis, puis options, puis détails. */
+// Le mot est affiché en CSS : le texte du libellé reste le nom du champ et le nom accessible
+// garde « requis » (aria-label), exactement comme le point qu'il remplace.
+const REQUIRED = "text-xs font-normal text-muted-foreground after:content-['requis']";
+
+/**
+ * Formulaire généré depuis le registre (section 13.3) : requis, puis options, puis détails.
+ * Un champ obligatoire porte la mention « requis » en gris, à la place du point rouge (refonte R4).
+ */
 export function DynamicForm({ category, fields, errors, ctx, onChange }: DynamicFormProps) {
   const layout = getCategoryLayout(category);
   const visible = (defs: FieldDef[]) => defs.filter((d) => isFieldVisible(d.key, category, fields));
@@ -35,19 +42,15 @@ export function DynamicForm({ category, fields, errors, ctx, onChange }: Dynamic
         {labelled ? (
           <label
             htmlFor={id}
-            className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+            className="flex items-baseline gap-1.5 text-13 font-medium text-foreground"
           >
             {def.label}
-            {required.has(def.key) ? (
-              <span className="size-1.5 rounded-full bg-accent" aria-label="requis" />
-            ) : null}
+            {required.has(def.key) ? <span aria-label="requis" className={REQUIRED} /> : null}
           </label>
         ) : (
-          <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+          <p className="flex items-baseline gap-1.5 text-13 font-medium text-foreground">
             {def.label}
-            {required.has(def.key) ? (
-              <span className="size-1.5 rounded-full bg-accent" aria-label="requis" />
-            ) : null}
+            {required.has(def.key) ? <span aria-label="requis" className={REQUIRED} /> : null}
           </p>
         )}
         <FieldControl

@@ -50,9 +50,7 @@ export function ReferenceSheet({
           </p>
 
           <section className="flex flex-col gap-2">
-            <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-              Détail du score
-            </h3>
+            <h3 className="text-13 font-semibold text-foreground">Détail du score</h3>
             <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-13">
               {(Object.entries(reference.breakdown) as [ScoreComponent, number][])
                 .filter(([, value]) => value !== 0)

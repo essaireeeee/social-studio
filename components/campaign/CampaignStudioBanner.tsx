@@ -23,10 +23,10 @@ export function CampaignStudioBanner() {
     useStudioStore.getState().updateDraft((draft) => ({ ...draft, campaign: undefined }));
   return (
     <div
-      className="flex items-start gap-2 rounded-lg bg-accent/10 px-3 py-2 text-subheadline"
+      className="flex items-start gap-2 rounded-lg border border-separator bg-fill/40 px-3 py-2 text-subheadline"
       data-testid="campaign-banner"
     >
-      <Megaphone className="mt-0.5 size-4 shrink-0 text-accent-text" aria-hidden="true" />
+      <Megaphone className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <p className="min-w-0 flex-1">
         <span className="font-semibold">Campagne :</span>{" "}
         <Link href={`/campaigns/view?id=${campaign.id}`} className="underline">

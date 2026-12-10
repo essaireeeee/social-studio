@@ -19,10 +19,10 @@ export function CalendarLinkBanner() {
   const label = linkLabel(item, todayKey(now, data.timeZone), data.timeZone);
   return (
     <div
-      className="flex items-center gap-2 rounded-lg bg-accent/10 px-3 py-2 text-subheadline"
+      className="flex items-center gap-2 rounded-lg border border-separator bg-fill/40 px-3 py-2 text-subheadline"
       data-testid="calendar-link-banner"
     >
-      <CalendarDays className="size-4 shrink-0 text-accent-text" aria-hidden="true" />
+      <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <p className="min-w-0 flex-1">
         <span className="font-semibold">Pour :</span> {label}
       </p>

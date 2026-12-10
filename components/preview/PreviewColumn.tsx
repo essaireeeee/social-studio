@@ -147,7 +147,7 @@ export function PreviewColumn({ data }: { data: StudioData }) {
               max={300}
               value={limit}
               onChange={(e) => changeLimit(Number(e.target.value))}
-              className="accent-[var(--accent)]"
+              className="accent-[var(--label)]"
             />
           </label>
           <label className="flex items-center gap-2 text-muted-foreground">
@@ -156,7 +156,7 @@ export function PreviewColumn({ data }: { data: StudioData }) {
               role="switch"
               checked={visibleOnly}
               onChange={(e) => setVisibleOnly(e.target.checked)}
-              className="size-4 accent-[var(--accent)]"
+              className="size-4 accent-[var(--label)]"
             />
             Afficher uniquement la partie visible avant PLUS
           </label>
@@ -165,7 +165,7 @@ export function PreviewColumn({ data }: { data: StudioData }) {
               type="checkbox"
               checked={video}
               onChange={(e) => setVideo(e.target.checked)}
-              className="size-4 accent-[var(--accent)]"
+              className="size-4 accent-[var(--label)]"
             />
             Vidéo (Reel)
           </label>
@@ -177,7 +177,7 @@ export function PreviewColumn({ data }: { data: StudioData }) {
             type="checkbox"
             checked={wide}
             onChange={(e) => setWide(e.target.checked)}
-            className="size-4 accent-[var(--accent)]"
+            className="size-4 accent-[var(--label)]"
           />
           Média 16:9
         </label>

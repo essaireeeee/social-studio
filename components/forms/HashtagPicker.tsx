@@ -29,7 +29,7 @@ export function HashtagPicker({ groups, selected, onChange }: HashtagPickerProps
                   : selected.filter((id) => id !== group.id),
               )
             }
-            className="mt-0.5 size-4 accent-[var(--accent)]"
+            className="mt-0.5 size-4 accent-[var(--label)]"
           />
           <span className="flex min-w-0 flex-col">
             <span>{group.name}</span>

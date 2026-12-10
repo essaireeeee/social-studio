@@ -233,7 +233,9 @@ test("Studio : « Enregistrer dans la bibliothèque » ouvre la fiche complète 
   await page.keyboard.type("Tom Essai");
   await page.keyboard.press("Control+Enter");
   const card = page.getByRole("article", { name: /Variante 1/ });
-  await card.getByRole("button", { name: "Enregistrer dans la bibliothèque" }).click();
+  // Refonte R4 : l'enregistrement passe par le menu « Plus d'actions » de la variante.
+  await card.getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("menuitem", { name: "Enregistrer dans la bibliothèque" }).click();
 
   const form = page.getByRole("dialog", { name: "Enregistrer dans la bibliothèque" });
   await expect(form.getByLabel("Catégorie")).toHaveValue("live_ko");

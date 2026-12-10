@@ -33,7 +33,10 @@ export function DeclinePanel({ generation, warnings }: DeclinePanelProps) {
   };
 
   return (
-    <section aria-label="Déclinaisons" className="rounded-xl bg-card p-3 squircle">
+    <section
+      aria-label="Déclinaisons"
+      className="rounded-lg border border-separator bg-surface p-3"
+    >
       <Tabs defaultValue={platforms[0]}>
         <TabsList aria-label="Plateformes">
           {platforms.map((p) => (

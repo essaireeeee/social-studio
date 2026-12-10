@@ -133,7 +133,7 @@ export function FieldControl({ def, category, fields, error, ctx, onChange }: Fi
             type="checkbox"
             checked={value === true}
             onChange={(event) => onChange(event.target.checked || undefined)}
-            className="size-4 accent-[var(--accent)]"
+            className="size-4 accent-[var(--label)]"
           />
           Oui
         </label>

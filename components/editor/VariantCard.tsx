@@ -38,7 +38,10 @@ interface VariantCardProps {
   onRefine: (action: RefineAction, instruction?: string) => void;
 }
 
-/** Une variante (section 13.4) : en-tête, éditeur, retouches, versions, actions. */
+/**
+ * Une variante (section 13.4) : en-tête, éditeur, retouches, versions, actions. La variante
+ * montrée dans l'aperçu porte une bordure plus foncée, jamais la couleur du mode (refonte R4).
+ */
 export function VariantCard({
   generation,
   variant,
@@ -64,15 +67,13 @@ export function VariantCard({
     <article
       aria-label={`Variante ${index + 1} : ${label}`}
       className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-card p-3 sm:p-4",
-        variant.selected ? "border-accent" : "border-border",
+        "flex flex-col gap-3 rounded-lg border bg-surface p-3 sm:p-4",
+        variant.selected ? "border-label/40" : "border-separator",
       )}
     >
       <header className="flex flex-wrap items-center gap-2">
         <h3 className="text-13 font-semibold">{label}</h3>
-        {variant.kind === "signature" ? (
-          <Badge variant={generation.brief.mode}>Recommandée</Badge>
-        ) : null}
+        {variant.kind === "signature" ? <Badge>Recommandée</Badge> : null}
         <Badge>{ORIGIN_LABELS[revision.origin]}</Badge>
         <Badge variant={STATUS_TONE[status]}>{CONTENT_STATUS_LABELS[status]}</Badge>
         <span className="ml-auto flex items-center gap-3">
@@ -84,7 +85,7 @@ export function VariantCard({
               checked={variant.selected}
               disabled={locked}
               onChange={preview}
-              className="size-3.5 accent-[var(--accent)]"
+              className="size-3.5 accent-[var(--label)]"
             />
             Aperçu
             <Kbd className="hidden xl:inline-flex">Alt {index + 1}</Kbd>
