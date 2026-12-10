@@ -51,13 +51,15 @@ test("25. Écran Idées avec fixtures : suggestions attendues, Planifier puis Ig
     "HEXAGONE MMA 14 dans 12 jours : aucun post sur l'événement enregistré.",
   );
 
-  // Planifier : idée datée dans le calendrier ; la carte quitte la liste.
-  await card("upcoming_event").getByRole("button", { name: "Planifier" }).click();
+  // Planifier (menu « Plus d'actions » depuis R6) : idée datée dans le calendrier ; la carte quitte la liste.
+  await card("upcoming_event").getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("menuitem", { name: "Planifier" }).click();
   await expect(page.getByText(/Idée ajoutée au calendrier/)).toBeVisible();
   await expect(card("upcoming_event")).toHaveCount(0);
 
   // Ignorer, motif « Déjà fait ».
-  await card("fighter_spotlight").getByRole("button", { name: "Ignorer" }).click();
+  await card("fighter_spotlight").getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("menuitem", { name: "Ignorer" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Déjà fait" }).click();
   await expect(card("fighter_spotlight")).toHaveCount(0);
 

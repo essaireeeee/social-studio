@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import { CALENDAR_VIEWS, type CalendarView } from "@/lib/calendar/views";
 
-/** Vues, période, navigation, filtres, export (section 7.2). */
+/**
+ * En-tête du calendrier (section 7.2, refonte R6 sur le modèle de big-calendar).
+ * Ordinateur : une ligne, Aujourd'hui et navigation à gauche avec la période, vues et outils
+ * à droite. Téléphone : vues en haut, période, puis navigation et outils. Rien n'est plein :
+ * l'action principale de l'écran reste « Nouvel élément ».
+ */
 export function CalendarToolbar({
   view,
   label,
@@ -29,54 +34,65 @@ export function CalendarToolbar({
   onExport: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-wrap items-center gap-x-1 gap-y-3 border-b border-separator pb-3">
+      <Button variant="secondary" size="sm" className="mr-1" onClick={onToday}>
+        Aujourd&apos;hui
+      </Button>
+      <Button variant="ghost" size="icon" onClick={onPrev} aria-label="Période précédente">
+        <ChevronLeft aria-hidden="true" />
+      </Button>
+      <Button variant="ghost" size="icon" onClick={onNext} aria-label="Période suivante">
+        <ChevronRight aria-hidden="true" />
+      </Button>
+      <h2
+        className="min-w-0 truncate text-title-3 max-md:-order-1 max-md:basis-full md:ml-2 md:flex-1"
+        aria-live="polite"
+        data-testid="calendar-period"
+      >
+        {label}
+      </h2>
       <Segmented
         label="Vue du calendrier"
         value={view}
         options={CALENDAR_VIEWS}
         onChange={onView}
+        className="max-md:-order-2 md:mr-2 md:w-auto"
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-1 items-center sm:flex-none">
-          <Button variant="ghost" size="icon" onClick={onPrev} aria-label="Période précédente">
-            <ChevronLeft aria-hidden="true" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={onNext} aria-label="Période suivante">
-            <ChevronRight aria-hidden="true" />
-          </Button>
-        </div>
-        <h2
-          className="order-first min-w-0 basis-full truncate text-title-3 sm:order-none sm:flex-1 sm:basis-auto"
-          aria-live="polite"
-          data-testid="calendar-period"
-        >
-          {label}
-        </h2>
-        <Button variant="secondary" size="sm" onClick={onToday}>
-          Aujourd&apos;hui
-        </Button>
+      {filterCount ? (
         <Button
-          variant={filterCount ? "tinted" : "ghost"}
-          size="icon"
+          variant="tinted"
+          size="sm"
+          className="max-md:ml-auto"
           onClick={onFilters}
-          aria-label={filterCount ? `Filtres (${filterCount} actifs)` : "Filtres"}
+          aria-label={`Filtres (${filterCount} actifs)`}
         >
           <ListFilter aria-hidden="true" />
+          {filterCount}
         </Button>
+      ) : (
         <Button
           variant="ghost"
           size="icon"
-          onClick={onExport}
-          aria-label="Exporter la période (.ics)"
+          className="max-md:ml-auto"
+          onClick={onFilters}
+          aria-label="Filtres"
         >
-          <Download aria-hidden="true" />
+          <ListFilter aria-hidden="true" />
         </Button>
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/calendar/settings" aria-label="Réglages du calendrier">
-            <Settings2 aria-hidden="true" />
-          </Link>
-        </Button>
-      </div>
+      )}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={onExport}
+        aria-label="Exporter la période (.ics)"
+      >
+        <Download aria-hidden="true" />
+      </Button>
+      <Button variant="ghost" size="icon" asChild>
+        <Link href="/calendar/settings" aria-label="Réglages du calendrier">
+          <Settings2 aria-hidden="true" />
+        </Link>
+      </Button>
     </div>
   );
 }

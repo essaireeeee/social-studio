@@ -35,7 +35,7 @@ export function FighterDropSlot({ label, value, fighters, onChange }: FighterDro
       }}
       className={cn(
         "rounded-md border border-dashed p-1 transition-colors",
-        over ? "border-accent bg-accent/10" : value ? "border-transparent" : "border-border",
+        over ? "border-label-2 bg-fill" : value ? "border-transparent" : "border-border",
       )}
     >
       <select

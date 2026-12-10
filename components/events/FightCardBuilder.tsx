@@ -132,7 +132,7 @@ export function FightCardBuilder({
           }}
           className={cn(
             "flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed p-3 text-xs text-muted-foreground",
-            over ? "border-accent bg-accent/10" : "border-border",
+            over ? "border-label-2 bg-fill" : "border-border",
           )}
         >
           Déposez un combattant ici pour ouvrir un nouveau combat.

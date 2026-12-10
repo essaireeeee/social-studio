@@ -109,7 +109,7 @@ export function ItemSheet({
           <div className="flex flex-col gap-2 text-subheadline">
             {item.notes ? <p>{item.notes}</p> : null}
             <p className="text-muted-foreground">Issu de la fiche événement, en lecture seule.</p>
-            <Link href="/events" className="text-accent-text underline">
+            <Link href="/events" className="text-label underline underline-offset-2">
               Ouvrir les événements
             </Link>
           </div>
@@ -145,7 +145,7 @@ export function ItemSheet({
                         href={item.publishedUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-accent-text underline"
+                        className="text-label underline underline-offset-2"
                       >
                         Voir la publication
                       </a>

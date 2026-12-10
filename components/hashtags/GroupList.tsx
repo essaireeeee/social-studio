@@ -36,7 +36,7 @@ export function GroupList({ groups }: { groups: HashtagGroup[] }) {
           <li
             key={group.id}
             aria-label={group.name}
-            className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-3 squircle"
+            className="flex flex-wrap items-center gap-3 rounded-lg border border-separator bg-surface p-3"
           >
             <OrderButtons
               name={group.name}
@@ -62,7 +62,7 @@ export function GroupList({ groups }: { groups: HashtagGroup[] }) {
                 role="switch"
                 checked={group.defaultOn}
                 onChange={() => void toggleDefault(group)}
-                className="size-4 accent-[var(--accent)]"
+                className="size-4 accent-[var(--label)]"
               />
               Par défaut
             </label>

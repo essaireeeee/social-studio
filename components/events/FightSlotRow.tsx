@@ -80,7 +80,7 @@ export function FightSlotRow(props: FightSlotRowProps) {
             type="checkbox"
             checked={fight.title}
             onChange={(e) => props.onPatch({ title: e.target.checked })}
-            className="size-3.5 accent-[var(--accent)]"
+            className="size-3.5 accent-[var(--label)]"
           />
           Titre
         </label>

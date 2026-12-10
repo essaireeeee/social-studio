@@ -31,6 +31,40 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
 - `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
 
+## Refonte R6 : Calendrier, champs de date, Idées, fiches (10/12/2026)
+
+Le Calendrier prend un en-tête sur une ligne. Les champs de date gagnent un calendrier en français sur ordinateur. Les cartes d'Idées n'ont plus qu'une action visible. Les fiches perdent leurs sélections rouges.
+
+### Livré
+
+Validation : typecheck, lint, format, tests unitaires, suite e2e complète (dont les 26 scénarios de recette et l'annexe B) au vert, captures `npm run screenshots` régénérées.
+
+- **Champ de date** : `components/ui/calendar.tsx` (le `calendar` de shadcn/ui sur `react-day-picker` 10.0.2, MIT ; français avec les libellés traduits de `react-day-picker/locale`, semaine du lundi, jour choisi plein en couleur de texte, aujourd'hui grisé et en gras) et `components/ui/date-field.tsx`. `DateField` garde le champ natif `AAAA-MM-JJ` comme source de la valeur et ajoute, sur ordinateur, un bouton « Ouvrir le calendrier » qui remplace l'icône du navigateur. Sur écran tactile, le sélecteur du système reste. Le calendrier est chargé par `next/dynamic` à la première ouverture. `TypedInput` choisit `DateField` quand `type="date"`, pour les formulaires génériques. Conversion pure dans `lib/date-input.ts` (`dateOfInput`, `inputOfDate`, midi local), testée.
+- **Quatorze champs de date** passent sur `DateField` : publication (Studio, bibliothèque, import Instagram), relevé d'engagement, filtres Du / Au, élément de calendrier, planification, publication réelle, date d'événement, « Exact au » et dates des combats d'une fiche, Session Live, champ « date » du brief.
+- **En-tête du calendrier**, sur le modèle de big-calendar : sur ordinateur, une ligne (Aujourd'hui, Période précédente / suivante, période, vues, filtres, export, réglages) ; sur téléphone, vues en haut, période, puis navigation et outils. Les filtres actifs affichent leur nombre dans le bouton, sur fond gris.
+- **Vues** : bordure de 1 px à la place des `squircle` ; « aujourd'hui » en pastille pleine noire (blanche en Nuit) dans les vues Mois, Semaine et Jour, jour choisi sur fond gris ; « Ajouter un élément ce jour-là » et les liens de la fiche d'un élément en texte neutre ; cible de dépôt grisée au survol ; « Ajouter un élément » de l'agenda vide en bouton secondaire.
+- **Rappels et posts non publiés** : « Vu » et « Publié » en boutons secondaires, icône de rappel grise, encadrés bordés. Le titre « posts prévus n'ont pas été marqués comme publiés » garde sa couleur d'alerte et son libellé.
+- **Filtres** : « Terminé » en bouton secondaire, « Tout effacer » discret. Les filtres s'appliquent dès qu'on les touche.
+- **Idées** : une action visible par carte, « Rédiger » (ouvre le Studio pré-rempli), en contour neutre. Planifier, Plus tard… et Ignorer… passent dans « Plus d'actions » (`SuggestionMenu`, `ui/dropdown-menu`). Le glissement de carte reste. Sources toujours visibles, en liens neutres bordés ; badge « Nouveau » neutre ; carte bordée.
+- **Fiches** : sélection de la liste des combattants et des événements sur fond gris (bordure de 1 px), fiche de droite bordée, zones de dépôt de la fight card grisées au survol. La date de mise à jour s'affiche maintenant sur chaque ligne de la liste, avec « À vérifier » en dessous au-delà de 90 jours (`UpdatedNote compact`) ; elle n'apparaissait que dans la fiche. « Exact au » prend deux colonnes du palmarès pour que la date tienne à côté du bouton du calendrier. Cases à cocher neutres (événements, hashtags, signatures). Cartes de groupes et de signatures bordées.
+
+### Libellés et tests e2e modifiés
+
+- « Planifier » et « Ignorer » d'une idée sont des éléments du menu « Plus d'actions » (« Ignorer… » à l'écran). Tests mis à jour : `scenarios/25-idees` et `v2-phase5-ideas` (ouverture du menu, puis `menuitem`). `v2-phase5-ideas` vérifie aussi qu'une carte n'a que deux boutons, « Rédiger » et « Plus d'actions », et le contenu du menu.
+- Les noms utilisés par les tests du calendrier ne changent pas : groupe radio « Vue du calendrier » (Jour, Semaine, Mois, Agenda), « Aujourd'hui », « Période suivante », `calendar-period`, « Filtres » / « Filtres (N actifs) », « Exporter la période (.ics) », « Réglages du calendrier ». Le bouton des filtres actifs affiche désormais le nombre ; son nom accessible reste « Filtres (N actifs) ».
+- Les champs de date gardent leur libellé et leur valeur `AAAA-MM-JJ` : `fill` et `toHaveValue` passent sans changement. Six champs étaient enveloppés dans leur `<label>` : le libellé passe à côté (`htmlFor`), sinon le nom du bouton du calendrier entrait dans celui du champ.
+- Nouveau test `tests/e2e/refonte-r6.spec.ts` : calendrier d'un champ de date (mois affiché, semaine du lundi, choix à la souris, flèche puis Entrée au clavier, Échap, valeur enregistrée après rechargement) ; en-tête du calendrier sur une ligne, dans l'ordre ; seul « Nouvel élément » plein, aussi avec un filtre actif ; pastille du jour en couleur de texte ; sélection grise et fiche bordée à droite dans Combattants.
+
+### Décisions et écarts
+
+1. **Le champ natif reste.** Un champ entièrement remplacé par un bouton et un calendrier aurait cassé la saisie au clavier, le `fill` des tests et le sélecteur du téléphone. Le calendrier écrit dans le champ comme une saisie (événement `input`), donc tous les `onChange` existants fonctionnent sans changement.
+2. **Bouton du calendrier masqué sur écran tactile** (`pointer-coarse:hidden`) : le sélecteur d'iOS et d'Android est meilleur qu'un calendrier dans une fenêtre flottante.
+3. **« Ouvrir le calendrier » sans le mot « date »** : `getByLabel("Date")` cherche aussi dans les `aria-label` ; un bouton nommé « Choisir une date » aurait rendu ce sélecteur ambigu.
+4. **`react-day-picker` 10.0.2 gardé.** L'API utilisée par la source shadcn (`getDefaultClassNames`, `DayButton`, `rootRef`, `data-today`) est la même qu'en v9 ; pas besoin d'épingler `^9`.
+5. **Couleurs des types d'éléments gardées** (`calendar/tones.ts`) : ce sont les couleurs d'identité LIVE et DAILY, pas des actions. Elles s'accompagnent toujours du titre de l'élément.
+6. **Hashtags & signatures gardent liste et fenêtre d'édition.** Un groupe ou une signature tient en quelques lignes : un panneau de détail à droite resterait presque vide. Les fiches Combattants et Événements avaient déjà la liste à gauche et la fiche à droite ; la date de mise à jour et le badge « À vérifier » y restent visibles dans la liste et dans la fiche.
+7. **« Rédiger » garde son libellé.** Le plan parlait d'« Ouvrir dans le Studio » ; « Rédiger » dit la même chose en un mot et reste le nom utilisé par les tests.
+
 ## Refonte R5 : Bibliothèque et Historique (10/12/2026)
 
 La Bibliothèque et l'Historique passent en tables sur ordinateur : tri par colonne, cases à cocher, actions groupées. Sur téléphone, les listes restent.

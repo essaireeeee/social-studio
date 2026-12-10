@@ -13,7 +13,7 @@ export function Droppable({
 }: ComponentProps<"div"> & { id: string }) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
-    <div ref={setNodeRef} className={cn(className, isOver && "bg-accent/10")} {...props}>
+    <div ref={setNodeRef} className={cn(className, isOver && "bg-fill")} {...props}>
       {children}
     </div>
   );

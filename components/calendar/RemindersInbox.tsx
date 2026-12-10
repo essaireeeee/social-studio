@@ -49,7 +49,7 @@ export function RemindersInbox({
       {pending.length ? (
         <section
           aria-label="Rappels"
-          className="flex flex-col gap-1 rounded-xl bg-surface p-3 squircle"
+          className="flex flex-col gap-1 rounded-lg border border-separator bg-surface p-3"
         >
           {pending.map((r) => (
             <div
@@ -57,14 +57,14 @@ export function RemindersInbox({
               className="flex flex-wrap items-center gap-2"
               data-testid="pending-reminder"
             >
-              <BellRing className="size-4 text-accent-text" aria-hidden="true" />
+              <BellRing className="size-4 text-muted-foreground" aria-hidden="true" />
               <span className="min-w-0 flex-1 text-subheadline">
                 {reminderText({ reminder: r, item: byId.get(r.calendarItemId)! }, today, timeZone)}
               </span>
               <Button size="sm" variant="secondary" onClick={() => later(r)}>
                 Dans 10 min
               </Button>
-              <Button size="sm" onClick={() => seen(r)}>
+              <Button size="sm" variant="secondary" onClick={() => seen(r)}>
                 Vu
               </Button>
             </div>
@@ -74,7 +74,7 @@ export function RemindersInbox({
       {missed.length ? (
         <section
           aria-label="Posts non publiés"
-          className="flex flex-col gap-2 rounded-xl bg-surface p-3 squircle"
+          className="flex flex-col gap-2 rounded-lg border border-separator bg-surface p-3"
         >
           <p className="flex items-center gap-2 text-subheadline text-danger">
             <CircleAlert className="size-4" aria-hidden="true" />
@@ -89,7 +89,7 @@ export function RemindersInbox({
               data-testid="missed-item"
             >
               <span className="min-w-0 flex-1 truncate text-subheadline">{item.title}</span>
-              <Button size="sm" onClick={() => onPublish(item)}>
+              <Button size="sm" variant="secondary" onClick={() => onPublish(item)}>
                 Publié
               </Button>
               <Button size="sm" variant="secondary" onClick={() => onReschedule(item)}>

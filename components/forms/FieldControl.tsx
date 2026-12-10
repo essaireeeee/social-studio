@@ -1,5 +1,6 @@
 "use client";
 
+import { TypedInput } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -172,7 +173,7 @@ export function FieldControl({ def, category, fields, error, ctx, onChange }: Fi
       );
     default:
       return (
-        <Input
+        <TypedInput
           {...common}
           type={def.type === "url" ? "url" : def.type === "date" ? "date" : "text"}
           inputMode={def.inputMode}

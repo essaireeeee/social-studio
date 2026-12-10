@@ -114,7 +114,7 @@ export function SignatureDialog({ signature, previewEvent, onClose }: SignatureD
                           : v.requiredFields.filter((f) => f !== name),
                       }))
                     }
-                    className="size-3.5 accent-[var(--accent)]"
+                    className="size-3.5 accent-[var(--label)]"
                   />
                   {VARIABLE_LABELS[name]}
                 </label>
@@ -128,7 +128,7 @@ export function SignatureDialog({ signature, previewEvent, onClose }: SignatureD
               onChange={(e) =>
                 setValues((v) => ({ ...v, requiresConfirmedSchedule: e.target.checked }))
               }
-              className="size-4 accent-[var(--accent)]"
+              className="size-4 accent-[var(--label)]"
             />
             Uniquement si les horaires sont confirmés
           </label>
@@ -142,7 +142,7 @@ export function SignatureDialog({ signature, previewEvent, onClose }: SignatureD
               type="checkbox"
               checked={values.enabled}
               onChange={(e) => setValues((v) => ({ ...v, enabled: e.target.checked }))}
-              className="size-4 accent-[var(--accent)]"
+              className="size-4 accent-[var(--label)]"
             />
             Active (proposée dans le Studio)
           </label>

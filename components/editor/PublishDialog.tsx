@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 
 interface PublishDialogProps {
@@ -17,6 +18,7 @@ export function PublishDialog({ today, onConfirm, onClose }: PublishDialogProps)
   const [date, setDate] = useState(today);
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string>();
+  const dateId = useId();
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
@@ -40,10 +42,10 @@ export function PublishDialog({ today, onConfirm, onClose }: PublishDialogProps)
           Vous déclarez que ce texte a été publié. Le statut passe à « Publiée » ; le texte devient
           le texte final de cette génération.
         </DialogDescription>
-        <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-          Date de publication
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </label>
+        <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+          <label htmlFor={dateId}>Date de publication</label>
+          <DateField id={dateId} value={date} onChange={(e) => setDate(e.target.value)} />
+        </div>
         <label className="flex flex-col gap-1 text-xs text-muted-foreground">
           Lien de la publication (facultatif)
           <Input

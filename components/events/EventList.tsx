@@ -36,7 +36,7 @@ function Group({
                 className={cn(
                   "flex w-full cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-left",
                   e.id === selectedId
-                    ? "border-accent bg-accent/10"
+                    ? "border-separator bg-fill"
                     : "border-transparent hover:bg-fill",
                 )}
               >

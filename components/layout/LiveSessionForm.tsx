@@ -3,7 +3,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { TypedInput } from "@/components/ui/date-field";
 import { useRepository } from "@/hooks/useRepository";
 import { formatDate } from "@/lib/format";
 import { eventLabelOf } from "@/lib/generation/native/context";
@@ -143,7 +143,7 @@ export function LiveSessionForm({
                 {field.label}
                 {field.key === "eventName" ? " *" : ""}
               </label>
-              <Input
+              <TypedInput
                 id={`${id}-${field.key}`}
                 type={field.type ?? "text"}
                 inputMode={field.inputMode}

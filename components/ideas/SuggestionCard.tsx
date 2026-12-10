@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarPlus, Clock, ExternalLink, PenLine, Sparkles, X } from "lucide-react";
+import { CalendarPlus, ExternalLink, PenLine, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ActionSheet } from "@/components/ui/action-sheet";
@@ -21,6 +21,7 @@ import {
 import { isExternal, sourceHref } from "@/lib/suggestions/sources";
 import { cn } from "@/lib/utils";
 import type { Suggestion } from "@/types/v2";
+import { SuggestionMenu } from "./SuggestionMenu";
 
 const DOT = { high: "bg-danger-fill", medium: "bg-warning-fill", low: "bg-label-2" } as const;
 
@@ -31,7 +32,11 @@ export interface CardActions {
   dismiss: (s: Suggestion, reason?: DismissReason) => void;
 }
 
-/** Carte d'idée (section 9.6) : pourquoi, d'où, et quatre actions. Glisser : droite = Planifier, gauche = Ignorer. */
+/**
+ * Carte d'idée (section 9.6, refonte R6) : pourquoi, d'où, une action visible (Rédiger, qui
+ * ouvre le Studio) et les autres dans « Plus d'actions ». Glisser : droite = Planifier,
+ * gauche = Ignorer.
+ */
 export function SuggestionCard({
   suggestion: s,
   today,
@@ -52,7 +57,7 @@ export function SuggestionCard({
       aria-label={title}
       data-testid="suggestion"
       data-kind={s.kind}
-      className="overflow-hidden rounded-2xl bg-card squircle"
+      className="overflow-hidden rounded-lg border border-separator bg-surface"
     >
       <SwipeActions
         label={`Actions : ${title}`}
@@ -61,7 +66,7 @@ export function SuggestionCard({
           { label: "Ignorer", icon: X, destructive: true, onSelect: () => setSheet("dismiss") },
         ]}
       >
-        <div className="flex flex-col gap-2 bg-card p-4">
+        <div className="flex flex-col gap-2 bg-surface p-4">
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-footnote text-muted-foreground">
             <span className={cn("size-2.5 rounded-full", DOT[s.priority])} aria-hidden="true" />
             <span className="sr-only">{PRIORITY_LABELS[s.priority]}.</span>
@@ -77,7 +82,7 @@ export function SuggestionCard({
                 <span>{date}</span>
               </>
             ) : null}
-            {s.status === "new" ? <Badge variant="live">Nouveau</Badge> : null}
+            {s.status === "new" ? <Badge>Nouveau</Badge> : null}
           </p>
           <h3 className="text-headline">{title}</h3>
           <p className="text-subheadline text-label-2">
@@ -99,7 +104,7 @@ export function SuggestionCard({
                 <Link
                   href={sourceHref(source)}
                   {...(isExternal(source) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="inline-flex max-w-72 items-center gap-1 rounded-full bg-fill px-3 py-1 text-footnote text-accent-text hover:underline pointer-coarse:py-2"
+                  className="inline-flex max-w-72 items-center gap-1 rounded-md border border-separator px-2 py-0.5 text-footnote text-label underline-offset-2 hover:bg-fill hover:underline pointer-coarse:py-2"
                 >
                   <span className="truncate">{source.label}</span>
                   {isExternal(source) ? (
@@ -114,19 +119,15 @@ export function SuggestionCard({
               Reportée : revient {relativeDay(snoozed.slice(0, 10), today).toLowerCase()}.
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2 pt-1">
-            <Button size="sm" onClick={() => actions.write(s)}>
+          <div className="flex items-center gap-2 pt-1">
+            <Button size="sm" variant="secondary" onClick={() => actions.write(s)}>
               <PenLine aria-hidden="true" /> Rédiger
             </Button>
-            <Button size="sm" variant="secondary" onClick={() => actions.plan(s)}>
-              <CalendarPlus aria-hidden="true" /> Planifier
-            </Button>
-            <Button size="sm" variant="secondary" onClick={() => setSheet("snooze")}>
-              <Clock aria-hidden="true" /> Plus tard
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setSheet("dismiss")}>
-              <X aria-hidden="true" /> Ignorer
-            </Button>
+            <SuggestionMenu
+              onPlan={() => actions.plan(s)}
+              onSnooze={() => setSheet("snooze")}
+              onDismiss={() => setSheet("dismiss")}
+            />
           </div>
         </div>
       </SwipeActions>

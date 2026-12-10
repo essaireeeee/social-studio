@@ -37,7 +37,7 @@ export function SignatureList({
           <li
             key={signature.id}
             aria-label={signature.name}
-            className="flex flex-col gap-2 rounded-xl bg-card p-3 squircle"
+            className="flex flex-col gap-2 rounded-lg border border-separator bg-surface p-3"
           >
             <div className="flex flex-wrap items-center gap-3">
               <OrderButtons
@@ -64,7 +64,7 @@ export function SignatureList({
                     repository &&
                     void repository.signatures.put({ ...signature, enabled: !signature.enabled })
                   }
-                  className="size-4 accent-[var(--accent)]"
+                  className="size-4 accent-[var(--label)]"
                 />
                 Active
               </label>

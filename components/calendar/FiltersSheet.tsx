@@ -112,10 +112,13 @@ export function FiltersSheet({
           </Picker>
         </label>
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => onChange(EMPTY_FILTERS)}>
+          {/* Les filtres s'appliquent tout de suite : « Terminé » ferme, rien n'est plein. */}
+          <Button variant="ghost" onClick={() => onChange(EMPTY_FILTERS)}>
             Tout effacer
           </Button>
-          <Button onClick={onClose}>Terminé</Button>
+          <Button variant="secondary" onClick={onClose}>
+            Terminé
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

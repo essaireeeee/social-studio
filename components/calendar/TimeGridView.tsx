@@ -57,7 +57,7 @@ export function TimeGridView({
   }, [focusDay]);
 
   return (
-    <div className="overflow-hidden rounded-xl bg-surface squircle">
+    <div className="overflow-hidden rounded-lg border border-separator bg-surface">
       <div
         ref={scroller}
         className={cn(
@@ -98,7 +98,7 @@ export function TimeGridView({
                   <span
                     className={cn(
                       "flex size-7 items-center justify-center rounded-full text-headline tabular-nums",
-                      day === today && "bg-accent text-accent-foreground",
+                      day === today && "bg-label font-semibold text-bg",
                     )}
                   >
                     {Number(day.slice(8))}

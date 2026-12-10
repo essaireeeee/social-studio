@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,6 +29,7 @@ export function InstagramImportModal({
   const [tab, setTab] = useState<"text" | "file">("text");
   const [text, setText] = useState("");
   const [url, setUrl] = useState("");
+  const dateId = useId();
   const [date, setDate] = useState("");
   const [posts, setPosts] = useState<InstagramPost[] | null>(null);
   const [error, setError] = useState<string>();
@@ -103,10 +105,10 @@ export function InstagramImportModal({
                   <span className="text-danger">Le lien doit commencer par https://.</span>
                 ) : null}
               </label>
-              <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-                Date de publication (facultatif)
-                <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-              </label>
+              <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+                <label htmlFor={dateId}>Date de publication (facultatif)</label>
+                <DateField id={dateId} value={date} onChange={(e) => setDate(e.target.value)} />
+              </div>
             </div>
             <Button
               className="self-end"

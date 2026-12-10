@@ -44,7 +44,11 @@ export function MonthView({
   const selectedEntries = byDay.get(selected) ?? [];
   return (
     <div className="flex flex-col gap-4">
-      <div role="grid" aria-label="Mois" className="overflow-hidden rounded-xl bg-surface squircle">
+      <div
+        role="grid"
+        aria-label="Mois"
+        className="overflow-hidden rounded-lg border border-separator bg-surface"
+      >
         <div role="row" className="grid grid-cols-7 border-b-[0.5px] border-separator">
           {WEEKDAYS.map((day, i) => (
             <div
@@ -87,9 +91,12 @@ export function MonthView({
                     aria-label={`${relativeDay(day, today)}, ${entries.length} élément${entries.length > 1 ? "s" : ""}`}
                     className={cn(
                       "mx-auto flex size-7 cursor-pointer items-center justify-center rounded-full text-subheadline tabular-nums md:mx-0",
-                      isToday && "border-2 border-accent-text font-semibold text-accent-text",
-                      day === selected && !isToday && "bg-label text-bg",
-                      day === selected && isToday && "bg-accent text-accent-foreground",
+                      // Aujourd'hui : pastille pleine neutre ; jour choisi : fond gris.
+                      isToday && "bg-label font-semibold text-bg",
+                      day === selected && !isToday && "bg-fill font-semibold",
+                      day === selected &&
+                        isToday &&
+                        "ring-2 ring-label-2 ring-offset-1 ring-offset-surface",
                       !sameMonth(day, anchor) && day !== selected && "text-muted-foreground",
                     )}
                   >
@@ -151,7 +158,7 @@ export function MonthView({
         <h2 className="px-4 text-footnote tracking-wide text-muted-foreground uppercase">
           {relativeDay(selected, today)}
         </h2>
-        <div className="flex flex-col rounded-xl bg-surface p-1 squircle">
+        <div className="flex flex-col rounded-lg border border-separator bg-surface p-1">
           {selectedEntries.length === 0 ? (
             <p className="px-3 py-3 text-subheadline text-muted-foreground">
               Rien de prévu ce jour-là.
@@ -171,7 +178,7 @@ export function MonthView({
           <button
             type="button"
             onClick={() => onCreate(selected)}
-            className="min-h-11 cursor-pointer rounded-lg px-3 text-left text-body text-accent-text hover:bg-fill/60"
+            className="min-h-11 cursor-pointer rounded-md px-3 text-left text-body text-label underline-offset-2 hover:bg-fill/60 hover:underline"
           >
             Ajouter un élément ce jour-là
           </button>

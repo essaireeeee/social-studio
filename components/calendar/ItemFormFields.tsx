@@ -1,7 +1,8 @@
 "use client";
 
+import { useId } from "react";
 import { Chip } from "@/components/ui/chip";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { Picker, TimeField } from "@/components/ui/picker";
 import { Segmented } from "@/components/ui/segmented";
 import { Switch } from "@/components/ui/switch";
@@ -21,17 +22,19 @@ export function ScheduleFields({
   errors,
   set,
 }: FieldsProps & { errors: Record<string, string> }) {
+  const dayId = useId();
   return values.status !== "to_confirm" ? (
     <div className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1 text-footnote text-muted-foreground">
-        Date
-        <Input
-          type="date"
+      {/* Libellé à part : le bouton du calendrier ne doit pas entrer dans le nom du champ. */}
+      <div className="flex flex-col gap-1 text-footnote text-muted-foreground">
+        <label htmlFor={dayId}>Date</label>
+        <DateField
+          id={dayId}
           value={values.day}
           onChange={(e) => set({ day: e.target.value })}
           aria-invalid={Boolean(errors.day)}
         />
-      </label>
+      </div>
       {values.allDay ? null : (
         <label className="flex flex-col gap-1 text-footnote text-muted-foreground">
           Heure

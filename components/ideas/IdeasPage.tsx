@@ -102,7 +102,10 @@ export function IdeasPage() {
           {view?.lastPublication && now
             ? `Dernière publication enregistrée : ${daysAgo(daysBetween(dayOf(view.lastPublication, tz), todayKey(now, tz)))}.`
             : "Aucune publication enregistrée."}{" "}
-          <Link href="/library?import=instagram" className="text-accent-text hover:underline">
+          <Link
+            href="/library?import=instagram"
+            className="text-label underline underline-offset-2 hover:opacity-70"
+          >
             Importer mes derniers posts
           </Link>
         </p>
@@ -119,7 +122,7 @@ export function IdeasPage() {
         ) : null}
       </div>
       {!view || !lists || !today ? (
-        <Skeleton className="h-48 rounded-2xl" />
+        <Skeleton className="h-48 rounded-lg" />
       ) : !view.realData ? (
         <EmptyState
           icon={Lightbulb}

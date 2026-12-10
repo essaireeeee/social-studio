@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SheetActions } from "@/components/ui/sheet-actions";
 import { Chip } from "@/components/ui/chip";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 import { Picker, TimeField } from "@/components/ui/picker";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,6 +47,7 @@ export function PlanSheet({
   const [custom, setCustom] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string>();
+  const dateId = useId();
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
@@ -98,10 +100,10 @@ export function PlanSheet({
             <Input value={title} onChange={(e) => setTitle(e.target.value)} />
           </label>
           <div className="flex flex-wrap gap-3">
-            <label className="flex flex-col gap-1 text-footnote text-muted-foreground">
-              Date
-              <Input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
-            </label>
+            <div className="flex flex-col gap-1 text-footnote text-muted-foreground">
+              <label htmlFor={dateId}>Date</label>
+              <DateField id={dateId} value={day} onChange={(e) => setDay(e.target.value)} />
+            </div>
             <label className="flex flex-col gap-1 text-footnote text-muted-foreground">
               Heure
               <TimeField value={time} onChange={(e) => setTime(e.target.value)} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormField, describedBy } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
+import { TypedInput } from "@/components/ui/date-field";
 import type { EventFormErrors, EventFormValues } from "@/lib/events/form";
 
 type InfoKey = "name" | "number" | "date" | "city" | "venue" | "address" | "ticketingUrl";
@@ -18,7 +18,7 @@ export function EventInfoFields({ values, errors, update }: EventInfoFieldsProps
     const id = `event-${key}`;
     return (
       <FormField id={id} label={label} hint={options.hint} error={errors[key]}>
-        <Input
+        <TypedInput
           id={id}
           type={options.type}
           inputMode={key === "number" ? "numeric" : undefined}

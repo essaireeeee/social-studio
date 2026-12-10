@@ -97,7 +97,7 @@ export function BroadcastersEditor(props: BroadcastersEditorProps) {
           type="checkbox"
           checked={props.confirmed}
           onChange={(e) => props.onConfirmed(e.target.checked)}
-          className="mt-0.5 size-4 accent-[var(--accent)]"
+          className="mt-0.5 size-4 accent-[var(--label)]"
         />
         <span>
           Horaires confirmés

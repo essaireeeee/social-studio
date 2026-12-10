@@ -2,6 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 import { eventLabelOf } from "@/lib/generation/native/context";
 import {
@@ -63,8 +64,7 @@ export function FightHistoryTable({ rows, events, errors, onChange }: FightHisto
                 return (
                   <tr key={row.key} className="border-t border-border align-top">
                     <td className={cell}>
-                      <Input
-                        type="date"
+                      <DateField
                         aria-label={`Date du combat ${n}`}
                         aria-invalid={Boolean(errors[`fight-${i}-date`]) || undefined}
                         value={row.date}

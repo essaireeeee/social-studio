@@ -2,9 +2,10 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 import { useRepository } from "@/hooks/useRepository";
 import { dayOf, todayKey } from "@/lib/calendar/time";
@@ -46,6 +47,7 @@ export function EngagementSheet({
     emptyEngagementForm(todayKey(new Date(), timeZone)),
   );
   const [errors, setErrors] = useState<ReturnType<typeof engagementFormErrors>>({});
+  const dateId = useId();
   const [busy, setBusy] = useState(false);
   const set = (key: keyof EngagementForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -90,11 +92,11 @@ export function EngagementSheet({
               {errors[metric] ? <span className="text-danger">{errors[metric]}</span> : null}
             </label>
           ))}
-          <label className="flex flex-col gap-1 text-footnote text-muted-foreground">
-            Date du relevé
-            <Input type="date" value={form.day} onChange={set("day")} />
+          <div className="flex flex-col gap-1 text-footnote text-muted-foreground">
+            <label htmlFor={dateId}>Date du relevé</label>
+            <DateField id={dateId} value={form.day} onChange={set("day")} />
             {errors.day ? <span className="text-danger">{errors.day}</span> : null}
-          </label>
+          </div>
         </div>
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>

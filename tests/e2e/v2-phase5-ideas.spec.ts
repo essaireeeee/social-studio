@@ -132,9 +132,18 @@ test("événement dans 12 jours, combattant sans post depuis 40 jours : fighter_
   await waitForReady(page);
   await expect(page.getByRole("list", { name: "Idées du jour" })).toContainText("Jean Dupont");
 
-  // Rédiger : Studio pré-rempli, la suggestion est acceptée.
+  // Refonte R6 : une action visible par carte (Rédiger, contour neutre), le reste dans le menu.
   await page.goto("/ideas");
   await waitForReady(page);
+  const buttons = card(page, "fighter_spotlight").getByRole("button");
+  await expect(buttons).toHaveCount(2);
+  await expect(buttons.first()).toHaveAccessibleName("Rédiger");
+  await expect(buttons.last()).toHaveAccessibleName("Plus d'actions");
+  await buttons.last().click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Planifier", "Plus tard…", "Ignorer…"]);
+  await page.keyboard.press("Escape");
+
+  // Rédiger : Studio pré-rempli, la suggestion est acceptée.
   await card(page, "fighter_spotlight").getByRole("button", { name: "Rédiger" }).click();
   await expect(page).toHaveURL(/\/studio$/);
   await expect(page.getByLabel("Combattant", { exact: true })).toHaveValue("Jean Dupont");
@@ -147,8 +156,9 @@ test("Planifier puis Ignorer ; une idée ignorée ne revient pas le lendemain", 
   await seed(page);
   await page.goto("/ideas");
   await waitForReady(page);
-  // Planifier : élément « idée » du calendrier à la date suggérée.
-  await card(page, "upcoming_event").getByRole("button", { name: "Planifier" }).click();
+  // Planifier (menu « Plus d'actions » depuis R6) : élément « idée » du calendrier à la date suggérée.
+  await card(page, "upcoming_event").getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("menuitem", { name: "Planifier" }).click();
   await expect(page.getByText(/Idée ajoutée au calendrier : aujourd'hui\./)).toBeVisible();
   await expect(card(page, "upcoming_event")).toHaveCount(0);
   const data = JSON.parse(await idbDump(page)) as {
@@ -164,7 +174,8 @@ test("Planifier puis Ignorer ; une idée ignorée ne revient pas le lendemain", 
 
   // Ignorer, avec un motif.
   const spotlight = card(page, "fighter_spotlight");
-  await spotlight.getByRole("button", { name: "Ignorer" }).click();
+  await spotlight.getByRole("button", { name: "Plus d'actions" }).click();
+  await page.getByRole("menuitem", { name: "Ignorer" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Pas pertinent" }).click();
   await expect(spotlight).toHaveCount(0);
 

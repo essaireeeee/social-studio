@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DateField } from "@/components/ui/date-field";
 import { getCategoriesByMode } from "@/lib/categories/registry";
 import { eventLabelOf } from "@/lib/generation/native/context";
 import { SOURCE_LABELS, STATUS_LABELS } from "@/lib/library/labels";
@@ -116,15 +116,13 @@ export function LibraryFilters({
         </select>
       </Field>
       <Field label="Du">
-        <Input
-          type="date"
+        <DateField
           value={value(filters.dateFrom)}
           onChange={(e) => onChange({ dateFrom: pick(e.target.value) })}
         />
       </Field>
       <Field label="Au">
-        <Input
-          type="date"
+        <DateField
           value={value(filters.dateTo)}
           onChange={(e) => onChange({ dateTo: pick(e.target.value) })}
         />

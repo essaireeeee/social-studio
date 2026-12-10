@@ -25,7 +25,7 @@ export function ModeChecks({
               onChange={(e) =>
                 onChange(e.target.checked ? [...value, mode] : value.filter((m) => m !== mode))
               }
-              className="size-4 accent-[var(--accent)]"
+              className="size-4 accent-[var(--label)]"
             />
             {MODE_LABELS[mode]}
           </label>

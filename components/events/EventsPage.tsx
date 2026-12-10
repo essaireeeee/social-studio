@@ -59,7 +59,7 @@ export function EventsPage() {
           <section
             aria-label="Fiche"
             className={cn(
-              "min-w-0 rounded-xl bg-card p-4 squircle sm:p-5",
+              "min-w-0 rounded-lg border border-separator bg-surface p-4 sm:p-5",
               !showDetail && "hidden lg:block",
             )}
           >

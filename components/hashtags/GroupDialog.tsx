@@ -95,7 +95,7 @@ export function GroupDialog({ group, onClose }: { group?: HashtagGroup; onClose:
               type="checkbox"
               checked={values.defaultOn}
               onChange={(e) => setValues((v) => ({ ...v, defaultOn: e.target.checked }))}
-              className="size-4 accent-[var(--accent)]"
+              className="size-4 accent-[var(--label)]"
             />
             Coché par défaut dans le Studio
           </label>

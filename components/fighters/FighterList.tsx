@@ -88,7 +88,7 @@ export function FighterList(props: FighterListProps) {
                 className={cn(
                   "flex w-full cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-left",
                   f.id === props.selectedId
-                    ? "border-accent bg-accent/10"
+                    ? "border-separator bg-fill"
                     : "border-transparent hover:bg-fill",
                 )}
               >

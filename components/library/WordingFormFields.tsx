@@ -2,6 +2,7 @@
 
 import { MultiFighterField } from "@/components/forms/fields/MultiFighterField";
 import { FormField } from "@/components/ui/form-field";
+import { DateField } from "@/components/ui/date-field";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
 import { Textarea } from "@/components/ui/textarea";
@@ -56,9 +57,8 @@ export function WordingFormFields({ values, update, errors, data }: WordingFormF
         </select>
       </FormField>
       <FormField id="wf-date" label="Date de publication" error={errors.date}>
-        <Input
+        <DateField
           id="wf-date"
-          type="date"
           value={values.date}
           aria-invalid={Boolean(errors.date) || undefined}
           onChange={(e) => update({ date: e.target.value })}

@@ -1,7 +1,7 @@
 "use client";
 
 import { FormField, describedBy } from "@/components/ui/form-field";
-import { Input } from "@/components/ui/input";
+import { TypedInput } from "@/components/ui/date-field";
 import { Textarea } from "@/components/ui/textarea";
 import type { FighterFormErrors, FighterFormValues } from "@/lib/fighters/form";
 
@@ -19,7 +19,7 @@ export function FighterFields({ values, errors, update }: FighterFieldsProps) {
     const id = `fighter-${key}`;
     return (
       <FormField id={id} label={label} hint={options.hint} error={errors[key]}>
-        <Input
+        <TypedInput
           id={id}
           type={options.type}
           inputMode={["wins", "losses", "draws", "nc"].includes(key) ? "numeric" : undefined}
@@ -61,12 +61,12 @@ export function FighterFields({ values, errors, update }: FighterFieldsProps) {
         <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Palmarès
         </legend>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
           {text("wins", "Victoires")}
           {text("losses", "Défaites")}
           {text("draws", "Nuls")}
           {text("nc", "Sans décision")}
-          {text("recordAsOf", "Exact au", { type: "date" })}
+          <div className="col-span-2">{text("recordAsOf", "Exact au", { type: "date" })}</div>
         </div>
         <p className="text-xs text-muted-foreground">
           Toujours daté. Les moteurs ne l&apos;utilisent que si « Utiliser le palmarès » est coché

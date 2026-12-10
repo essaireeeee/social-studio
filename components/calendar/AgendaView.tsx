@@ -5,6 +5,7 @@ import { STATUS_LABELS } from "@/lib/calendar/items";
 import type { DayKey } from "@/lib/calendar/time";
 import type { AgendaGroup, CalendarEntry } from "@/lib/calendar/views";
 import type { CalendarItem } from "@/types/v2";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Droppable } from "./Droppable";
 import { EntryButton, type KeyMove } from "./EntryButton";
@@ -40,7 +41,7 @@ export function AgendaView({
           >
             À planifier · {toPlan.length}
           </h2>
-          <ul className="flex flex-col rounded-xl bg-surface p-1 squircle">
+          <ul className="flex flex-col rounded-lg border border-separator bg-surface p-1">
             {toPlan.map((item) => (
               <li key={item.id}>
                 <button
@@ -66,13 +67,9 @@ export function AgendaView({
           title="Rien de prévu sur cette période"
           description="Planifiez un wording depuis le Studio, ou ajoutez une idée ou un rappel."
           action={
-            <button
-              type="button"
-              onClick={() => onCreate()}
-              className="cursor-pointer text-body text-accent-text"
-            >
+            <Button variant="secondary" size="sm" onClick={() => onCreate()}>
               Ajouter un élément
-            </button>
+            </Button>
           }
         />
       ) : (
@@ -90,7 +87,7 @@ export function AgendaView({
             </h2>
             <Droppable
               id={`day:${group.day}`}
-              className="flex flex-col rounded-xl bg-surface p-1 squircle"
+              className="flex flex-col rounded-lg border border-separator bg-surface p-1"
             >
               {group.entries.map((entry) => (
                 <EntryButton
