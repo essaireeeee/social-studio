@@ -4,8 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { copyText } from "@/components/editor/VariantActions";
 import { RecordSheet } from "@/components/layout/RecordSheet";
-import { Button } from "@/components/ui/button";
 import { useLibraryData } from "@/hooks/useLibraryData";
+import { useMedia } from "@/hooks/useMedia";
 import { useRepository } from "@/hooks/useRepository";
 import { plural } from "@/lib/format";
 import { toggleReference } from "@/lib/library/actions";
@@ -25,7 +25,9 @@ import { InstagramImportModal } from "./import/InstagramImportModal";
 import { TableImportModal } from "./import/TableImportModal";
 import { DeleteWordingDialog } from "./DeleteWordingDialog";
 import { EngagementSheet } from "./EngagementSheet";
+import { LibraryEmpty } from "./LibraryEmpty";
 import { LibraryFilters } from "./LibraryFilters";
+import { LibraryTable } from "./LibraryTable";
 import { LibraryToolbar, type ImportKind } from "./LibraryToolbar";
 import { WordingForm } from "./WordingForm";
 import type { WordingAction } from "./WordingMenu";
@@ -36,6 +38,9 @@ import { Fab } from "@/components/ui/fab";
 type FormState = { kind: "create" } | { kind: "edit" | "duplicate"; wording: Wording };
 
 const IMPORT_KINDS: readonly ImportKind[] = ["bulk", "table", "instagram"];
+
+/** La table (tri, sélection, actions groupées) remplace la liste à partir de 1 280 px. */
+const WIDE_QUERY = "(min-width: 1280px)";
 
 const FORM_TITLES = {
   create: "Ajouter une publication",
@@ -50,6 +55,7 @@ export function LibraryPage() {
   const view = useLibraryStore((s) => s.view);
   const sort = useLibraryStore((s) => s.sort);
   const mode = useStudioStore((s) => s.mode);
+  const wide = useMedia(WIDE_QUERY);
   const [filters, setFilters] = useState<Filters>({});
   const [text, setText] = useState("");
   const search = useDeferredValue(text);
@@ -80,6 +86,7 @@ export function LibraryPage() {
     () => (index ? queryLibrary(index, { ...filters, text: search }, sort).wordings : []),
     [index, filters, search, sort],
   );
+  const queryKey = JSON.stringify([filters, search]);
   const tags = useMemo(() => libraryTags(wordings ?? []), [wordings]);
   const demos = wordings?.filter((w) => w.isDemo).length ?? 0;
   const activeFilters = Object.entries(filters).filter(([key, value]) =>
@@ -159,41 +166,28 @@ export function LibraryPage() {
               ? ` · ${plural(demos, "exemple fictif masqué", "exemples fictifs masqués")}`
               : ""}
           </p>
-          {results.length > 0 ? (
+          {results.length === 0 ? (
+            <LibraryEmpty
+              total={data.wordings.length}
+              demos={demos}
+              includeDemo={filters.includeDemo === true}
+              onShowDemos={() => setFilters((f) => ({ ...f, includeDemo: true }))}
+              onReset={reset}
+            />
+          ) : wide && view === "list" ? (
+            <LibraryTable
+              wordings={results}
+              queryKey={queryKey}
+              baseSort={sort}
+              data={data}
+              onAction={(a, w) => void onAction(a, w)}
+            />
+          ) : (
             <WordingResults
               wordings={results}
               view={view}
               onAction={(a, w) => void onAction(a, w)}
             />
-          ) : (
-            <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border p-10 text-center text-13 text-muted-foreground">
-              {data.wordings.length === 0 ? (
-                <p>
-                  La bibliothèque est vide. Ajoutez une publication ou importez celles déjà
-                  publiées.
-                </p>
-              ) : demos === data.wordings.length && !filters.includeDemo ? (
-                <>
-                  <p>
-                    La bibliothèque ne contient que des exemples fictifs. Importez les publications
-                    officielles de HEXAGONE MMA pour construire son ADN éditorial.
-                  </p>
-                  <Button
-                    variant="secondary"
-                    onClick={() => setFilters((f) => ({ ...f, includeDemo: true }))}
-                  >
-                    Afficher les exemples fictifs
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <p>Aucune publication ne correspond à la recherche.</p>
-                  <Button variant="secondary" onClick={reset}>
-                    Réinitialiser les filtres
-                  </Button>
-                </>
-              )}
-            </div>
           )}
         </>
       )}

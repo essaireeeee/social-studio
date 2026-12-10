@@ -8,7 +8,7 @@ import { useHistoryData } from "@/hooks/useHistoryData";
 import { useRepository } from "@/hooks/useRepository";
 import { getCategory } from "@/lib/categories/registry";
 import { formatDateTime } from "@/lib/format";
-import { finalTextOf, pendingReferences } from "@/lib/history/history";
+import { finalTextOf, pendingReferences, referenceEntryOf } from "@/lib/history/history";
 import { MODE_LABELS } from "@/lib/shell/mode";
 import { saveToLibrary } from "@/lib/studio/actions";
 import { toast } from "@/stores/toast.store";
@@ -29,11 +29,7 @@ export function ValidatedPage() {
     if (!repository) return;
     setBusy(generation.id);
     try {
-      await saveToLibrary(repository, generation, {
-        text: finalTextOf(generation),
-        status: generation.status === "published" ? "published" : "validated",
-        date: generation.publishedAt,
-      });
+      await saveToLibrary(repository, generation, referenceEntryOf(generation));
       toast("Ajoutée comme référence de style", "success");
     } catch (error) {
       toast(error instanceof Error ? error.message : "Ajout impossible.", "danger");
@@ -52,7 +48,7 @@ export function ValidatedPage() {
         </p>
       </header>
       {!data ? (
-        <div className="h-24 animate-pulse rounded-xl bg-card squircle" aria-busy="true" />
+        <div className="h-24 animate-pulse rounded-lg bg-fill" aria-busy="true" />
       ) : pending.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border p-10 text-center text-13 text-muted-foreground">
           Aucune publication validée en attente.
@@ -60,7 +56,10 @@ export function ValidatedPage() {
       ) : (
         <ul className="flex flex-col gap-3" aria-label="Publications en attente">
           {pending.map((g) => (
-            <li key={g.id} className="flex flex-col gap-2 rounded-xl bg-card p-4 squircle">
+            <li
+              key={g.id}
+              className="flex flex-col gap-2 rounded-lg border border-separator bg-surface p-4"
+            >
               <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <GenerationStatusBadge status={g.status} />
                 <span>{MODE_LABELS[g.brief.mode]}</span>
@@ -70,6 +69,7 @@ export function ValidatedPage() {
               <p className="text-13 whitespace-pre-wrap">{finalTextOf(g)}</p>
               <Button
                 size="sm"
+                variant="secondary"
                 className="self-start"
                 loading={busy === g.id}
                 onClick={() => void add(g)}

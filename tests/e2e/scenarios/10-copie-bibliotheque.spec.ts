@@ -29,7 +29,7 @@ test("10. Copie et enregistrement d'un wording dans la bibliothèque", async ({ 
   await page.goto("/library");
   await waitForReady(page);
   await expect(page.getByTestId("library-count")).toHaveText(/^1 publication sur 7/);
-  await expect(page.getByRole("list", { name: "Publications de la bibliothèque" })).toContainText(
+  await expect(page.getByRole("table", { name: "Publications de la bibliothèque" })).toContainText(
     "Karim Fictif",
   );
 });

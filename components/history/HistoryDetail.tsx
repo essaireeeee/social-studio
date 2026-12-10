@@ -68,7 +68,9 @@ export function HistoryDetail({
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <GenerationStatusBadge status={generation.status} />
           {planned.get(generation.id) ? (
-            <span className="text-footnote text-accent-text">{planned.get(generation.id)}</span>
+            <span className="text-footnote text-muted-foreground">
+              {planned.get(generation.id)}
+            </span>
           ) : null}
         </div>
       </div>

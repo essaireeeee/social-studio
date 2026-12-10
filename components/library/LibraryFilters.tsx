@@ -54,7 +54,7 @@ export function LibraryFilters({
       id="library-filters"
       aria-label="Filtres"
       className={cn(
-        "grid-cols-2 gap-3 rounded-xl bg-card p-3 squircle sm:grid-cols-3 lg:grid lg:grid-cols-6",
+        "grid-cols-2 gap-3 rounded-lg border border-separator bg-surface p-3 sm:grid-cols-3 lg:grid lg:grid-cols-6",
         open ? "grid" : "hidden",
       )}
     >
@@ -188,7 +188,7 @@ export function LibraryFilters({
           type="checkbox"
           checked={Boolean(filters.includeDemo)}
           onChange={(e) => onChange({ includeDemo: e.target.checked })}
-          className="size-4 accent-[var(--accent)]"
+          className="size-4 accent-[var(--label)]"
         />
         Inclure les exemples fictifs
       </label>

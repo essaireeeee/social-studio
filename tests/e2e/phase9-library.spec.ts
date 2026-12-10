@@ -99,7 +99,10 @@ test("import CSV : correspondance des colonnes, accents préservés", async ({ p
 
   await page.getByRole("searchbox").fill("« soirée inoubliable »");
   await expect(count(page)).toHaveText(/^1 publication sur/);
-  await page.getByRole("listitem").getByRole("button").first().click();
+  await page
+    .getByRole("table", { name: "Publications de la bibliothèque" })
+    .getByRole("button", { name: /soirée inoubliable/ })
+    .click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toContainText(
     "🙏 Merci à tous pour cette soirée inoubliable à Besançon. Ça restera gravé !",
@@ -138,7 +141,7 @@ test("export Instagram avec mojibake : emojis restaurés, aperçu avant import",
   await dialog.getByRole("button", { name: /Continuer/ }).click();
   await dialog.getByRole("button", { name: "Importer 3 publications" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("list", { name: "Publications de la bibliothèque" })).toContainText(
+  await expect(page.getByRole("table", { name: "Publications de la bibliothèque" })).toContainText(
     "🎙️ Interview d'Ana Exemple",
   );
 
@@ -173,7 +176,7 @@ test("ajout manuel : catégorie proposée, doublon bloqué avant enregistrement"
   // Actions : référence de style, suppression confirmée.
   await page.getByRole("button", { name: "Actions de la publication" }).click();
   await page.getByRole("menuitemcheckbox", { name: /Référence de style/ }).click();
-  await expect(page.getByRole("listitem").getByText("Hors références")).toBeVisible();
+  await expect(page.getByRole("row").getByText("Hors références")).toBeVisible();
   await page.getByRole("button", { name: "Actions de la publication" }).click();
   await page.getByRole("menuitem", { name: "Supprimer…" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Supprimer" }).click();
@@ -203,11 +206,14 @@ test("5 000 publications : rendu virtuel, recherche, vue mémorisée", async ({ 
   await waitForReady(page);
   await expect(count(page)).toHaveText("5000 publications sur 5006 · 6 exemples fictifs masqués");
 
-  const items = page.getByRole("listitem");
-  expect(await items.count()).toBeLessThan(60);
+  // Sur ordinateur, la vue Liste est une table virtualisée (refonte R5) : en-tête + lignes visibles.
+  const table = page.getByRole("table", { name: "Publications de la bibliothèque" });
+  await expect(table).toHaveAttribute("aria-rowcount", "5001");
+  const rows = table.getByRole("row");
+  expect(await rows.count()).toBeLessThan(60);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(items.last()).toHaveAttribute("aria-posinset", "5000");
-  expect(await items.count()).toBeLessThan(60);
+  await expect(rows.last()).toHaveAttribute("aria-rowindex", "5001");
+  expect(await rows.count()).toBeLessThan(60);
 
   const started = Date.now();
   await page.getByRole("searchbox").fill('"combat 4321"');

@@ -10,6 +10,7 @@ import { normalizeText } from "@/lib/editorial/text-utils";
 import { detectDuplicates, type DedupeItem, type Duplicate } from "@/lib/import/dedupe";
 import type { Fighter, Wording } from "@/types/domain";
 import { inputFromForm, type WordingFormValues } from "./form";
+import { planReferences, type ReferencePlan } from "./selection";
 
 /** Doublon exact ou très proche d'une publication de la bibliothèque (hors fiche modifiée). */
 export async function checkDuplicate(
@@ -77,4 +78,24 @@ export async function toggleReference(
 
 export async function deleteWording(repository: DataRepository, id: string): Promise<void> {
   await repository.wordings.delete(id);
+}
+
+/** Référence de style pour toute une sélection (exemples fictifs écartés, voir `planReferences`). */
+export async function setReferences(
+  repository: DataRepository,
+  selection: readonly Wording[],
+  value: boolean,
+  now: Date = new Date(),
+): Promise<ReferencePlan> {
+  const plan = planReferences(selection, value, now);
+  if (plan.changed.length > 0) await repository.wordings.bulkPut(plan.changed);
+  return plan;
+}
+
+/** Suppression groupée, après confirmation dans l'interface. */
+export async function deleteWordings(
+  repository: DataRepository,
+  ids: readonly string[],
+): Promise<void> {
+  for (const id of ids) await repository.wordings.delete(id);
 }

@@ -31,7 +31,7 @@ export function WordingRow({ wording, position, total, style, onAction }: Wordin
       aria-setsize={total}
       aria-posinset={position}
       style={style}
-      className="absolute inset-x-0 border-b-[0.5px] border-separator"
+      className="absolute inset-x-0 border-b border-separator last:border-b-0"
     >
       <SwipeActions
         className="h-full"
@@ -48,10 +48,7 @@ export function WordingRow({ wording, position, total, style, onAction }: Wordin
           },
         ]}
       >
-        <div className="flex h-full items-center gap-3 bg-card px-3">
-          <span aria-hidden="true" className="w-6 shrink-0 text-center text-base">
-            {category?.emoji}
-          </span>
+        <div className="flex h-full items-center gap-3 bg-surface px-3">
           <button
             type="button"
             onClick={() => onAction("consult", wording)}

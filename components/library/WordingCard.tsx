@@ -28,10 +28,9 @@ export function WordingCard({ wording, position, total, style, onAction }: Wordi
       aria-posinset={position}
       aria-label={category?.label ?? "Publication"}
       style={style}
-      className="absolute flex flex-col gap-2 overflow-hidden rounded-xl bg-card p-3 squircle"
+      className="absolute flex flex-col gap-2 overflow-hidden rounded-lg border border-separator bg-surface p-3"
     >
       <div className="flex items-center gap-1.5">
-        <span aria-hidden="true">{category?.emoji}</span>
         <span className="min-w-0 flex-1 truncate text-xs font-medium">
           {category?.label ?? "Sans catégorie"}
         </span>

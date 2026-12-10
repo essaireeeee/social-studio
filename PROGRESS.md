@@ -31,6 +31,36 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
 - `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
 
+## Refonte R5 : Bibliothèque et Historique (10/12/2026)
+
+La Bibliothèque et l'Historique passent en tables sur ordinateur : tri par colonne, cases à cocher, actions groupées. Sur téléphone, les listes restent.
+
+### Livré
+
+Validation : typecheck, lint, format, tests unitaires, suite e2e complète (dont les 26 scénarios de recette et l'annexe B) au vert, captures `npm run screenshots` régénérées.
+
+- **Primitives** : `components/ui/table.tsx` (table de shadcn adaptée : bordures de 1 px, survol `bg-fill`) et `components/data-table/` (le `data-table.tsx` de dashboard-01, 816 lignes, découpé) : `DataTable` (en-têtes triables avec `aria-sort`, `aria-rowcount` / `aria-rowindex`, lignes d'espacement pour la virtualisation), `selectionColumn` (« Tout sélectionner », « Sélectionner : … »), `SelectCheckbox` (case native neutre, état intermédiaire), `BulkBar` (barre « Actions sur la sélection » collée au bas de l'écran), `features.ts` (tri et sélection de `@tanstack/react-table` 9.3.1, MIT ; tri `french` par `localeCompare`).
+- **Bibliothèque en table** dès 1 280 px, en vue Liste (`LibraryTable`, colonnes dans `library-columns.tsx`) : Publication, Catégorie, Date, Statut, Référence, menu d'actions. Virtualisée comme la liste (lignes de 48 px). Sans tri de colonne, l'ordre reste celui de « Trier par » ; un troisième clic sur l'en-tête y revient. Maj+clic coche une plage. La sélection se vide quand la recherche ou les filtres changent.
+- **Actions groupées de la Bibliothèque** (`LibraryBulkBar`) : « Ajouter aux références », « Retirer des références », « Exporter en CSV » (colonnes de l'import, exemples fictifs exclus), « Supprimer… » avec confirmation. Logique pure dans `lib/library/selection.ts` (`planReferences`, `referenceMessage`, `exportable`) ; écritures par `setReferences` et `deleteWordings` (`lib/library/actions.ts`). Un exemple fictif ne devient jamais une référence.
+- **Historique en table** (`HistoryTable`, `history-columns.tsx`) : tri sur Date (la plus récente d'abord par défaut), Mode, Catégorie, Plateforme, Moteur et Statut (dans l'ordre du cycle de vie : brouillon, en cours, validé, publié). Sélection sur toutes les pages. Action groupée « Ajouter comme référence » (`HistoryBulkBar`) : seules les générations validées ou publiées absentes de la bibliothèque sont versées, les autres sont comptées dans la bannière (`canAddAsReference`, `referenceEntryOf`, `bulkReferenceMessage`). `HistoryPage` découpé (`HistoryList` pour le téléphone).
+- **Restylage** : cartes et listes bordées, sans `squircle` ni emoji de catégorie ; filtres de la bibliothèque dans un panneau bordé ; cases à cocher neutres (filtres, import) ; étape d'import en cours en noir (blanc en Nuit) ; « Planifié le … » en gris ; « Ajouter comme référence » de Publications validées en bouton secondaire. `WordingMenu` et `LibraryToolbar` passent sur `ui/dropdown-menu` (nouvel élément `DropdownMenuCheckboxItem`).
+
+### Libellés et tests e2e modifiés
+
+- Sur ordinateur, « Publications de la bibliothèque » est une table et non plus une liste. Tests mis à jour : `phase9-library` (lignes `row` et `aria-rowindex` au lieu de `listitem` et `aria-posinset` pour les 5 000 publications, bouton de consultation trouvé par son texte), `scenarios/07-recherche-similaire` et `scenarios/10-copie-bibliotheque` (`getByRole("table", …)`).
+- La table de l'Historique garde son nom (« Historique des générations », désormais en `aria-label`) et un seul bouton par ligne : `phase11-data` et `v2-phase3-calendar` passent sans changement.
+- Nouveau test `tests/e2e/refonte-r5-tables.spec.ts` : tri par colonne (`aria-sort`, ordre des lignes, retour à « Trier par »), sélection simple, Maj+clic, « Tout sélectionner », références, export CSV (fichier lu), suppression confirmée, sélection vidée par la recherche ; dans l'Historique, tri par statut, « Ajouter comme référence » groupé avec génération ignorée, puis vérification dans Publications validées et la Bibliothèque.
+
+### Décisions et écarts
+
+1. **Table à partir de 1 280 px seulement.** Entre 1 024 et 1 279 px, barre latérale ouverte, sept colonnes tiennent mal : la liste reste. La vue Grille reste disponible partout.
+2. **« Trier par » gardé à côté du tri par colonne.** Il porte la pertinence de la recherche, qu'aucune colonne ne représente. Le tri par colonne s'y superpose et s'efface quand « Trier par » change.
+3. **Barre d'actions sous la table, collée au bas de l'écran** (`sticky`) plutôt qu'au-dessus : cocher une ligne ne décale pas la table sous le pointeur. Centrée sur la fenêtre (`fixed`), elle couvrait le pied de la barre latérale.
+4. **Suppression groupée confirmée** par `ActionSheet`, comme la suppression simple. Pas d'« Annuler » : la suppression simple n'en a pas non plus.
+5. **Pas d'action groupée de suppression dans l'Historique.** Elle n'existe pas à l'unité ; l'ajouter sortirait du lot.
+6. **Le tri ne change pas la pagination de l'Historique** : 50 lignes par page, triées sur l'ensemble des générations filtrées.
+7. `tests/unit/french/native-property.test.ts` (200 briefs, graine fixe) a dépassé une fois la limite de 5 s de Vitest, lancé pendant la suite e2e. Même cas que le test des retouches en R4 : limite portée à 20 s pour ce test, rien d'autre ne change.
+
 ## Refonte R4 : Studio (10/12/2026)
 
 Le Studio passe en trois panneaux sur ordinateur. Chaque variante n'affiche plus que deux actions, le reste est dans un menu. Générer devient le seul bouton plein de l'écran.

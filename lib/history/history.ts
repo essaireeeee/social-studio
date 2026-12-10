@@ -2,6 +2,7 @@
  * Historique des générations (section 16.1) et apprentissage contrôlé : rien n'entre
  * dans le corpus de style sans action explicite du CM. Logique pure.
  */
+import { plural } from "@/lib/format";
 import type { Generation, Mode, Variant } from "@/types/domain";
 
 export type GenerationStatus = Generation["status"];
@@ -57,10 +58,32 @@ export function filterHistory(
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+/** Validée ou publiée, pas encore versée dans la bibliothèque : « Ajouter comme référence » possible. */
+export const canAddAsReference = (g: Generation): boolean =>
+  (g.status === "validated" || g.status === "published") && !g.savedToLibraryId;
+
+/** Fiche de bibliothèque créée par « Ajouter comme référence » (Validées et Historique). */
+export const referenceEntryOf = (g: Generation) => ({
+  text: finalTextOf(g),
+  status: g.status === "published" ? ("published" as const) : ("validated" as const),
+  date: g.publishedAt,
+});
+
+/** Bannière de l'action groupée « Ajouter comme référence » de l'Historique. */
+export function bulkReferenceMessage(added: number, skipped: number): string {
+  if (added === 0) {
+    return "Aucune génération ajoutée : seules les validées ou publiées absentes de la bibliothèque peuvent devenir des références.";
+  }
+  const done = `${plural(added, "génération ajoutée", "générations ajoutées")} comme référence`;
+  return skipped > 0
+    ? `${done} (${plural(skipped, "ignorée", "ignorées")} : non validée ou déjà dans la bibliothèque)`
+    : done;
+}
+
 /** Générations validées ou publiées pas encore versées dans la bibliothèque. */
 export function pendingReferences(generations: readonly Generation[]): Generation[] {
   return generations
-    .filter((g) => (g.status === "validated" || g.status === "published") && !g.savedToLibraryId)
+    .filter(canAddAsReference)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 

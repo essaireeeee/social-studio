@@ -17,6 +17,9 @@ import {
   initialTextOf,
   pendingReferences,
   statusActions,
+  canAddAsReference,
+  bulkReferenceMessage,
+  referenceEntryOf,
 } from "@/lib/history/history";
 import { parseCsv } from "@/lib/import/csv";
 import { needsMapping, recordsFromTable, suggestMapping } from "@/lib/import/table";
@@ -92,6 +95,14 @@ describe("historique et apprentissage contrôlé", () => {
     expect(filterHistory(list, { status: "validated" }).map((x) => x.id)).toEqual(["old"]);
     // Seules les validées ou publiées non versées attendent « Ajouter comme référence ».
     expect(pendingReferences(list).map((x) => x.id)).toEqual(["old"]);
+    // Action groupée de l'Historique (refonte R5) : même règle, ligne par ligne.
+    expect(list.map(canAddAsReference)).toEqual([true, false, false]);
+    expect(referenceEntryOf(list[0]!)).toMatchObject({ text: finalTextOf(list[0]!) });
+    expect(bulkReferenceMessage(2, 1)).toBe(
+      "2 générations ajoutées comme référence (1 ignorée : non validée ou déjà dans la bibliothèque)",
+    );
+    expect(bulkReferenceMessage(1, 0)).toBe("1 génération ajoutée comme référence");
+    expect(bulkReferenceMessage(0, 3)).toMatch(/^Aucune génération ajoutée/);
     expect(statusActions("draft")).toEqual(["validate", "publish"]);
     expect(statusActions("published")).toEqual([]);
   });

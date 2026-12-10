@@ -57,5 +57,6 @@ describe("propriété : le moteur natif ne produit aucune faute", () => {
       }
     }
     expect(failures.slice(0, 15).join("\n\n"), `${failures.length} fautes`).toBe("");
-  });
+    // Graine fixe, environ 3 s seul : la limite large évite un échec sous la charge de la suite.
+  }, 20_000);
 });

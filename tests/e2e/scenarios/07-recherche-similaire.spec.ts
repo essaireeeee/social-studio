@@ -35,7 +35,7 @@ test("7. Recherche d'un ancien wording similaire dans la bibliothèque", async (
   await page.goto("/library");
   await waitForReady(page);
   const search = page.getByRole("searchbox");
-  const results = page.getByRole("list", { name: "Publications de la bibliothèque" });
+  const results = page.getByRole("table", { name: "Publications de la bibliothèque" });
 
   // Mots proches, sans accent ni ordre : BM25.
   await search.fill("etranglement round Ana");

@@ -11,8 +11,13 @@ import {
   SlidersHorizontal,
   Upload,
 } from "lucide-react";
-import { DropdownMenu } from "radix-ui";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
 import { SORT_LABELS, type LibrarySort } from "@/lib/library/query";
@@ -33,9 +38,6 @@ interface LibraryToolbarProps {
   onAdd: () => void;
   onImport: (kind: ImportKind) => void;
 }
-
-const itemClass =
-  "flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 outline-none data-[highlighted]:bg-fill [&_svg]:size-4 [&_svg]:text-muted-foreground";
 
 /** Recherche, tri, vue, ajout et imports. */
 export function LibraryToolbar(props: LibraryToolbarProps) {
@@ -100,33 +102,28 @@ export function LibraryToolbar(props: LibraryToolbarProps) {
           <SlidersHorizontal aria-hidden="true" />
           Filtres{props.activeFilters > 0 ? ` (${props.activeFilters})` : ""}
         </Button>
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger asChild>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
             <Button variant="secondary">
               <Upload aria-hidden="true" />
               Importer
             </Button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content
-              align="end"
-              className="z-50 min-w-60 rounded-md border border-border bg-popover p-1 text-13 shadow-float"
-            >
-              <DropdownMenu.Item className={itemClass} onSelect={() => props.onImport("bulk")}>
-                <ClipboardPaste aria-hidden="true" />
-                Coller plusieurs publications
-              </DropdownMenu.Item>
-              <DropdownMenu.Item className={itemClass} onSelect={() => props.onImport("table")}>
-                <FileSpreadsheet aria-hidden="true" />
-                Fichier CSV ou Excel
-              </DropdownMenu.Item>
-              <DropdownMenu.Item className={itemClass} onSelect={() => props.onImport("instagram")}>
-                <Camera aria-hidden="true" />
-                Publication ou export Instagram
-              </DropdownMenu.Item>
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-60">
+            <DropdownMenuItem onSelect={() => props.onImport("bulk")}>
+              <ClipboardPaste aria-hidden="true" />
+              Coller plusieurs publications
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => props.onImport("table")}>
+              <FileSpreadsheet aria-hidden="true" />
+              Fichier CSV ou Excel
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => props.onImport("instagram")}>
+              <Camera aria-hidden="true" />
+              Publication ou export Instagram
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button onClick={props.onAdd}>
           <Plus aria-hidden="true" />
           Ajouter

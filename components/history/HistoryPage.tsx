@@ -7,29 +7,21 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useHistoryData } from "@/hooks/useHistoryData";
 import { useNow } from "@/hooks/useNow";
 import { usePlannedDates } from "@/hooks/usePlannedDates";
-import { getCategory } from "@/lib/categories/registry";
-import { formatDateTime } from "@/lib/format";
 import {
-  ENGINE_LABELS,
   GENERATION_STATUSES,
   GENERATION_STATUS_LABELS,
   filterHistory,
-  finalTextOf,
   type HistoryFilters,
 } from "@/lib/history/history";
-import { PLATFORM_RULES } from "@/lib/platforms/rules";
 import { MODE_LABELS } from "@/lib/shell/mode";
 import type { GenerationStatus } from "@/lib/history/history";
 import type { Mode } from "@/types/domain";
-import { SquarePen } from "lucide-react";
-import { SwipeActions } from "@/components/ui/swipe-actions";
-import { useReopenInStudio } from "@/hooks/useReopenInStudio";
-import { GenerationStatusBadge, PlannedNote } from "./GenerationStatusBadge";
 import { HistoryDetail } from "./HistoryDetail";
+import { HistoryList } from "./HistoryList";
+import { HistoryTable } from "./HistoryTable";
 import { LargeTitle } from "@/components/layout/ScreenTitle";
 
 const PAGE = 50;
-const cell = "px-3 py-2";
 const selectClass =
   "h-11 rounded-md border border-input bg-surface px-3 text-field text-foreground lg:h-9";
 
@@ -46,7 +38,6 @@ export function HistoryPage() {
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const current = Math.min(page, pages - 1);
   const opened = data?.generations.find((g) => g.id === openId);
-  const reopenInStudio = useReopenInStudio();
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 px-4 pt-3 pb-10 sm:px-6">
@@ -109,7 +100,7 @@ export function HistoryPage() {
           aria-label="Chargement de l'historique"
         >
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-10 animate-pulse rounded-lg bg-card squircle" />
+            <div key={i} className="h-10 animate-pulse rounded-lg bg-fill" />
           ))}
         </div>
       ) : rows.length === 0 ? (
@@ -120,94 +111,19 @@ export function HistoryPage() {
         </p>
       ) : (
         <>
-          {/* Mobile : cellules ; glisser vers la droite (ou appui long) pour rouvrir dans le Studio. */}
-          <ul
-            aria-label="Générations"
-            className="overflow-hidden rounded-xl bg-card squircle md:hidden"
-          >
-            {rows.slice(current * PAGE, (current + 1) * PAGE).map((g) => (
-              <li key={g.id} className="border-b-[0.5px] border-separator last:border-b-0">
-                <SwipeActions
-                  label={`Actions : ${getCategory(g.brief.categoryId)?.label ?? "génération"}`}
-                  leading={[
-                    { label: "Rouvrir", icon: SquarePen, onSelect: () => reopenInStudio(g) },
-                  ]}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(g.id)}
-                    className="flex w-full cursor-pointer flex-col gap-1 bg-card px-4 py-3 text-left active:bg-fill"
-                  >
-                    <span className="flex items-center justify-between gap-2 text-footnote text-muted-foreground">
-                      <span className="truncate">
-                        {formatDateTime(g.createdAt)} · {g.brief.mode === "live" ? "LIVE" : "DAILY"}{" "}
-                        · {getCategory(g.brief.categoryId)?.label}
-                      </span>
-                      <GenerationStatusBadge status={g.status} />
-                    </span>
-                    <span className="line-clamp-2 text-subheadline">
-                      {finalTextOf(g).replace(/\s+/g, " ")}
-                    </span>
-                    <PlannedNote label={planned.get(g.id)} className="text-footnote" />
-                  </button>
-                </SwipeActions>
-              </li>
-            ))}
-          </ul>
-          <div className="hidden overflow-x-auto rounded-xl bg-card squircle md:block">
-            <table className="w-full min-w-[56rem] text-left text-13">
-              <caption className="sr-only">Historique des générations</caption>
-              <thead className="text-footnote text-muted-foreground">
-                <tr>
-                  <th scope="col" className={cell}>
-                    Date
-                  </th>
-                  <th scope="col" className={cell}>
-                    Mode
-                  </th>
-                  <th scope="col" className={cell}>
-                    Catégorie
-                  </th>
-                  <th scope="col" className={cell}>
-                    Plateforme
-                  </th>
-                  <th scope="col" className={cell}>
-                    Moteur
-                  </th>
-                  <th scope="col" className={cell}>
-                    Statut
-                  </th>
-                  <th scope="col" className={cell}>
-                    Texte final
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.slice(current * PAGE, (current + 1) * PAGE).map((g) => (
-                  <tr key={g.id} className="border-t-[0.5px] border-separator hover:bg-fill/50">
-                    <td className={`${cell} whitespace-nowrap`}>{formatDateTime(g.createdAt)}</td>
-                    <td className={cell}>{g.brief.mode === "live" ? "LIVE" : "DAILY"}</td>
-                    <td className={cell}>{getCategory(g.brief.categoryId)?.label}</td>
-                    <td className={cell}>{PLATFORM_RULES[g.brief.platform].label}</td>
-                    <td className={cell}>{ENGINE_LABELS[g.engine]}</td>
-                    <td className={cell}>
-                      <GenerationStatusBadge status={g.status} />
-                      <PlannedNote label={planned.get(g.id)} className="mt-1 block text-xs" />
-                    </td>
-                    <td className={`${cell} max-w-80`}>
-                      <button
-                        type="button"
-                        onClick={() => setOpenId(g.id)}
-                        className="line-clamp-2 cursor-pointer text-left hover:underline"
-                      >
-                        {finalTextOf(g).replace(/\s+/g, " ")}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <HistoryList
+            generations={rows.slice(current * PAGE, (current + 1) * PAGE)}
+            planned={planned}
+            onOpen={setOpenId}
+          />
+          <HistoryTable
+            generations={rows}
+            filterKey={`${filters.status ?? ""}|${filters.mode ?? ""}`}
+            page={current}
+            pageSize={PAGE}
+            planned={planned}
+            onOpen={setOpenId}
+          />
         </>
       )}
       {pages > 1 ? (

@@ -17,7 +17,7 @@ export function ImportStepper({ steps, current }: { steps: readonly string[]; cu
             className={cn(
               "flex size-5 items-center justify-center rounded-full border text-[11px]",
               index === current
-                ? "border-accent bg-accent text-accent-foreground"
+                ? "border-foreground bg-foreground text-background"
                 : "border-border",
             )}
           >

@@ -106,7 +106,7 @@ export function ImportReviewTable({
                       checked={row.selected}
                       disabled={row.duplicate.kind === "exact" && row.duplicate.inBatch}
                       onChange={(e) => onPatch(row.key, { selected: e.target.checked })}
-                      className="size-4 accent-[var(--accent)]"
+                      className="size-4 accent-[var(--label)]"
                     />
                   </td>
                   <td className="px-2 py-2">

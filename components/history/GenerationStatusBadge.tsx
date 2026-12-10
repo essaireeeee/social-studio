@@ -29,5 +29,5 @@ export function GenerationStatusBadge({ status }: { status: GenerationStatus }) 
 
 /** « Planifié le jeudi 3 décembre, 18 h » : génération liée au calendrier (section 7.6). */
 export function PlannedNote({ label, className }: { label?: string; className?: string }) {
-  return label ? <span className={cn("text-accent-text", className)}>{label}</span> : null;
+  return label ? <span className={cn("text-muted-foreground", className)}>{label}</span> : null;
 }
