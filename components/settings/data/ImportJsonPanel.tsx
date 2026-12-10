@@ -98,8 +98,8 @@ export function ImportJsonPanel() {
             ]}
           />
           <Button
-            className="self-start"
-            variant={strategy === "replace" ? "destructive" : "default"}
+            className={strategy === "replace" ? "self-start text-danger" : "self-start"}
+            variant={strategy === "replace" ? "secondary" : "default"}
             loading={busy}
             onClick={() => (strategy === "replace" ? setConfirming(true) : void run())}
           >

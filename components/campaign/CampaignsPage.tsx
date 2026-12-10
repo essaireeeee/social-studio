@@ -44,7 +44,11 @@ export function CampaignsPage() {
           icon={Megaphone}
           title="Aucune campagne"
           description="Créez-la depuis une annonce de combat validée dans le Studio, depuis la fight card d'un événement, ou ici."
-          action={<Button onClick={() => setPicking(true)}>Nouvelle campagne</Button>}
+          action={
+            <Button variant="secondary" onClick={() => setPicking(true)}>
+              Nouvelle campagne
+            </Button>
+          }
         />
       ) : (
         <GroupedSection

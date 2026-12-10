@@ -377,13 +377,6 @@
   box-shadow: var(--shadow-float);
 }
 
-/* Coins continus en amélioration progressive */
-@utility squircle {
-  @supports (corner-shape: squircle) {
-    corner-shape: squircle;
-  }
-}
-
 /* Changement de mode LIVE / DAILY : fondu de couleur de 200 ms (5.6) */
 @utility accent-transition {
   transition-property: color, background-color, border-color, outline-color, fill, stroke;

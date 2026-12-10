@@ -66,7 +66,9 @@ export function StorylineCard({
           onChange={setDraft}
         />
         <div className="flex gap-2">
-          <Button onClick={() => void save()}>Valider le storyline</Button>
+          <Button variant="secondary" onClick={() => void save()}>
+            Valider le storyline
+          </Button>
           <Button variant="secondary" onClick={() => setDraft(null)}>
             Annuler
           </Button>
@@ -77,7 +79,7 @@ export function StorylineCard({
   return (
     <section
       aria-label="Storyline"
-      className="flex flex-col gap-2 rounded-xl bg-surface p-4 squircle"
+      className="flex flex-col gap-2 rounded-xl bg-surface p-4 md:rounded-lg md:border md:border-separator"
       data-testid="storyline-card"
     >
       <div className="flex items-center justify-between gap-2">

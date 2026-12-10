@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, CalendarPlus, Check, PenLine, SquarePen, Undo2, X } from "lucide-react";
+import { CalendarCheck, CalendarPlus, Check, PenLine, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { MILESTONE_LABELS, STEP_STATUS_LABELS } from "@/lib/campaign/labels";
 import { isMilestone, relativeLabel } from "@/lib/campaign/planner";
 import { cn } from "@/lib/utils";
 import type { CampaignStep } from "@/types/v2";
+import { StepMenu } from "./StepMenu";
 
 /** Une étape de la frise (section 8.6) : quand, quoi, statut, actions. */
 export function StepRow({
@@ -45,7 +46,7 @@ export function StepRow({
     <li
       className={cn(
         "flex flex-col gap-2 border-l-2 py-3 pl-4",
-        removed ? "border-separator opacity-60" : "border-accent",
+        removed ? "border-separator opacity-60" : "border-label-3",
       )}
       data-testid="campaign-step"
       data-status={step.status}
@@ -81,7 +82,7 @@ export function StepRow({
         <p className="text-footnote text-muted-foreground">Pourquoi : {step.reason}</p>
       ) : null}
       {step.note ? <p className="text-footnote text-warning">{step.note}</p> : null}
-      <div className="flex flex-wrap gap-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
         {removed ? (
           <Button size="sm" variant="secondary" onClick={onRestore}>
             <Undo2 aria-hidden="true" /> Rétablir
@@ -89,13 +90,10 @@ export function StepRow({
         ) : (
           <>
             {step.status === "proposed" ? (
-              <Button size="sm" onClick={onAccept}>
+              <Button size="sm" variant="secondary" onClick={onAccept}>
                 <Check aria-hidden="true" /> Accepter
               </Button>
             ) : null}
-            <Button size="sm" variant="secondary" onClick={onEdit}>
-              <SquarePen aria-hidden="true" /> Modifier
-            </Button>
             <Button size="sm" variant="secondary" onClick={onWrite}>
               <PenLine aria-hidden="true" /> Rédiger
             </Button>
@@ -110,16 +108,11 @@ export function StepRow({
                 <CalendarPlus aria-hidden="true" /> Planifier
               </Button>
             )}
-            {step.status !== "scheduled" ? (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={onRemove}
-                aria-label={`Retirer l'étape ${step.title}`}
-              >
-                <X aria-hidden="true" /> Retirer
-              </Button>
-            ) : null}
+            <StepMenu
+              title={step.title}
+              onEdit={onEdit}
+              onRemove={step.status !== "scheduled" ? onRemove : undefined}
+            />
           </>
         )}
       </div>

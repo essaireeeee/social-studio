@@ -39,7 +39,7 @@ export function StepTimeline({
             >
               {PHASE_LABELS[phase]}
             </h2>
-            <ol className="flex flex-col rounded-xl bg-surface px-4 py-1 squircle">
+            <ol className="flex flex-col rounded-xl bg-surface px-4 py-1 md:rounded-lg md:border md:border-separator">
               {steps.map((step) => (
                 <StepRow
                   key={step.id}

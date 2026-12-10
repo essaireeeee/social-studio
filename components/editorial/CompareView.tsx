@@ -90,13 +90,13 @@ export function CompareView({ repository, user, initialMode }: CompareViewProps)
       ) : null}
 
       {!profiles ? null : !pending ? (
-        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-13 text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-separator px-4 py-8 text-center text-13 text-muted-foreground">
           Aucun nouveau profil à valider. Recalculez l&apos;analyse depuis l&apos;onglet du mode
           pour en proposer un.
         </p>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="overflow-x-auto rounded-xl bg-card squircle">
+          <div className="overflow-x-auto rounded-lg border border-separator bg-surface">
             <table className="w-full min-w-[520px] text-left text-13">
               <thead className="border-b border-border text-xs text-muted-foreground">
                 <tr>

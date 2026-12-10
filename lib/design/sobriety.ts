@@ -47,6 +47,18 @@ export const SOBRIETY_RULES: SobrietyRule[] = [
     reason:
       "`destructive` est une couleur de texte : un bouton plein utilise `bg-danger-fill` (libellé blanc lisible en Nuit).",
   },
+  {
+    id: "coins-continus",
+    pattern: /(?<![\w-])squircle(?![\w-])/g,
+    reason:
+      "Plus de coins continus iOS (refonte R7) : `rounded-*` et bordure de 1 px, comme les primitives de `components/ui/`.",
+  },
+  {
+    id: "case-coloree",
+    pattern: /(?<![\w-])accent-\[var\(--(?:accent|live|daily)[\w-]*\)\]/g,
+    reason:
+      "Case à cocher neutre (refonte R7) : `accent-[var(--label)]`. La couleur du mode est réservée à l'action principale.",
+  },
 ];
 
 /** Violations d'un fichier source, avec leur numéro de ligne (1 = première ligne). */

@@ -4,15 +4,16 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Rss, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/directory/ConfirmDialog";
-import { LargeTitle } from "@/components/layout/ScreenTitle";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useRepository } from "@/hooks/useRepository";
 import { formatDateTime } from "@/lib/format";
 import { refreshNews } from "@/lib/news/actions";
 import { toast } from "@/stores/toast.store";
 import type { NewsSource } from "@/types/v2";
+import { SettingsScreen, settingsList } from "../SettingsScreen";
 import { AddNewsSource } from "./AddNewsSource";
 
 /**
@@ -51,19 +52,13 @@ export function NewsSourcesPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-3 pb-10 sm:px-6">
-      <header className="flex flex-col gap-1">
-        <LargeTitle>Sources d&apos;actualité</LargeTitle>
-        <p className="text-13 text-muted-foreground">
-          Flux RSS ou Atom de médias spécialisés ou d&apos;alertes. Lus à l&apos;ouverture de
-          l&apos;onglet Idées, au plus une fois par heure. Seuls le titre et le lien des articles
-          qui citent un combattant (nom complet ou surnom) ou un événement sont gardés : les faits
-          restent à vérifier dans l&apos;article.
-        </p>
-      </header>
+    <SettingsScreen
+      title="Sources d'actualité"
+      description="Flux RSS ou Atom de médias spécialisés ou d'alertes. Lus à l'ouverture de l'onglet Idées, au plus une fois par heure. Seuls le titre et le lien des articles qui citent un combattant (nom complet ou surnom) ou un événement sont gardés : les faits restent à vérifier dans l'article."
+    >
       {repository ? <AddNewsSource repository={repository} /> : null}
       {!sources ? (
-        <div className="h-24 animate-pulse rounded-xl bg-card squircle" aria-busy="true" />
+        <Skeleton className="h-24 rounded-lg" aria-busy="true" />
       ) : sources.length === 0 ? (
         <EmptyState
           icon={Rss}
@@ -71,12 +66,12 @@ export function NewsSourcesPage() {
           description="Ajoutez l'adresse d'un flux RSS ou Atom. Les adresses locales ou privées sont refusées."
         />
       ) : (
-        <ul className="flex flex-col gap-2" aria-label="Sources">
+        <ul className={settingsList} aria-label="Sources">
           {sources.map((source) => (
             <li
               key={source.id}
               aria-label={source.name}
-              className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-3 squircle"
+              className="flex flex-wrap items-center gap-3 p-3"
             >
               <span className="flex min-w-0 flex-1 basis-full flex-col gap-0.5 sm:basis-0">
                 <span className="text-body font-medium">{source.name}</span>
@@ -143,6 +138,6 @@ export function NewsSourcesPage() {
           })();
         }}
       />
-    </div>
+    </SettingsScreen>
   );
 }

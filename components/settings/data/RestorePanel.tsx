@@ -101,7 +101,7 @@ export function RestorePanel() {
           ) : (
             <ul className="flex flex-col gap-1" aria-label="Sauvegardes disponibles">
               {backups.map((b) => (
-                <li key={b.name} className="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-1.5 text-13">
+                <li key={b.name} className="flex items-center justify-between gap-2 rounded-md border border-separator px-3 py-1.5 text-13">
                   <span>{formatDateTime(b.savedAt)}</span>
                   <Button size="sm" variant="ghost" onClick={() => void load(b.name)}>
                     Voir le contenu
@@ -118,7 +118,7 @@ export function RestorePanel() {
             counts={candidate.counts}
             caption={`${candidate.backup ? "Sauvegarde" : "Fichier local"} du ${formatDateTime(candidate.savedAt)}`}
           />
-          <Button variant="destructive" className="self-start" onClick={() => setConfirming(true)}>
+          <Button variant="secondary" className="self-start text-danger" onClick={() => setConfirming(true)}>
             Restaurer…
           </Button>
         </div>

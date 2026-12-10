@@ -130,7 +130,7 @@ export function DictionaryPage() {
         >
           Lexique MMA · {MMA_LEXICON.length}
         </h2>
-        <ul className="flex flex-wrap gap-1.5 rounded-xl bg-surface p-4 squircle">
+        <ul className="flex flex-wrap gap-1.5 rounded-xl bg-surface p-4 md:rounded-lg md:border md:border-separator">
           {lexicon.map((word) => (
             <li key={word}>
               <Badge>{word}</Badge>

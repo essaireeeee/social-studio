@@ -52,7 +52,7 @@ export function WeakPointsPage() {
           <h2 className="px-4 text-footnote tracking-wide text-muted-foreground uppercase">
             Règles les plus déclenchées · {own} alertes
           </h2>
-          <ol className="flex flex-col gap-3 rounded-xl bg-surface p-4 squircle">
+          <ol className="flex flex-col gap-3 rounded-xl bg-surface p-4 md:rounded-lg md:border md:border-separator">
             {points.map((point) => (
               <li key={point.ruleId}>
                 <button
@@ -69,7 +69,7 @@ export function WeakPointsPage() {
                   </span>
                   <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-fill">
                     <span
-                      className="block h-full rounded-full bg-accent"
+                      className="block h-full rounded-full bg-label-2"
                       style={{ width: `${Math.round((point.count / max) * 100)}%` }}
                     />
                   </span>
@@ -84,7 +84,7 @@ export function WeakPointsPage() {
           </ol>
           <div className="px-4 text-footnote text-muted-foreground">
             Touchez une règle pour revoir son explication.{" "}
-            <Link href="/french/training" className="text-accent-text underline">
+            <Link href="/french/training" className="font-medium text-label underline">
               S&apos;entraîner sur ces règles
             </Link>
           </div>

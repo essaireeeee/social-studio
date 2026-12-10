@@ -115,7 +115,7 @@ export function PreferencesForm({ values, errors, onChange }: PreferencesFormPro
           </Picker>
         </FormField>
       </Block>
-      <details className="rounded-xl bg-card p-4 squircle">
+      <details className="rounded-lg border border-separator bg-surface p-4">
         <summary className="cursor-pointer text-xs font-semibold tracking-wide text-muted-foreground uppercase">
           Avancé : poids de la recherche de références
         </summary>

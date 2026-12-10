@@ -20,7 +20,7 @@ export function IphoneGroup() {
             <span>
               Dans Safari, ouvrez l&apos;application puis touchez <strong>Partager</strong>{" "}
               <Share
-                className="inline size-4 align-text-bottom text-accent-text"
+                className="inline size-4 align-text-bottom text-label-2"
                 aria-label="(icône Partager)"
               />
               .
@@ -33,7 +33,7 @@ export function IphoneGroup() {
             <span>
               Choisissez <strong>Sur l&apos;écran d&apos;accueil</strong>{" "}
               <SquarePlus
-                className="inline size-4 align-text-bottom text-accent-text"
+                className="inline size-4 align-text-bottom text-label-2"
                 aria-label="(icône Ajouter)"
               />
               , puis

@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { KEY_SOURCE_LABELS, type ProviderView } from "@/lib/ai/indicator";
 import type { ProviderStatus, TestResponse } from "@/lib/ai/service";
 import { testConnection, type SessionCredentials } from "@/lib/generation/ai-client";
+import { cn } from "@/lib/utils";
 import { useAiStore } from "@/stores/ai.store";
+import { settingsCard } from "./SettingsScreen";
 
 const ENV_NAMES = {
   anthropic: { key: "ANTHROPIC_API_KEY", model: "ANTHROPIC_MODEL" },
@@ -51,7 +53,7 @@ export function ProviderPanel({
 
   return (
     <section
-      className="flex flex-col gap-4 rounded-xl bg-card p-4 squircle"
+      className={cn("flex flex-col gap-4 p-4", settingsCard)}
       aria-labelledby={`${keyId}-title`}
     >
       <header className="flex flex-wrap items-center justify-between gap-2">

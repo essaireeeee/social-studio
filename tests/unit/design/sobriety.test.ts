@@ -15,6 +15,14 @@ function tsxFiles(dir: string): string[] {
   });
 }
 
+function tsxOrTsFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) return tsxOrTsFiles(full);
+    return /\.tsx?$/.test(name) ? [full] : [];
+  });
+}
+
 const rulesOf = (source: string) => sobrietyViolations(source, "x.tsx").map((v) => v.rule);
 
 describe("règles de sobriété (refonte, section 10)", () => {
@@ -38,6 +46,14 @@ describe("règles de sobriété (refonte, section 10)", () => {
       "bouton-destructif",
     ]);
     expect(rulesOf('<li className="focus:bg-destructive/10 text-destructive" />')).toEqual([]);
+  });
+
+  it("refuse les coins continus et les cases à cocher à la couleur du mode (R7)", () => {
+    expect(rulesOf('<div className="rounded-xl bg-card squircle" />')).toEqual(["coins-continus"]);
+    expect(rulesOf('<input className="accent-[var(--accent)]" />')).toEqual(["case-coloree"]);
+    expect(rulesOf('<input className="accent-[var(--live-fill)]" />')).toEqual(["case-coloree"]);
+    expect(rulesOf('<input className="size-4 accent-[var(--label)]" />')).toEqual([]);
+    expect(rulesOf('<span className="text-accent-text accent-transition" />')).toEqual([]);
   });
 
   it("laisse passer ce qui n'est pas un effet", () => {
@@ -71,6 +87,24 @@ describe("règles de sobriété (refonte, section 10)", () => {
       ),
     );
     expect(violations).toEqual([]);
+  });
+});
+
+describe("primitives tierces (refonte R7)", () => {
+  // Les écrans passent par `components/ui/` : un menu, une fenêtre ou une palette écrits
+  // directement sur la bibliothèque échappent au restylage commun. `toast` enveloppe `sonner`.
+  const PRIMITIVES = /from "(?:radix-ui|vaul|cmdk|sonner)"/;
+  const ALLOWED = ["components/ui/", "stores/toast.store.ts"];
+
+  it("ne sont importées que par components/ui et l'enveloppe des bannières", () => {
+    const files = ["components", "app", "lib", "hooks", "stores"].flatMap((dir) =>
+      tsxOrTsFiles(path.join(ROOT, dir)),
+    );
+    const direct = files
+      .map((file) => path.relative(ROOT, file).split(path.sep).join("/"))
+      .filter((file) => !ALLOWED.some((prefix) => file.startsWith(prefix)))
+      .filter((file) => PRIMITIVES.test(readFileSync(path.join(ROOT, file), "utf8")));
+    expect(direct).toEqual([]);
   });
 });
 

@@ -3,6 +3,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useRepository } from "@/hooks/useRepository";
 import type { Settings } from "@/types/domain";
 import { toast } from "@/stores/toast.store";
@@ -10,29 +11,25 @@ import { preferencesErrors } from "@/lib/settings/preferences";
 import { AppearanceGroup } from "./AppearanceGroup";
 import { IphoneGroup } from "./IphoneGroup";
 import { PreferencesForm } from "./PreferencesForm";
-import { LargeTitle } from "@/components/layout/ScreenTitle";
+import { SettingsScreen } from "../SettingsScreen";
 
 /** Paramètres > Préférences (section 16.3). */
 export function PreferencesPage() {
   const repository = useRepository();
   const stored = useLiveQuery(() => repository?.getSettings(), [repository]);
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 pt-3 pb-10 sm:px-6">
-      <header className="flex flex-col gap-1">
-        <LargeTitle>Préférences</LargeTitle>
-        <p className="text-subheadline text-muted-foreground">
-          Apparence de l&apos;application, réglages du Studio et de l&apos;aperçu. Seule
-          l&apos;apparence reste propre à cet appareil ; le reste est inclus dans les sauvegardes.
-        </p>
-      </header>
+    <SettingsScreen
+      title="Préférences"
+      description="Apparence de l'application, réglages du Studio et de l'aperçu. Seule l'apparence reste propre à cet appareil ; le reste est inclus dans les sauvegardes."
+    >
       <AppearanceGroup />
       {stored ? (
         <Editor key={stored.accountName + stored.igTruncation} stored={stored} />
       ) : (
-        <div className="h-64 animate-pulse rounded-xl bg-card squircle" aria-busy="true" />
+        <Skeleton className="h-64 rounded-lg" aria-busy="true" />
       )}
       <IphoneGroup />
-    </div>
+    </SettingsScreen>
   );
 }
 

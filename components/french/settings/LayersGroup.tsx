@@ -67,7 +67,7 @@ export function LayersGroup({
         <>
           Une couche indisponible est ignorée sans bloquer l&apos;écriture. Le moteur IA se choisit
           dans{" "}
-          <Link href="/settings/ai" className="text-accent-text underline">
+          <Link href="/settings/ai" className="font-medium text-label underline">
             Paramètres &gt; Intelligence artificielle
           </Link>
           .

@@ -1,8 +1,8 @@
 "use client";
 
-import { Popover } from "radix-ui";
 import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import type { IssueActions } from "@/hooks/useIssueActions";
 import { useIsMobile } from "@/hooks/useMedia";
@@ -171,22 +171,19 @@ export function FrenchAwareTextarea({
           ) : null}
         </Dialog>
       ) : (
-        <Popover.Root open={Boolean(open)} onOpenChange={(next) => !next && setOpenId(null)}>
-          <Popover.Anchor virtualRef={anchor} />
-          <Popover.Portal>
-            <Popover.Content
-              side="bottom"
-              align="start"
-              sideOffset={6}
-              collisionPadding={12}
-              onOpenAutoFocus={(event) => event.preventDefault()}
-              aria-label="Alerte de l'Atelier Français"
-              className="z-50 w-80 rounded-xl border border-separator bg-surface-float p-4 shadow-float"
-            >
-              {card}
-            </Popover.Content>
-          </Popover.Portal>
-        </Popover.Root>
+        <Popover open={Boolean(open)} onOpenChange={(next) => !next && setOpenId(null)}>
+          <PopoverAnchor virtualRef={anchor} />
+          <PopoverContent
+            side="bottom"
+            align="start"
+            collisionPadding={12}
+            onOpenAutoFocus={(event) => event.preventDefault()}
+            aria-label="Alerte de l'Atelier Français"
+            className="w-80"
+          >
+            {card}
+          </PopoverContent>
+        </Popover>
       )}
     </div>
   );

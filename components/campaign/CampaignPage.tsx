@@ -72,9 +72,9 @@ export function CampaignPage() {
           title="Campagne introuvable"
           description="Elle a peut-être été supprimée."
           action={
-            <Link href="/campaigns" className="text-accent-text">
-              Toutes les campagnes
-            </Link>
+            <Button variant="secondary" asChild>
+              <Link href="/campaigns">Toutes les campagnes</Link>
+            </Button>
           }
         />
       </div>
@@ -122,13 +122,13 @@ export function CampaignPage() {
       {!event?.date ? (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl bg-warning/10 p-3 text-subheadline"
+          className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-subheadline"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
           <p>
             Ajoutez la date de l&apos;événement pour programmer la campagne.{" "}
             {event ? (
-              <Link href={`/events?id=${event.id}`} className="text-accent-text underline">
+              <Link href={`/events?id=${event.id}`} className="font-medium underline">
                 Ouvrir la fiche
               </Link>
             ) : null}

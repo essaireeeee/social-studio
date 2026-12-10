@@ -63,7 +63,7 @@ export function ResetPanel() {
       title="Réinitialiser l'application"
       description="Efface tout et rétablit l'état du premier lancement. Un export est fait automatiquement avant."
     >
-      <Button variant="destructive" className="self-start" loading={busy} onClick={() => setConfirming(true)}>
+      <Button variant="secondary" className="self-start text-danger" loading={busy} onClick={() => setConfirming(true)}>
         Réinitialiser l&apos;application…
       </Button>
       <StepConfirm steps={STEPS} open={confirming} onConfirm={() => void reset()} onClose={() => setConfirming(false)} />

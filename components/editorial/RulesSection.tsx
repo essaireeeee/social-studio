@@ -1,6 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { DexieRepository } from "@/lib/database/dexie-repository";
 import { canEditRules, loadRules, saveRule, setRuleEnabled } from "@/lib/editorial/rule-service";
 import type { UserProfile } from "@/types/domain";
@@ -31,7 +32,7 @@ export function RulesSection({ repository, user }: RulesSectionProps) {
         </p>
       </div>
       {!rules ? (
-        <div className="h-32 animate-pulse rounded-xl bg-card squircle" aria-hidden />
+        <Skeleton className="h-32 rounded-lg" />
       ) : (
         <ul className="flex flex-col gap-3">
           {rules.map((rule) => (

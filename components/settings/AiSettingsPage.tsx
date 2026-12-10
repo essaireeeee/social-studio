@@ -1,10 +1,11 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAiOverview } from "@/hooks/useAiOverview";
 import { EngineChoice } from "./EngineChoice";
 import { ProviderPanel } from "./ProviderPanel";
-import { LargeTitle } from "@/components/layout/ScreenTitle";
+import { SettingsScreen } from "./SettingsScreen";
 
 /** Paramètres > Intelligence artificielle (section 11.5). */
 export function AiSettingsPage() {
@@ -12,16 +13,11 @@ export function AiSettingsPage() {
     useAiOverview();
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 pt-3 pb-10 sm:px-6">
-      <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex flex-col gap-1">
-          <LargeTitle>Intelligence artificielle</LargeTitle>
-          <p className="max-w-2xl text-subheadline text-muted-foreground">
-            Les appels aux modèles passent uniquement par le serveur local. Aucune clé n&apos;est
-            enregistrée dans la base, la sauvegarde JSON ou les journaux. Si le fournisseur échoue,
-            le moteur natif prend le relais avec un message.
-          </p>
-        </div>
+    <SettingsScreen
+      wide
+      title="Intelligence artificielle"
+      description="Les appels aux modèles passent uniquement par le serveur local. Aucune clé n'est enregistrée dans la base, la sauvegarde JSON ou les journaux. Si le fournisseur échoue, le moteur natif prend le relais avec un message."
+      aside={
         <Badge
           variant={indicator.tone}
           className="self-start sm:self-auto"
@@ -29,8 +25,8 @@ export function AiSettingsPage() {
         >
           {indicator.text}
         </Badge>
-      </header>
-
+      }
+    >
       <EngineChoice value={engine} views={views} disabled={!settings} onChange={chooseEngine} />
 
       <section className="flex flex-col gap-3" aria-labelledby="providers-title">
@@ -38,7 +34,7 @@ export function AiSettingsPage() {
           Fournisseurs
         </h2>
         {status === undefined ? (
-          <div className="h-48 animate-pulse rounded-xl bg-card squircle" aria-hidden />
+          <Skeleton className="h-48 rounded-lg" />
         ) : status === null ? (
           <p className="text-13 text-danger" role="alert">
             État des fournisseurs illisible : le serveur local ne répond pas.
@@ -59,6 +55,6 @@ export function AiSettingsPage() {
           </div>
         )}
       </section>
-    </div>
+    </SettingsScreen>
   );
 }

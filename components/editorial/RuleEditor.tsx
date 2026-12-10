@@ -61,12 +61,12 @@ export function RuleEditor({ rule, canEdit, onToggle, onSave }: RuleEditorProps)
   };
 
   return (
-    <li className="flex flex-col gap-3 rounded-xl bg-card p-4 squircle">
+    <li className="flex flex-col gap-3 rounded-lg border border-separator bg-surface p-4">
       <div className="flex items-start gap-3">
         <input
           id={fieldId}
           type="checkbox"
-          className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed"
+          className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[var(--label)] disabled:cursor-not-allowed"
           checked={enabled}
           disabled={!canEdit}
           onChange={(event) => {
@@ -157,7 +157,7 @@ export function RuleEditor({ rule, canEdit, onToggle, onSave }: RuleEditorProps)
               <Button variant="ghost" onClick={() => setDraft(rule)}>
                 Annuler
               </Button>
-              <Button onClick={save} loading={saving}>
+              <Button variant="secondary" onClick={save} loading={saving}>
                 Enregistrer
               </Button>
             </>

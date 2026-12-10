@@ -19,9 +19,9 @@ export function StatBar({ label, value, fraction, mode, mono = false }: StatBarP
       <span className={cn("truncate text-foreground", mono && "font-mono text-xs")} title={label}>
         {label}
       </span>
-      <span className="h-1.5 overflow-hidden rounded-full bg-elevated" aria-hidden="true">
+      <span className="h-1.5 overflow-hidden rounded-full bg-fill" aria-hidden="true">
         <span
-          className={cn("block h-full rounded-full", mode === "live" ? "bg-live" : "bg-daily")}
+          className={cn("block h-full rounded-full", mode === "live" ? "bg-chart-1" : "bg-chart-2")}
           style={{ width }}
         />
       </span>

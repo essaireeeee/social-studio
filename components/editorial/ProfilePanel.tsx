@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { DexieRepository } from "@/lib/database/dexie-repository";
 import { formatDateTime, plural } from "@/lib/format";
 import {
@@ -32,7 +33,7 @@ export function ProfilePanel({ repository, mode, onCompare }: ProfilePanelProps)
   const [error, setError] = useState<string>();
 
   if (!profiles) {
-    return <div className="h-40 animate-pulse rounded-xl bg-card squircle" aria-hidden />;
+    return <Skeleton className="h-40 rounded-lg" />;
   }
 
   const active = activeProfile(profiles);
@@ -54,7 +55,7 @@ export function ProfilePanel({ repository, mode, onCompare }: ProfilePanelProps)
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-xl bg-card p-4 squircle sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-lg border border-separator bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm font-semibold">Profil {MODE_LABELS[mode]}</span>
@@ -80,7 +81,7 @@ export function ProfilePanel({ repository, mode, onCompare }: ProfilePanelProps)
           <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
             <input
               type="checkbox"
-              className="size-4 accent-[var(--accent)]"
+              className="size-4 accent-[var(--label)]"
               checked={includeDemo}
               onChange={(event) => setIncludeDemo(event.target.checked)}
             />
@@ -115,12 +116,12 @@ export function ProfilePanel({ repository, mode, onCompare }: ProfilePanelProps)
       ) : null}
 
       {!shown ? (
-        <p className="rounded-lg border border-dashed border-border px-4 py-8 text-center text-13 text-muted-foreground">
+        <p className="rounded-lg border border-dashed border-separator px-4 py-8 text-center text-13 text-muted-foreground">
           Aucune analyse pour l&apos;instant. Lancez l&apos;analyse pour mesurer le style des
           publications {MODE_LABELS[mode]} de la bibliothèque.
         </p>
       ) : shown.confidence === "insufficient" ? (
-        <div className="flex flex-col gap-3 rounded-xl bg-card p-4 text-13 squircle">
+        <div className="flex flex-col gap-3 rounded-lg border border-separator bg-surface p-4 text-13">
           <p className="font-medium text-foreground">
             Corpus insuffisant pour tirer des conclusions (
             {plural(shown.corpusSize, "publication analysée", "publications analysées")}).

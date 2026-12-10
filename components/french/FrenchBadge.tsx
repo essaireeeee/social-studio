@@ -1,9 +1,9 @@
 "use client";
 
 import { CheckCircle2, CircleAlert, TriangleAlert, Wand2 } from "lucide-react";
-import { Popover } from "radix-ui";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { IssueActions } from "@/hooks/useIssueActions";
 import { isAutoFixable, issueSummary } from "@/lib/french/engine";
 import type { RemoteOutcome } from "@/lib/french/client";
@@ -55,8 +55,8 @@ export function FrenchBadge({
     label.tone === "error" ? CircleAlert : label.tone === "check" ? TriangleAlert : CheckCircle2;
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Popover.Root open={open} onOpenChange={setOpen}>
-        <Popover.Trigger
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
           className={cn(
             "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold pointer-coarse:h-9",
             label.tone === "error" && "bg-danger/10 text-danger",
@@ -68,45 +68,42 @@ export function FrenchBadge({
         >
           <Icon className="size-3.5" aria-hidden="true" />
           {label.text}
-        </Popover.Trigger>
-        <Popover.Portal>
-          <Popover.Content
-            align="start"
-            sideOffset={6}
-            collisionPadding={12}
-            aria-label="Alertes de l'Atelier Français"
-            className="z-50 flex max-h-[70vh] w-96 max-w-[calc(100vw-1.5rem)] flex-col gap-3 overflow-y-auto rounded-xl border border-separator bg-surface-float p-4 shadow-float"
-          >
-            {issues.length === 0 ? (
-              <p className="text-subheadline text-muted-foreground">Aucune alerte sur ce texte.</p>
-            ) : (
-              <ul className="flex flex-col gap-4">
-                {issues.map((issue) => (
-                  <li
-                    key={issue.id}
-                    className="border-b-[0.5px] border-separator pb-3 last:border-b-0 last:pb-0"
-                  >
-                    <p className="mb-1 text-footnote text-muted-foreground">
-                      « {issue.excerpt.trim() || "espace"} »
-                    </p>
-                    <IssueCard
-                      issue={issue}
-                      actions={actions}
-                      onDone={() => undefined}
-                      onExplain={onExplain}
-                    />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {notes.map((note) => (
-              <p key={note} className="text-footnote text-muted-foreground">
-                {note}
-              </p>
-            ))}
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
+        </PopoverTrigger>
+        <PopoverContent
+          align="start"
+          collisionPadding={12}
+          aria-label="Alertes de l'Atelier Français"
+          className="flex max-h-[70vh] w-96 max-w-[calc(100vw-1.5rem)] flex-col gap-3 overflow-y-auto"
+        >
+          {issues.length === 0 ? (
+            <p className="text-subheadline text-muted-foreground">Aucune alerte sur ce texte.</p>
+          ) : (
+            <ul className="flex flex-col gap-4">
+              {issues.map((issue) => (
+                <li
+                  key={issue.id}
+                  className="border-b-[0.5px] border-separator pb-3 last:border-b-0 last:pb-0"
+                >
+                  <p className="mb-1 text-footnote text-muted-foreground">
+                    « {issue.excerpt.trim() || "espace"} »
+                  </p>
+                  <IssueCard
+                    issue={issue}
+                    actions={actions}
+                    onDone={() => undefined}
+                    onExplain={onExplain}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+          {notes.map((note) => (
+            <p key={note} className="text-footnote text-muted-foreground">
+              {note}
+            </p>
+          ))}
+        </PopoverContent>
+      </Popover>
       {fixable.length > 0 ? (
         <Button size="sm" variant="tinted" onClick={() => actions.fixAll(issues)}>
           <Wand2 aria-hidden="true" />

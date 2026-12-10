@@ -34,7 +34,8 @@ export function AddNewsSource({ repository }: { repository: DataRepository }) {
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-xl bg-card p-3 squircle sm:flex-row sm:items-end"
+      aria-label="Ajouter une source"
+      className="flex flex-col gap-3 rounded-lg border border-separator bg-surface p-3 sm:flex-row sm:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         void add();

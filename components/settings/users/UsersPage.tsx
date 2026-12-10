@@ -6,12 +6,13 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/directory/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useRepository } from "@/hooks/useRepository";
 import { LOCAL_ROLE_NOTICE, ROLE_LABELS, deleteUser, setActiveUser } from "@/lib/users/users";
 import { toast } from "@/stores/toast.store";
 import type { UserProfile } from "@/types/domain";
+import { SettingsScreen, settingsList } from "../SettingsScreen";
 import { UserDialog } from "./UserDialog";
-import { LargeTitle } from "@/components/layout/ScreenTitle";
 
 /** Paramètres > Utilisateurs (section 16.3) : profils locaux et profil actif. */
 export function UsersPage() {
@@ -40,39 +41,37 @@ export function UsersPage() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-3 pb-10 sm:px-6">
-      <header className="flex flex-col gap-1">
-        <LargeTitle>Utilisateurs</LargeTitle>
-        <p className="text-13 text-muted-foreground">
-          Le profil actif s&apos;affiche au pied de la barre latérale. Valider l&apos;ADN éditorial
-          et modifier les règles demandent le rôle administrateur.
-        </p>
-        <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-13 text-warning">
-          {LOCAL_ROLE_NOTICE}
-        </p>
-      </header>
-      <Button className="self-start" onClick={() => setEditing("new")}>
-        <Plus aria-hidden="true" />
-        Nouveau profil
-      </Button>
+    <SettingsScreen
+      title="Utilisateurs"
+      description="Le profil actif s'affiche au pied de la barre latérale. Valider l'ADN éditorial et modifier les règles demandent le rôle administrateur."
+      aside={
+        <Button className="self-start sm:self-auto" onClick={() => setEditing("new")}>
+          <Plus aria-hidden="true" />
+          Nouveau profil
+        </Button>
+      }
+    >
+      <p className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-13 text-warning">
+        {LOCAL_ROLE_NOTICE}
+      </p>
       {!data ? (
-        <div className="h-24 animate-pulse rounded-xl bg-card squircle" aria-busy="true" />
+        <Skeleton className="h-24 rounded-lg" aria-busy="true" />
       ) : (
-        <ul className="flex flex-col gap-2" aria-label="Profils">
+        <ul className={settingsList} aria-label="Profils">
           {data.users.map((user) => {
             const active = user.id === data.activeId;
             return (
               <li
                 key={user.id}
                 aria-label={user.name}
-                className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-3 squircle"
+                className="flex flex-wrap items-center gap-3 p-3"
               >
                 <span className="flex min-w-0 flex-1 items-center gap-2 text-13 font-medium">
                   {user.name}
                   <Badge variant={user.role === "admin" ? "success" : "neutral"}>
                     {ROLE_LABELS[user.role]}
                   </Badge>
-                  {active ? <Badge variant="live">Profil actif</Badge> : null}
+                  {active ? <Badge>Profil actif</Badge> : null}
                 </span>
                 {!active && repository ? (
                   <Button
@@ -129,6 +128,6 @@ export function UsersPage() {
         }
         onClose={() => setDeleting(null)}
       />
-    </div>
+    </SettingsScreen>
   );
 }

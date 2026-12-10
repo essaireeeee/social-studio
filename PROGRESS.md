@@ -31,6 +31,36 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
 - `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
 
+## Refonte R7 : Paramètres et écrans restants (10/12/2026)
+
+Les cinq sections des Paramètres prennent le même en-tête et des cartes bordées. L'ADN éditorial, les Campagnes et l'Atelier Français perdent leurs derniers aplats et liens à la couleur du mode. Le menu « ⋯ » du téléphone et les fenêtres du correcteur passent sur les composants communs. Deux nouvelles règles de sobriété et un test d'imports rendent le critère du lot vérifiable.
+
+### Livré
+
+Validation : typecheck, lint, format, tests unitaires, suite e2e complète (dont les 26 scénarios de recette et l'annexe B) au vert, captures `npm run screenshots` régénérées.
+
+- **Paramètres**, sur le modèle des pages de réglages de shadcn-admin : `components/settings/SettingsScreen.tsx` donne à Intelligence artificielle, Préférences, Gestion des données, Utilisateurs et Sources d'actualité le même en-tête (grand titre, description, filet, élément à droite : badge du moteur, « Nouveau profil »). Fournisseurs, blocs de données, formulaire d'ajout de source et réglages avancés en cartes bordées ; profils et sources en liste bordée à filets. Le moteur choisi est marqué en gris avec une coche, plus en couleur du mode. « Profil actif » est un badge neutre. Les icônes de la marche à suivre iPhone sont grises.
+- **Gestion des données** : « Remplacer les données… », « Restaurer… » et « Réinitialiser l'application… » ouvrent une confirmation ; à l'écran, ce sont des boutons à contour au texte rouge. Le rouge plein reste dans la confirmation, au moment où l'action part.
+- **ADN éditorial** : panneau du profil, blocs d'indicateurs, tableau de comparaison et règles en cartes bordées. « Analyser la bibliothèque » (ou « Recalculer ») reste le seul bouton plein de l'onglet ; « Enregistrer » d'une règle passe en contour. Cases à cocher neutres. Les barres d'indicateurs utilisent les séries `chart-1` (LIVE) et `chart-2` (DAILY) sur fond gris.
+- **Campagnes** : une étape montre trois actions au plus (Accepter, Rédiger, Planifier ou « Au calendrier »), toutes en contour ; Modifier… et Retirer du plan passent dans « Plus d'actions » (`components/campaign/StepMenu.tsx`). Rail de la frise gris. « Tout ajouter au calendrier » reste la seule action pleine de l'écran ; « Valider le storyline » (édition sur place) et « Nouvelle campagne » de la liste vide passent en contour. Angles proposés en cartes neutres, choix marqué en gris avec une coche. Frise et storyline : liste groupée sur téléphone, bordure de 1 px sur ordinateur. Liens « Ouvrir la fiche » et « Toutes les campagnes » neutres.
+- **Atelier Français** : barre des points faibles grise, lexique et liste en surfaces bordées sur ordinateur, liens neutres. `FrenchBadge` et `FrenchAwareTextarea` utilisent `ui/popover` (nouvel export `PopoverAnchor`) au lieu de Radix en direct.
+- **Menu « ⋯ » du téléphone** (`MoreMenu`) sur `ui/dropdown-menu`. Le bouton garde la teinte des boutons de barre voisins (retour, thème), convention iOS du shell sur téléphone. « Sauvegarde » reste un état affiché, à pleine opacité.
+- **Règles vérifiées** : `coins-continus` (plus de `squircle`, utilitaire retiré de `globals.css`) et `case-coloree` (plus de case à cocher en `accent-[var(--accent)]`, ni à la couleur LIVE ou DAILY) dans `lib/design/sobriety.ts`. Nouveau test dans `tests/unit/design/sobriety.test.ts` : `radix-ui`, `vaul`, `cmdk` et `sonner` ne sont importés que par `components/ui/` et l'enveloppe `toast`.
+
+### Libellés et tests e2e modifiés
+
+- Les noms utilisés par les tests restent : « Nouveau profil », « Ajouter », « Tester », « Activer … », « Supprimer … », « Réinitialiser l'application… », « Enregistrer les préférences », « Tout ajouter au calendrier (N) », « Rédiger », « Planifier », « Plus d'actions » du menu du téléphone, rôle `dialog` des fenêtres du correcteur.
+- Dans une étape de campagne, « Modifier » et « Retirer » (nom accessible « Retirer l'étape … ») deviennent les éléments de menu « Modifier… » et « Retirer du plan », derrière « Plus d'actions : <titre de l'étape> ». Aucun test existant ne les utilisait.
+- Nouveau test `tests/e2e/refonte-r7.spec.ts` : chaque section des Paramètres a son grand titre, sa section marquée dans la barre latérale et au plus un bouton plein ; moteur choisi sans couleur du mode ; « Réinitialiser » en contour rouge ; profils en liste bordée ; ADN éditorial à un seul bouton plein, cases à cocher en couleur de texte, règle modifiée sans second bouton plein ; campagne créée puis frise (un seul bouton plein, trois actions et le menu par étape, Retirer puis Rétablir, Modifier… ouvre la feuille) ; menu « ⋯ » du téléphone (éléments, Sauvegarde désactivée, Rechercher ouvre la palette).
+
+### Décisions et écarts
+
+1. **Pas de seconde colonne de navigation dans les Paramètres.** Le modèle shadcn-admin place une liste verticale des sections à gauche du formulaire. Ici, la barre latérale contient déjà le groupe Paramètres avec ses cinq sections et marque celle qui est ouverte ; une deuxième liste identique à côté aurait doublé chaque lien (et rendu ambigus les noms utilisés par les tests). La navigation verticale est donc celle de la barre latérale sur ordinateur, le retour « Paramètres » sur téléphone. L'index `/settings` garde sa liste groupée.
+2. **« Ancien composant » interprété concrètement** : aucun fichier n'était orphelin. Le critère porte sur les motifs visuels d'avant la refonte (`squircle`, cases à la couleur du mode) et sur les primitives écrites à côté de `components/ui/`. Les deux sont maintenant refusés par les tests unitaires.
+3. **Icônes colorées des cellules gardées sur téléphone.** Le plan demande de garder l'aspect « liste groupée » sur mobile ; les carrés colorés des Réglages iOS en font partie. Sur ordinateur, les icônes restent dans un carré gris depuis R1.
+4. **Boutons de barre teintés sur téléphone** (retour, thème, « ⋯ », onglet courant de la tab bar) : convention iOS gardée en R2 pour le shell. Le menu « ⋯ » change de composant, pas de teinte.
+5. **Actions destructrices en contour rouge à l'écran, rouge plein dans la confirmation.** Le rouge plein marque le geste qui efface vraiment ; l'entrée qui ouvre la confirmation n'a pas à peser autant sur la page.
+
 ## Refonte R6 : Calendrier, champs de date, Idées, fiches (10/12/2026)
 
 Le Calendrier prend un en-tête sur une ligne. Les champs de date gagnent un calendrier en français sur ordinateur. Les cartes d'Idées n'ont plus qu'une action visible. Les fiches perdent leurs sélections rouges.

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useActiveUser, useRepository } from "@/hooks/useRepository";
 import type { Mode } from "@/types/domain";
@@ -45,7 +46,7 @@ export function EditorialPage() {
       </header>
 
       {!repository ? (
-        <div className="h-64 animate-pulse rounded-xl bg-card squircle" aria-hidden />
+        <Skeleton className="h-64 rounded-lg" />
       ) : (
         <>
           <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { FrenchTextField } from "@/components/french/FrenchTextField";
 import { FormGroup } from "@/components/ui/form-group";
@@ -69,11 +70,16 @@ export function StorylineEditor({
                 aria-checked={selected}
                 onClick={() => onChange(draftFromProposal(p, draft))}
                 className={cn(
-                  "flex cursor-pointer flex-col gap-1 rounded-xl border bg-surface p-4 text-left accent-transition squircle",
-                  selected ? "border-accent-text" : "border-transparent hover:bg-fill/40",
+                  "flex cursor-pointer flex-col gap-1 rounded-xl border bg-surface p-4 text-left accent-transition md:rounded-lg",
+                  selected
+                    ? "border-label-2 bg-fill"
+                    : "border-transparent hover:bg-fill/60 md:border-separator",
                 )}
               >
-                <span className="text-headline">{p.label}</span>
+                <span className="flex items-center justify-between gap-2 text-headline">
+                  {p.label}
+                  {selected ? <Check className="size-4 text-label" aria-hidden="true" /> : null}
+                </span>
                 {p.angle ? (
                   <span className="text-subheadline">{p.angle}</span>
                 ) : (
