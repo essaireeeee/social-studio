@@ -121,10 +121,13 @@ Une **Session Live** (barre sous la barre de navigation, en LIVE SHOW) garde l'�
 
 ## Interface : thèmes, iPhone, application installable
 
-L'interface reprend les principes d'iOS (sans icônes SF Symbols ni polices SF embarquées) : barre de navigation translucide à grand titre, **tab bar** sous 768 px (Accueil, Studio, Calendrier, Idées, Plus), **sidebar** façon iPadOS dès 1 024 px, feuilles qui montent du bas sur mobile, confirmations de suppression en ActionSheet.
+Sur téléphone, l'interface reprend les principes d'iOS (sans icônes SF Symbols ni polices SF embarquées) : barre de navigation translucide à grand titre, **tab bar** sous 768 px (Accueil, Studio, Calendrier, Idées, Plus), listes groupées, feuilles qui montent du bas, confirmations de suppression en ActionSheet. Sur ordinateur, c'est un tableau de bord sobre : **barre latérale** repliable en colonne d'icônes, fil d'Ariane, surfaces plates séparées par des bordures de 1 px.
 
 - **Thèmes** : Jour, Nuit ou Automatique (défaut, suit le système). Bouton soleil / lune dans la barre de navigation, ou Paramètres > Préférences > Apparence. Le choix est propre à chaque appareil. L'aperçu des réseaux a son propre interrupteur clair / sombre.
+- **Accent** : le rouge LIVE ou l'orange DAILY ne remplit que l'action principale de l'écran (Générer, Nouvel élément…) et les états « en direct ». Les autres boutons, les onglets et les liens restent neutres ; un statut a toujours un libellé.
+- **Sobriété** : ni dégradé, ni ombre large, ni flou dans les composants (le flou est réservé aux barres et au fond des feuilles). Ces règles sont vérifiées par `npm run test`.
 - **Contraste** : `npm run test` vérifie chaque paire texte / fond des deux thèmes (4,5:1 pour le texte, 3:1 pour les icônes).
+- **Accessibilité** : `npm run test:e2e` passe axe-core sur tous les écrans, en Jour et en Nuit, sur téléphone et sur ordinateur, menus et fenêtres ouverts. Aucune violation grave (« serious » ou « critical ») n'est acceptée. Navigation complète au clavier, lien « Aller au contenu », palette `Ctrl+K`.
 
 ### Utiliser l'app sur iPhone
 
@@ -429,6 +432,7 @@ npm run test:pwa
 - **Unitaires** (Vitest, `tests/unit`) : contraste des tokens, thème sans flash (script d'en-tête exécuté), migration V1 → V2, règles de l'Atelier Français (fixtures fautives et correctes de chaque règle, corpus de 100 phrases MMA, 200 briefs natifs sans faute), linter, coupures, compteur X, séparateur `===`, classifieur, doublons, extracteur de style, recherche des références, moteur natif (structures distinctes, aucune invention, anti-répétition), Fact Guard, anti-copie, signatures, aller-retour export / import, masquage des clés dans les journaux, récurrences et fuseau horaire, génération ICS, planificateur de rappels, planificateur de campagne (gabarits, jalons, conflits), détection d'angles, générateurs de suggestions, score et dédoublonnage, correspondance RSS, protection SSRF, et la logique de chaque écran.
 - **E2E** (Playwright, `tests/e2e`) : le serveur de développement démarre seul sur le port 3100 avec un dossier de sauvegarde dédié (`.e2e-data`). `tests/e2e/scenarios/` contient les 26 scénarios de recette, un fichier par scénario : les 15 de la V1, puis ceux de la V2 (iPhone en thème nuit, thèmes, cinq fautes connues, dictionnaire, calendrier, glisser-déposer, post manqué, campagne, Idées, PWA). `annexe-b-termine.spec.ts` rejoue la définition du « terminé » de la V1.
 - **PWA** (`npm run test:pwa`, enchaîné par `test:e2e` et `test:scenarios`) : le scénario 26 tourne sur un build de production servi par `next start` (port 3300, dossier `.e2e-data-pwa`), seul contexte où le service worker est enregistré.
+- **Accessibilité** (`tests/e2e/refonte-r8-a11y.spec.ts`, lancé par `test:e2e`) : axe-core sur les 25 écrans de la navigation et sur les menus et fenêtres principaux (Studio, Bibliothèque, Calendrier, campagne, palette, profils, confirmation), sur téléphone et sur ordinateur, en Jour et en Nuit, en LIVE SHOW et en DAILY & MEDIA. Une violation « serious » ou « critical » fait échouer le test, avec l'écran, la règle et les éléments en cause.
 - **Captures de revue** : `npm run screenshots` régénère `tests/screenshots/` (iPhone et desktop, thèmes Jour et Nuit).
 - Chromium est préinstallé dans l'environnement de développement ; ailleurs : `npx playwright install chromium`.
 

@@ -50,12 +50,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sidebar />
       <NavigationBar />
       <div className="min-h-dvh pt-[calc(2.75rem+env(safe-area-inset-top))] pb-[calc(49px+env(safe-area-inset-bottom))] motion-reduce:transition-none md:pb-0 lg:pt-[52px] lg:pl-[260px] lg:transition-[padding] lg:duration-200 lg:ease-linear lg:sidebar-collapsed:pl-12">
-        {MODE_SCREENS.has(pathname) ? (
-          <div className="px-4 pt-3 sm:px-6 lg:hidden">
-            <ModeSwitcher mode={mode} onChange={setMode} placement="screen" />
-          </div>
-        ) : null}
         <main id="contenu" tabIndex={-1} className="outline-none">
+          {/* Dans `main` : tout le contenu de la page est dans un repère (axe, « region »). */}
+          {MODE_SCREENS.has(pathname) ? (
+            <div className="px-4 pt-3 sm:px-6 lg:hidden">
+              <ModeSwitcher mode={mode} onChange={setMode} placement="screen" />
+            </div>
+          ) : null}
           <PageTransition>{children}</PageTransition>
         </main>
       </div>

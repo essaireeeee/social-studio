@@ -19,8 +19,9 @@ interface DynamicFormProps {
   onChange: (key: string, value: BriefFieldValue | undefined) => void;
 }
 
-// Le mot est affiché en CSS : le texte du libellé reste le nom du champ et le nom accessible
-// garde « requis » (aria-label), exactement comme le point qu'il remplace.
+// Le mot est dessiné en CSS : le texte du libellé reste le nom du champ (« Média »), le nom
+// accessible devient « Média requis ». `role="img"` (R8) : un `aria-label` sur un `span` sans
+// rôle est interdit (axe, « aria-prohibited-attr »).
 const REQUIRED = "text-xs font-normal text-muted-foreground after:content-['requis']";
 
 /**
@@ -45,12 +46,16 @@ export function DynamicForm({ category, fields, errors, ctx, onChange }: Dynamic
             className="flex items-baseline gap-1.5 text-13 font-medium text-foreground"
           >
             {def.label}
-            {required.has(def.key) ? <span aria-label="requis" className={REQUIRED} /> : null}
+            {required.has(def.key) ? (
+              <span role="img" aria-label="requis" className={REQUIRED} />
+            ) : null}
           </label>
         ) : (
           <p className="flex items-baseline gap-1.5 text-13 font-medium text-foreground">
             {def.label}
-            {required.has(def.key) ? <span aria-label="requis" className={REQUIRED} /> : null}
+            {required.has(def.key) ? (
+              <span role="img" aria-label="requis" className={REQUIRED} />
+            ) : null}
           </p>
         )}
         <FieldControl

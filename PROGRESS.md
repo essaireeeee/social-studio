@@ -31,6 +31,40 @@ Rien n'est branché dans l'application. Le dossier `docs/` sert de mémoire pour
 - `nspell` + `dictionary-fr` testés : 1,4 Mo, 4 s de chargement, corrections justes, « TKO » signalé à tort. À faire tourner dans un Web Worker avec un lexique MMA.
 - `react-day-picker` 10 est sorti alors que le `calendar.tsx` du registre vise `@latest` : à tester, sinon épingler `^9`.
 
+## Refonte R8 : accessibilité (11/12/2026)
+
+axe-core tourne maintenant sur tous les écrans, en Jour et en Nuit, sur téléphone et sur ordinateur. Le premier passage a relevé six violations graves, toutes corrigées. Le test reste dans la suite e2e : une régression d'accessibilité fait échouer `npm run test:e2e`.
+
+### Livré
+
+Validation : typecheck, lint, format, tests unitaires (1 897), suite e2e complète (dont les 26 scénarios de recette, l'annexe B et le nouveau test d'accessibilité) au vert, captures `npm run screenshots` régénérées. Un échec isolé de `v2-phase5-ideas.spec.ts` (écran « restore-prompt » : une sauvegarde du test précédent arrive après la remise à zéro) ne s'est pas reproduit sur 15 exécutions ; il ne touche pas au code de R8.
+
+- **`@axe-core/playwright` 4.14.1** (MPL-2.0, dépendance de développement, version du plan).
+- **Test `tests/e2e/refonte-r8-a11y.spec.ts`** : quatre passes (téléphone 390 px et ordinateur 1 440 px, Jour et Nuit). Chacune ouvre les 25 écrans de la navigation, puis les états qui comptent : Studio avec trois variantes et son menu « Plus d'actions », Historique et Publications validées remplis, Studio et Accueil en DAILY & MEDIA, Bibliothèque avec les exemples et son menu Importer, les quatre vues du Calendrier et la fenêtre « Nouvel élément », création et frise d'une campagne, palette, fenêtre « Nouveau profil », confirmation de réinitialisation, menu « ⋯ » du téléphone. Jeu de règles par défaut d'axe-core (WCAG 2.0 à 2.2, niveaux A et AA, et bonnes pratiques) ; le test échoue sur toute violation « serious » ou « critical » et liste l'écran, la règle et les éléments en cause.
+- **Corrections** (violations relevées au premier passage) :
+  - _Contraste des étapes retirées d'une campagne_ (2,3:1 à 3,8:1) : l'étape était posée à 60 % d'opacité. Elle garde ses couleurs de texte ; le retrait se lit au titre barré et grisé, au rail en pointillé et au badge « Retirée ».
+  - _Raccourci « Ctrl ↵ » du bouton Générer_ (4,0:1) : le fond blanc translucide de la touche éclaircissait le rouge. La touche n'a plus qu'un contour ; le texte blanc est posé sur l'aplat du bouton, déjà testé à 4,5:1 dans `contrastPairs()`.
+  - _Mention « requis » des champs du brief_ : un `span` vide portait `aria-label="requis"`, attribut interdit sur un élément sans rôle. Il prend `role="img"`, où l'attribut est permis : le mot reste dessiné en CSS, le texte du libellé reste « Média » et le nom accessible « Média requis ». Passer le mot en vrai texte aurait changé le texte du libellé (« Média requis ») et cassé les `getByLabel(…, { exact: true })` des tests.
+  - _Boutons de version « v1 », « v2 »_ : leur nom (« Version 1 : … ») ne contenait pas le texte affiché, ce qui gêne la commande vocale. Le nom commence par « v1 » : « v1, Version 1 : Natif · …, affichée ».
+  - _Éléments du calendrier_ : même règle. Le nom suit le texte visible dans son ordre (« Journée, HEXAGONE MMA 14, … » dans l'agenda, « 18 h, titre, … » dans les vues Jour et Semaine) ; un espace réel sépare l'heure du titre dans la liste.
+  - _Menus déroulants et menu contextuel ouverts_ : en mode modal, Radix pose `aria-hidden` sur toute la page alors que ses liens restent focalisables. `DropdownMenu` (`components/ui/dropdown-menu.tsx`) et `ContextMenu` sont non modaux par défaut. Le menu se ferme toujours avec Échap, Tab ou un clic à l'extérieur.
+- **Violations modérées corrigées en passant** : le sélecteur de mode du téléphone est dans `main` (tout le contenu est dans un repère) ; le titre d'une carte d'Idées est un `h2` sous le grand titre, plus un `h3` sans niveau intermédiaire.
+- **README** : section « Interface » mise à jour (tableau de bord sur ordinateur, sobriété, accent, accessibilité testée) et test d'accessibilité décrit dans « Tests ».
+
+### Libellés et tests e2e modifiés
+
+- Bouton de version : nom « v1, Version 1 : … » au lieu de « Version 1 : … ». Les tests qui le cherchent par `/Version 1 :/` (`phase8-studio`, `scenarios/09-revisions-retour`) passent sans changement.
+- Élément du calendrier : l'heure affichée vient avant le titre dans le nom accessible des vues Agenda, Jour et Semaine. Aucun test ne s'appuyait sur ce nom.
+- Champs obligatoires du brief : texte du libellé (« Événement ») et nom accessible (« Événement requis ») inchangés.
+- Nouveau test `tests/e2e/refonte-r8-a11y.spec.ts` (décrit plus haut).
+
+### Décisions et écarts
+
+1. **Seuil : « serious » et « critical » seulement**, comme le critère du plan. Les violations « moderate » relevées sur les pages (repère, ordre des titres) sont corrigées. Il en reste quand un menu ou une fenêtre est ouvert (« region » : Radix rend le contenu flottant hors de `main`) ; c'est le fonctionnement normal d'un portail.
+2. **Menus non modaux plutôt qu'une règle désactivée.** Exclure `aria-hidden-focus` du test aurait masqué un vrai défaut : sous un menu modal, un lecteur d'écran ne voit plus rien de la page alors que Tab peut y aller. Les fenêtres (`Dialog`, `ActionSheet`) restent modales : elles piègent le focus, axe n'y relève rien.
+3. **Indicateur du serveur de développement exclu** (`nextjs-portal`) : il n'existe pas en production.
+4. **Jeu de règles par défaut d'axe-core**, sans filtre par étiquette WCAG : les bonnes pratiques graves (noms de boutons, rôles ARIA) comptent aussi.
+
 ## Refonte R7 : Paramètres et écrans restants (10/12/2026)
 
 Les cinq sections des Paramètres prennent le même en-tête et des cartes bordées. L'ADN éditorial, les Campagnes et l'Atelier Français perdent leurs derniers aplats et liens à la couleur du mode. Le menu « ⋯ » du téléphone et les fenêtres du correcteur passent sur les composants communs. Deux nouvelles règles de sobriété et un test d'imports rendent le critère du lot vérifiable.

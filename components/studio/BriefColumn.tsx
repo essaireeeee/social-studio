@@ -223,7 +223,7 @@ export function BriefColumn({ data }: { data: StudioData }) {
         >
           {generating ? "Génération…" : "GÉNÉRER LES WORDINGS"}
           {generating ? null : (
-            <Kbd className="hidden border-white/30 bg-white/15 text-inherit lg:inline-flex">
+            <Kbd className="hidden border-white/40 bg-transparent text-inherit lg:inline-flex">
               Ctrl ↵
             </Kbd>
           )}

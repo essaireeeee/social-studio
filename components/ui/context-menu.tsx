@@ -44,7 +44,8 @@ export function ContextMenu({
   };
 
   return (
-    <ContextMenuPrimitive.Root>
+    // Non modal, comme `DropdownMenu` : le reste de la page n'est pas masqué par `aria-hidden`.
+    <ContextMenuPrimitive.Root modal={false}>
       <ContextMenuPrimitive.Trigger
         asChild
         onPointerDown={onPointerDown}

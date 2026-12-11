@@ -8,7 +8,17 @@ import { cn } from "@/lib/utils";
  * Menu déroulant (shadcn/ui v4, adapté) : menu « Plus d'actions » des variantes et des cartes.
  * Survol en `bg-fill`, icônes grises, élément destructif en `text-danger`, ombre `shadow-float`.
  */
-export const DropdownMenu = DropdownMenuPrimitive.Root;
+/**
+ * Non modal par défaut (R8) : en mode modal, Radix pose `aria-hidden` sur le reste de la page,
+ * dont les liens restent focalisables (axe, « aria-hidden-focus »). Le menu se ferme toujours
+ * avec Échap, Tab ou un clic à l'extérieur.
+ */
+export function DropdownMenu({
+  modal = false,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  return <DropdownMenuPrimitive.Root modal={modal} {...props} />;
+}
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
 

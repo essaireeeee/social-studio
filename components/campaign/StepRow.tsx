@@ -46,7 +46,7 @@ export function StepRow({
     <li
       className={cn(
         "flex flex-col gap-2 border-l-2 py-3 pl-4",
-        removed ? "border-separator opacity-60" : "border-label-3",
+        removed ? "border-dashed border-separator" : "border-label-3",
       )}
       data-testid="campaign-step"
       data-status={step.status}
@@ -69,7 +69,7 @@ export function StepRow({
           </Badge>
         </span>
       </div>
-      <p className={cn("text-headline", removed && "line-through")}>{step.title}</p>
+      <p className={cn("text-headline", removed && "text-label-2 line-through")}>{step.title}</p>
       <p className="text-subheadline text-muted-foreground">
         {step.objective}
         {step.format ? ` · ${FORMAT_LABELS[step.format]}` : ""}

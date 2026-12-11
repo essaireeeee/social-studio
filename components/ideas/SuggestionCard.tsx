@@ -84,7 +84,7 @@ export function SuggestionCard({
             ) : null}
             {s.status === "new" ? <Badge>Nouveau</Badge> : null}
           </p>
-          <h3 className="text-headline">{title}</h3>
+          <h2 className="text-headline">{title}</h2>
           <p className="text-subheadline text-label-2">
             <span className="font-semibold">Pourquoi : </span>
             {s.why}

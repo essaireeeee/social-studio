@@ -38,7 +38,8 @@ export function RevisionTimeline({ revisions, disabled, onRestore }: RevisionTim
                   type="button"
                   disabled={current || disabled}
                   aria-current={current ? "true" : undefined}
-                  aria-label={`Version ${i + 1} : ${description}${current ? ", affichée" : ", revenir à cette version"}`}
+                  // Le nom commence par le texte visible (« v1 ») : commande vocale possible.
+                  aria-label={`v${i + 1}, Version ${i + 1} : ${description}${current ? ", affichée" : ", revenir à cette version"}`}
                   onClick={() => onRestore(r.id)}
                   className={cn(
                     "h-6 min-w-8 cursor-pointer rounded-full border px-2 text-[11px] font-medium tabular-nums accent-transition disabled:cursor-default",

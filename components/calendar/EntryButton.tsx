@@ -65,7 +65,10 @@ export function EntryButton({
 
   const time = entry.time ? hourLabel(entry.time) : "Journée";
   const status = item.status === "missed" ? " · Non publié" : "";
-  const label = `${item.title}, ${time}${item.rrule ? ", récurrent" : ""}, ${STATUS_LABELS[item.status]}`;
+  // Le nom reprend le texte visible dans son ordre (heure affichée, puis titre), puis les détails.
+  const shownTime =
+    variant === "row" ? time : variant === "block" && entry.time ? hourLabel(entry.time) : null;
+  const label = `${shownTime ? `${shownTime}, ${item.title}` : `${item.title}, ${time}`}${item.rrule ? ", récurrent" : ""}, ${STATUS_LABELS[item.status]}`;
   return (
     <button
       ref={setNodeRef}
@@ -116,6 +119,8 @@ export function EntryButton({
           {time}
         </span>
       ) : null}
+      {/* Espace réel entre l'heure et le titre : le texte lu reste « Journée HEXAGONE MMA 14 ». */}
+      {variant === "row" ? " " : null}
       <span
         className={cn(
           "min-w-0 flex-1 truncate",
